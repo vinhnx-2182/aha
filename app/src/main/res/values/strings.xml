@@ -373,6 +373,13 @@
     <string name="category_counts_as_investment">Tính vào phần đầu tư</string>
     <string name="category_counts_as_investment_hint">Tắt cho tiền mặt, tài khoản thanh toán, ví. Dùng để phân loại nạp / rút.</string>
     <string name="category_save">Lưu</string>
+    <string name="category_recalculate_title">Tính lại số liệu đầu tư?</string>
+    <string name="category_recalculate_held" tools:ignore="PluralsCandidate">Nhóm \"%1$s\" có %2$d tài sản đang theo dõi (%3$s).</string>
+    <string name="category_recalculate_every_period">mọi kỳ, kể cả quá khứ</string>
+    <string name="category_recalculate_turn_on">Bật công tắc thì nhóm này được tính vào phần đầu tư cho %1$s: số \"Đầu tư kiếm được\", nạp / rút của các kỳ trước đều đổi theo.</string>
+    <string name="category_recalculate_turn_off">Tắt công tắc thì nhóm này không còn được tính vào phần đầu tư cho %1$s: số \"Đầu tư kiếm được\", nạp / rút của các kỳ trước đều đổi theo.</string>
+    <string name="category_recalculate_confirm_on">Bật và tính lại</string>
+    <string name="category_recalculate_confirm_off">Tắt và tính lại</string>
     <string name="category_error_name_empty">Nhập tên nhóm</string>
     <string name="category_error_name_too_long">Tên tối đa %1$d ký tự</string>
     <string name="category_error_name_taken">Đã có nhóm tên này</string>

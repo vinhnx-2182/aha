@@ -127,7 +127,18 @@ fun CategoryFormScreen(
             Spacer(Modifier.height(AhaSpace.lg))
         }
     }
-    CategoryFormDialogHost(dialog = state.dialog, storedName = state.initialName, actions = lifecycle)
+    CategoryFormDialogHost(
+        dialog = state.dialog,
+        storedName =
+            if (state.isDefault) {
+                stringResource(
+                    categoryLabelRes(state.categoryId.orEmpty()),
+                )
+            } else {
+                state.initialName
+            },
+        actions = lifecycle,
+    )
     if (state.showDiscardDialog) {
         AlertDialog(
             onDismissRequest = onDismissDiscard,
@@ -169,6 +180,7 @@ fun CategoryFormRoute(
                 onConfirmDelete = viewModel::confirmDelete,
                 onDismissDialog = viewModel::dismissDialog,
                 onRestoreArchived = viewModel::restoreArchived,
+                onConfirmRecalculate = viewModel::confirmRecalculate,
             ),
     )
 }

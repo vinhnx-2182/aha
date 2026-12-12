@@ -4,6 +4,7 @@ import com.aha.wealth.domain.asset.AssetCategoryStatus
 import com.aha.wealth.domain.asset.CategoryError
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.platform.PlatformValidation
+import java.math.BigDecimal
 
 data class CategoryFormUiState(
     val name: String = "",
@@ -39,6 +40,16 @@ sealed interface CategoryFormDialog {
     data object ConfirmArchive : CategoryFormDialog
 
     data object ConfirmDelete : CategoryFormDialog
+
+    /**
+     * S-207 (F-101): the switch changed on a group that holds assets; saving it recalculates every period. The count
+     * and total are those of the tracked assets, and may be 0 when only stopped ones remain.
+     */
+    data class ConfirmRecalculate(
+        val trackedCount: Int,
+        val trackedTotal: BigDecimal,
+        val turningOn: Boolean,
+    ) : CategoryFormDialog
 
     /** G5: tracked assets keep the group from being archived. */
     data class ArchiveBlocked(

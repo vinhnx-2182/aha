@@ -7,6 +7,8 @@ import com.aha.wealth.core.common.NameNormalizer
 import com.aha.wealth.core.navigation.CategoryRoutes
 import com.aha.wealth.domain.asset.AssetCategoryRepository
 import com.aha.wealth.domain.asset.AssetCategoryStatus
+import com.aha.wealth.domain.asset.AssetRepository
+import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.CategoryActionResult
 import com.aha.wealth.domain.asset.CategoryError
 import com.aha.wealth.domain.asset.CategoryInput
@@ -19,8 +21,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
 import javax.inject.Inject
 
 /** S9: adds a custom group (F-004 G1–G3) or edits one (G4). */
@@ -31,6 +35,7 @@ class CategoryFormViewModel @Inject constructor(
     private val updateCategory: UpdateCategoryUseCase,
     private val lifecycle: CategoryLifecycle,
     private val repository: AssetCategoryRepository,
+    private val assets: AssetRepository,
 ) : ViewModel() {
     private val editingId: String? = savedStateHandle[CategoryRoutes.ARG_ID]
     private val state =
@@ -85,15 +90,47 @@ class CategoryFormViewModel @Inject constructor(
         if (current.isSaving || current.isLoading) return
         state.update { it.copy(isSaving = true, attempted = true) }
         viewModelScope.launch {
-            val input = CategoryInput(current.name, current.method, current.countsAsInvestment)
-            val result = editingId?.let { updateCategory(it, input) } ?: createCategory(input)
-            state.update {
-                when (result) {
-                    is CategoryResult.Saved -> it.copy(isSaving = false, savedCategoryId = result.id)
-                    is CategoryResult.Invalid -> it.afterError(result.error)
-                }
+            val question = recalculateQuestion(current)
+            if (question == null) store(current) else state.update { it.copy(isSaving = false, dialog = question) }
+        }
+    }
+
+    /** S-207: "Bật / Tắt và tính lại" stores the switch the owner gestured. */
+    fun confirmRecalculate() {
+        val current = state.value
+        state.update { it.copy(dialog = null, isSaving = true) }
+        viewModelScope.launch { store(current) }
+    }
+
+    private suspend fun store(current: CategoryFormUiState) {
+        val input = CategoryInput(current.name, current.method, current.countsAsInvestment)
+        val result = editingId?.let { updateCategory(it, input) } ?: createCategory(input)
+        state.update {
+            when (result) {
+                is CategoryResult.Saved -> it.copy(isSaving = false, savedCategoryId = result.id)
+                is CategoryResult.Invalid -> it.afterError(result.error)
             }
         }
+    }
+
+    /** S-207: asked only when the switch changed on a group that holds, or once held, an asset (stopped included). */
+    private suspend fun recalculateQuestion(current: CategoryFormUiState): CategoryFormDialog.ConfirmRecalculate? {
+        val id = editingId ?: return null
+        if (current.countsAsInvestment == current.initialCountsAsInvestment ||
+            repository.assetCount(id) == 0
+        ) {
+            return null
+        }
+        val tracked =
+            assets
+                .observeAll()
+                .first()
+                .filter { it.asset.categoryId == id && it.asset.status == AssetStatus.TRACKED }
+        return CategoryFormDialog.ConfirmRecalculate(
+            tracked.size,
+            tracked.fold(BigDecimal.ZERO) { sum, item -> sum + item.current.value },
+            current.countsAsInvestment,
+        )
     }
 
     private fun CategoryFormUiState.afterError(error: CategoryError) =

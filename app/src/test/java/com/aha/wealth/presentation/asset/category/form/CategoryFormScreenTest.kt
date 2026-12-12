@@ -18,15 +18,18 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.core.designsystem.MaskedAmount
 import com.aha.wealth.domain.asset.AssetCategoryStatus
 import com.aha.wealth.domain.asset.CategoryError
 import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.math.BigDecimal
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -157,6 +160,7 @@ class CategoryFormScreenTest {
             onConfirmDelete = { calls += "confirm-delete" },
             onDismissDialog = { calls += "dismiss" },
             onRestoreArchived = { calls += "restore-archived" },
+            onConfirmRecalculate = { calls += "recalculate" },
         )
 
     private fun showEditing(state: CategoryFormUiState) {
@@ -288,5 +292,90 @@ class CategoryFormScreenTest {
         show(realEstate.copy(canDelete = false))
 
         composeRule.onNodeWithContentDescription("Thêm lựa chọn").assertDoesNotExist()
+    }
+
+    // ---- S-207 ----
+
+    private fun showRecalculate(
+        dialog: CategoryFormDialog.ConfirmRecalculate,
+        visible: Boolean = true,
+    ) {
+        val state = realEstate.copy(countsAsInvestment = dialog.turningOn, dialog = dialog)
+        composeRule.setContent {
+            val content = @androidx.compose.runtime.Composable {
+                CategoryFormScreen(
+                    state = state,
+                    onNameChange = {},
+                    onMethodChange = {},
+                    onSave = {},
+                    onBack = {},
+                    onConfirmDiscard = {},
+                    onDismissDiscard = {},
+                    lifecycle = lifecycle,
+                )
+            }
+            if (visible) AmountsVisible { content() } else AhaTheme { content() }
+        }
+    }
+
+    private val turnOn = CategoryFormDialog.ConfirmRecalculate(1, BigDecimal("2500000000"), turningOn = true)
+
+    @Test
+    fun turningOnNamesTheGroupItsTrackedAssetsAndTheirTotalThenWarnsAboutEveryPeriod() {
+        showRecalculate(turnOn)
+
+        composeRule.onNodeWithText("Tính lại số liệu đầu tư?").assertIsDisplayed()
+        composeRule
+            .onNodeWithText("Nhóm \"Bất động sản\" có 1 tài sản đang theo dõi (2.500.000.000\u00A0₫).")
+            .assertIsDisplayed()
+        composeRule
+            .onNodeWithText(
+                "Bật công tắc thì nhóm này được tính vào phần đầu tư cho mọi kỳ, kể cả quá khứ: " +
+                    "số \"Đầu tư kiếm được\", nạp / rút của các kỳ trước đều đổi theo.",
+            ).assertIsDisplayed()
+        composeRule.onNodeWithText("Huỷ").assertIsDisplayed()
+        composeRule.onNodeWithText("Bật và tính lại").assertIsDisplayed()
+    }
+
+    @Test
+    fun turningOffSaysSoAndOffersToTurnOffAndRecalculate() {
+        showRecalculate(turnOn.copy(turningOn = false))
+
+        composeRule
+            .onNodeWithText(
+                "Tắt công tắc thì nhóm này không còn được tính vào phần đầu tư cho mọi kỳ, kể cả quá khứ: " +
+                    "số \"Đầu tư kiếm được\", nạp / rút của các kỳ trước đều đổi theo.",
+            ).assertIsDisplayed()
+        composeRule.onNodeWithText("Tắt và tính lại").performClick()
+
+        assertEquals(listOf("recalculate"), calls)
+    }
+
+    @Test
+    fun aGroupWithOnlyStoppedAssetsLeavesOutTheFirstSentence() {
+        showRecalculate(turnOn.copy(trackedCount = 0, trackedTotal = BigDecimal.ZERO))
+
+        composeRule.onNodeWithText("Nhóm \"Bất động sản\"", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Bật công tắc thì", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun cancelLeavesTheDialogAndConfirmRecalculates() {
+        showRecalculate(turnOn)
+
+        composeRule.onNodeWithText("Huỷ").performClick()
+        composeRule.onNodeWithText("Bật và tính lại").performClick()
+
+        assertEquals(listOf("dismiss", "recalculate"), calls)
+    }
+
+    @Test
+    fun hiddenAmountsMaskTheTotal() {
+        showRecalculate(turnOn, visible = false)
+
+        composeRule
+            .onNodeWithText("Nhóm \"Bất động sản\" có 1 tài sản đang theo dõi (${MaskedAmount.TEXT}).")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("2.500.000.000", substring = true).assertDoesNotExist()
     }
 }

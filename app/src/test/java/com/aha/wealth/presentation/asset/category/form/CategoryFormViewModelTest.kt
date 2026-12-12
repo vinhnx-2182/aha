@@ -12,12 +12,14 @@ import com.aha.wealth.domain.asset.CreateCategoryUseCase
 import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.DeleteCategoryUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
+import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.RestoreCategoryUseCase
 import com.aha.wealth.domain.asset.UpdateCategoryUseCase
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.storedAsset
+import com.aha.wealth.domain.transaction.sampleValuation
 import com.aha.wealth.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,6 +27,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.math.BigDecimal
 
 class CategoryFormViewModelTest {
     @get:Rule
@@ -42,6 +45,7 @@ class CategoryFormViewModelTest {
     private fun viewModel(
         repository: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
         editingId: String? = null,
+        assets: InMemoryAssetRepository = InMemoryAssetRepository(),
     ) = CategoryFormViewModel(
         SavedStateHandle(listOfNotNull(editingId?.let { CategoryRoutes.ARG_ID to it }).toMap()),
         CreateCategoryUseCase(repository, ids, clock),
@@ -52,6 +56,7 @@ class CategoryFormViewModelTest {
             DeleteCategoryUseCase(repository),
         ),
         repository,
+        assets,
     )
 
     private fun withAssets(vararg statuses: AssetStatus) =
@@ -334,5 +339,186 @@ class CategoryFormViewModelTest {
 
         assertEquals("c3", viewModel.state.savedCategoryId)
         assertEquals(AssetCategoryStatus.ACTIVE, repository.categories.last().status)
+    }
+
+    // ---- S-207: changing "Tính vào phần đầu tư" asks first when the group has assets ----
+
+    private fun flat(
+        id: String,
+        status: AssetStatus = AssetStatus.TRACKED,
+    ) = storedAsset(id, id, status = status).copy(categoryId = "real_estate")
+
+    /** The default groups with [flats] in real estate, and the repositories that hold their values. */
+    private class Flats(
+        val categories: InMemoryAssetCategoryRepository,
+        val assets: InMemoryAssetRepository,
+    )
+
+    private fun flats(vararg statuses: AssetStatus): Flats {
+        val list = statuses.mapIndexed { i, status -> flat("flat$i", status) }
+        return Flats(
+            InMemoryAssetCategoryRepository(DefaultAssetCategories.all, list),
+            InMemoryAssetRepository(list, list.map { sampleValuation(it.id, "2500000000") }),
+        )
+    }
+
+    private fun CategoryFormViewModel.turnRealEstateOn() {
+        onCountsAsInvestmentChange(true)
+        save()
+    }
+
+    @Test
+    fun changingTheSwitchOfAGroupWithAssetsAsksBeforeSavingAndNothingIsStored() {
+        val flats = flats(AssetStatus.TRACKED)
+        val viewModel = viewModel(flats.categories, "real_estate", flats.assets)
+
+        viewModel.turnRealEstateOn()
+
+        assertEquals(
+            CategoryFormDialog.ConfirmRecalculate(1, BigDecimal("2500000000"), turningOn = true),
+            viewModel.state.dialog,
+        )
+        assertNull(viewModel.state.savedCategoryId)
+        assertFalse(
+            flats.categories.categories
+                .first { it.id == "real_estate" }
+                .countsAsInvestment,
+        )
+    }
+
+    @Test
+    fun theQuestionCountsOnlyTrackedAssetsAndSumsTheirValues() {
+        val flats = flats(AssetStatus.TRACKED, AssetStatus.TRACKED, AssetStatus.STOPPED)
+        val viewModel = viewModel(flats.categories, "real_estate", flats.assets)
+
+        viewModel.turnRealEstateOn()
+
+        assertEquals(
+            CategoryFormDialog.ConfirmRecalculate(2, BigDecimal("5000000000"), turningOn = true),
+            viewModel.state.dialog,
+        )
+    }
+
+    @Test
+    fun aGroupWithOnlyStoppedAssetsStillAsksButHasNothingTracked() {
+        val flats = flats(AssetStatus.STOPPED)
+        val viewModel = viewModel(flats.categories, "real_estate", flats.assets)
+
+        viewModel.turnRealEstateOn()
+
+        assertEquals(
+            CategoryFormDialog.ConfirmRecalculate(0, BigDecimal.ZERO, turningOn = true),
+            viewModel.state.dialog,
+        )
+    }
+
+    @Test
+    fun turningTheSwitchOffAsksWithTheOtherDirection() {
+        val flats = flats(AssetStatus.TRACKED)
+        val categories = flats.categories.also { runBlockingUpdate(it, "real_estate", true) }
+        val viewModel = viewModel(categories, "real_estate", flats.assets)
+
+        viewModel.onCountsAsInvestmentChange(false)
+        viewModel.save()
+
+        assertEquals(false, (viewModel.state.dialog as CategoryFormDialog.ConfirmRecalculate).turningOn)
+    }
+
+    private fun runBlockingUpdate(
+        repository: InMemoryAssetCategoryRepository,
+        id: String,
+        invests: Boolean,
+    ) = kotlinx.coroutines.runBlocking {
+        repository.update(repository.get(id)!!.copy(countsAsInvestment = invests))
+    }
+
+    @Test
+    fun aGroupWithoutAssetsSavesTheNewSwitchAtOnce() {
+        val flats = flats()
+        val viewModel = viewModel(flats.categories, "real_estate", flats.assets)
+
+        viewModel.turnRealEstateOn()
+
+        assertNull(viewModel.state.dialog)
+        assertEquals("real_estate", viewModel.state.savedCategoryId)
+        assertTrue(
+            flats.categories.categories
+                .first { it.id == "real_estate" }
+                .countsAsInvestment,
+        )
+    }
+
+    @Test
+    fun savingWithTheSwitchUnchangedNeverAsks() {
+        val flats = flats(AssetStatus.TRACKED)
+        val viewModel = viewModel(flats.categories, "real_estate", flats.assets)
+
+        viewModel.save()
+
+        assertNull(viewModel.state.dialog)
+        assertEquals("real_estate", viewModel.state.savedCategoryId)
+    }
+
+    @Test
+    fun cancellingTheQuestionStoresNothingAndKeepsTheSwitchAsGestured() {
+        val flats = flats(AssetStatus.TRACKED)
+        val viewModel = viewModel(flats.categories, "real_estate", flats.assets)
+        viewModel.turnRealEstateOn()
+
+        viewModel.dismissDialog()
+
+        assertNull(viewModel.state.dialog)
+        assertNull(viewModel.state.savedCategoryId)
+        assertTrue(viewModel.state.countsAsInvestment)
+        assertFalse(
+            flats.categories.categories
+                .first { it.id == "real_estate" }
+                .countsAsInvestment,
+        )
+    }
+
+    @Test
+    fun confirmingTheQuestionSavesTheSwitch() {
+        val flats = flats(AssetStatus.TRACKED)
+        val viewModel = viewModel(flats.categories, "real_estate", flats.assets)
+        viewModel.turnRealEstateOn()
+
+        viewModel.confirmRecalculate()
+
+        assertNull(viewModel.state.dialog)
+        assertEquals("real_estate", viewModel.state.savedCategoryId)
+        assertTrue(
+            flats.categories.categories
+                .first { it.id == "real_estate" }
+                .countsAsInvestment,
+        )
+    }
+
+    @Test
+    fun anOwnGroupWithAssetsAsksToo() {
+        val tracked = storedAsset("btc", "Bitcoin").copy(categoryId = "c1")
+        val categories = InMemoryAssetCategoryRepository(DefaultAssetCategories.all + crypto, listOf(tracked))
+        val assets = InMemoryAssetRepository(listOf(tracked), listOf(sampleValuation("btc", "30000000")))
+        val viewModel = viewModel(categories, "c1", assets)
+
+        viewModel.onCountsAsInvestmentChange(false)
+        viewModel.save()
+
+        assertEquals(
+            CategoryFormDialog.ConfirmRecalculate(1, BigDecimal("30000000"), turningOn = false),
+            viewModel.state.dialog,
+        )
+    }
+
+    @Test
+    fun aNewGroupNeverAsks() {
+        val viewModel = viewModel()
+
+        viewModel.onNameChange("Bảo hiểm")
+        viewModel.onCountsAsInvestmentChange(false)
+        viewModel.save()
+
+        assertNull(viewModel.state.dialog)
+        assertEquals("id-new", viewModel.state.savedCategoryId)
     }
 }
