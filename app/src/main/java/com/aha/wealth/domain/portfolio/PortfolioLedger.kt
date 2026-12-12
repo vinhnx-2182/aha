@@ -66,8 +66,19 @@ class LedgerAsset(
     /** PS2: has a valuation by [day] and was not stopped on or before it. */
     fun countsOn(day: LocalDate): Boolean = timeline.countedAt(day, zone)
 
-    /** PS3: the value of the latest valuation dated on or before [day]; null before the first one. */
-    fun valueOn(day: LocalDate): BigDecimal? = timeline.valueAt(day)
+    /** PS3: the latest valuation dated on or before [day]; null before the first one. */
+    fun valuationOn(day: LocalDate): LedgerValuation? {
+        // Binary search for the first valuation after [day], as AssetTimeline.valueAt does.
+        var low = 0
+        var high = valuations.size
+        while (low < high) {
+            val middle = (low + high) ushr 1
+            if (valuations[middle].date.isAfter(day)) high = middle else low = middle + 1
+        }
+        return valuations.getOrNull(low - 1)
+    }
+
+    fun valueOn(day: LocalDate): BigDecimal? = valuationOn(day)?.value
 }
 
 /**

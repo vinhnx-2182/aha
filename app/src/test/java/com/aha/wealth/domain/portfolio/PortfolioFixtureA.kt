@@ -1,6 +1,7 @@
 package com.aha.wealth.domain.portfolio
 
 import com.aha.wealth.domain.asset.Asset
+import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.DefaultAssetCategories
@@ -195,7 +196,8 @@ object PortfolioFixtureA {
         valuations: List<Valuation> = this.valuations,
         transactions: List<AssetTransaction> = this.transactions,
         assets: List<Asset> = this.assets,
-    ) = PortfolioLedger.of(DefaultAssetCategories.all, assets, valuations, transactions, updateDays, zone)
+        categories: List<AssetCategory> = DefaultAssetCategories.all,
+    ) = PortfolioLedger.of(categories, assets, valuations, transactions, updateDays, zone)
 
     fun seed(): SeededPortfolio {
         val assetRepository = InMemoryAssetRepository(assets, valuations)
