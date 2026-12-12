@@ -2,7 +2,6 @@ package com.aha.wealth.domain.portfolio
 
 import app.cash.turbine.test
 import com.aha.wealth.domain.asset.AssetStatus
-import com.aha.wealth.domain.portfolio.PortfolioFixtureA.saveQuickUpdates
 import com.aha.wealth.domain.quickupdate.QuickUpdate
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.domain.transaction.testTransaction

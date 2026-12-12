@@ -2,6 +2,7 @@ package com.aha.wealth.domain.portfolio
 
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetCategory
+import com.aha.wealth.domain.asset.AssetRepository
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.DefaultAssetCategories
@@ -10,35 +11,53 @@ import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.platform.Platform
+import com.aha.wealth.domain.platform.PlatformRepository
+import com.aha.wealth.domain.platform.PlatformStatus
+import com.aha.wealth.domain.platform.PlatformType
 import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
 import com.aha.wealth.domain.quickupdate.QuickUpdate
+import com.aha.wealth.domain.quickupdate.QuickUpdateRepository
 import com.aha.wealth.domain.transaction.AssetTransaction
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
+import com.aha.wealth.domain.transaction.TransactionRepository
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.domain.transaction.testTransaction
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** The repositories [PortfolioFixtureA.seed] filled, for tests of use cases and screens. */
+/** The repositories [PortfolioSampleA.seed] filled, for tests of use cases and screens. */
 class SeededPortfolio(
     val categories: InMemoryAssetCategoryRepository,
     val assets: InMemoryAssetRepository,
     val transactions: InMemoryTransactionRepository,
     val quickUpdates: InMemoryQuickUpdateRepository,
-)
+    private val updateDays: List<LocalDate>,
+) {
+    /** Saves the quick updates themselves; their valuations are already seeded. */
+    suspend fun saveQuickUpdates() {
+        updateDays.forEachIndexed { index, day ->
+            quickUpdates.save(QuickUpdate("q${index + 1}", day, 1L, 0, 0), emptyList(), emptyList())
+        }
+    }
+}
 
 /**
- * Sample data A of the F-101 spec, shared by every Phase 2.0 spec: three quick updates (10/10, 10/11, 10/12/2026),
- * nine assets, four transactions, on database v9 (real estate not invested).
+ * Sample data A of the F-101 spec, shared by every Phase 2.0 spec: three quick updates ([q1], [q2], [q3]), nine
+ * assets, four transactions, on database v9 (real estate not invested). Every date hangs on [q3] so a flow test on
+ * the real clock can move the whole sample; the spec's own dates are [PortfolioFixtureA] (q3 = 10/12/2026).
  */
-object PortfolioFixtureA {
+open class PortfolioSampleA(
+    val q3: LocalDate,
+) {
     val zone: ZoneId = ZoneId.of("Asia/Ho_Chi_Minh")
 
-    val q1: LocalDate = LocalDate.of(2026, 10, 10)
-    val q2: LocalDate = LocalDate.of(2026, 11, 10)
-    val q3: LocalDate = LocalDate.of(2026, 12, 10)
-    val dec1: LocalDate = LocalDate.of(2026, 12, 1)
+    val q1: LocalDate = q3.minusMonths(2)
+    val q2: LocalDate = q3.minusMonths(1)
+
+    /** The day the new asset D starts and the old one B stops (01/12 in the spec). */
+    val dec1: LocalDate = q3.minusDays(9)
 
     private fun asset(
         id: String,
@@ -145,7 +164,7 @@ object PortfolioFixtureA {
                 valuation(abc, q1, "8800000", "100", "88000", "q1"),
                 valuation(abc, q2, "9000000", "100", "90000", "q2"),
                 valuation(abc, q3, "14250000", "150", "95000", "q3"),
-                valuation(gold, LocalDate.of(2026, 10, 2), "60000000", "0.5", "120000000"),
+                valuation(gold, q1.minusDays(8), "60000000", "0.5", "120000000"),
             ) +
             onQuickUpdates(waiting, "20000000", "20000000", "15250000")
 
@@ -156,7 +175,7 @@ object PortfolioFixtureA {
                 "100000000",
                 id = "tx-apartment",
                 assetId = apartment.id,
-                date = LocalDate.of(2026, 10, 20),
+                date = q1.plusDays(10),
                 createdAt = 1L,
             ),
             testTransaction(
@@ -164,7 +183,7 @@ object PortfolioFixtureA {
                 "5000000",
                 id = "tx-fund",
                 assetId = fundC.id,
-                date = LocalDate.of(2026, 11, 15),
+                date = q2.plusDays(5),
                 createdAt = 2L,
             ),
             testTransaction(
@@ -207,13 +226,33 @@ object PortfolioFixtureA {
             assetRepository,
             InMemoryTransactionRepository(assetRepository, transactions),
             quickUpdates,
+            updateDays,
         )
     }
 
-    /** Saves the three quick updates into [SeededPortfolio.quickUpdates]; their valuations are already seeded. */
-    suspend fun SeededPortfolio.saveQuickUpdates() {
+    /**
+     * Writes the sample into the real repositories of a Hilt test: the quick updates first, then each asset with its
+     * valuations, the stopped one stopped, and the transactions with the cost bases the sample states.
+     */
+    suspend fun load(
+        platforms: PlatformRepository,
+        assets: AssetRepository,
+        transactions: TransactionRepository,
+        quickUpdates: QuickUpdateRepository,
+    ) {
+        platforms.insert(Platform("vcb", "Vietcombank", PlatformType.BANK, null, PlatformStatus.ACTIVE, null, 1L, 1L))
         updateDays.forEachIndexed { index, day ->
             quickUpdates.save(QuickUpdate("q${index + 1}", day, 1L, 0, 0), emptyList(), emptyList())
         }
+        this.assets.forEach { asset ->
+            val own = valuations.filter { it.assetId == asset.id }
+            assets.create(asset.copy(status = AssetStatus.TRACKED, stoppedAt = null), own.first())
+            own.drop(1).forEach { assets.addValuation(it, null) }
+            if (asset.status == AssetStatus.STOPPED) assets.update(asset)
+        }
+        this.transactions.forEach { tx -> transactions.record(tx, this.assets.first { it.id == tx.assetId }.costBasis) }
     }
 }
+
+/** The spec's own dates: q3 = 10/12/2026. */
+object PortfolioFixtureA : PortfolioSampleA(LocalDate.of(2026, 12, 10))

@@ -4,7 +4,6 @@ import app.cash.turbine.test
 import com.aha.wealth.core.common.Clock
 import com.aha.wealth.domain.portfolio.ObservePortfolioLedgerUseCase
 import com.aha.wealth.domain.portfolio.PortfolioFixtureA
-import com.aha.wealth.domain.portfolio.PortfolioFixtureA.saveQuickUpdates
 import com.aha.wealth.domain.portfolio.SeededPortfolio
 import com.aha.wealth.domain.transaction.TransactionStatus
 import kotlinx.coroutines.flow.first
