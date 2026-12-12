@@ -94,6 +94,10 @@ class PortfolioLedger(
     /** Each quick update day once, oldest first. */
     val updateDays: List<LocalDate> = updateDays.distinct().sorted()
 
+    private val byId = assets.associateBy { it.id }
+
+    fun asset(id: String): LedgerAsset? = byId[id]
+
     /** The first quick update day: an asset that began before it is an opening balance, not a deposit (PS6). */
     val firstUpdateDay: LocalDate? = this.updateDays.firstOrNull()
 
