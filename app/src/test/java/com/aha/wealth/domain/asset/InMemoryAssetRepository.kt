@@ -57,6 +57,11 @@ class InMemoryAssetRepository(
             }
         }
 
+    override fun observeAllValuations(): Flow<List<Valuation>> =
+        valuationFlow.map { all ->
+            all.sortedWith(compareBy<Valuation> { it.assetId }.thenBy { it.valuationDate }.thenBy { it.createdAt })
+        }
+
     override fun observeById(id: String): Flow<AssetWithValue?> =
         observeAll().map { all ->
             all.firstOrNull {

@@ -2,6 +2,7 @@ package com.aha.wealth.domain.quickupdate
 
 import com.aha.wealth.domain.asset.Valuation
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 interface QuickUpdateRepository {
     /**
@@ -18,4 +19,7 @@ interface QuickUpdateRepository {
 
     /** D7 of F-007: the quick update of the newest day (the last saved on a tie), or null before the first. */
     fun observeLatest(): Flow<QuickUpdate?>
+
+    /** F-101: the valuation day of every quick update, each day once, oldest first. */
+    fun observeValuationDays(): Flow<List<LocalDate>>
 }

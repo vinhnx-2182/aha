@@ -21,6 +21,9 @@ class RoomQuickUpdateRepository @Inject constructor(
     override suspend fun get(id: String): QuickUpdate? = dao.get(id)?.toDomain()
 
     override fun observeLatest(): Flow<QuickUpdate?> = dao.observeLatest().map { it?.toDomain() }
+
+    override fun observeValuationDays(): Flow<List<LocalDate>> =
+        dao.observeValuationDays().map { days -> days.map(LocalDate::ofEpochDay) }
 }
 
 private fun QuickUpdate.toEntity() =

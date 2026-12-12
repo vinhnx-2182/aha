@@ -79,6 +79,9 @@ interface AssetDao {
     @Query(VALUATION_TIMELINE)
     fun observeValuationTimeline(): Flow<List<AssetTimelineRow>>
 
+    @Query("SELECT * FROM valuation ORDER BY asset_id, valuation_date, created_at")
+    fun observeAllValuations(): Flow<List<ValuationEntity>>
+
     @Query("SELECT * FROM valuation WHERE asset_id = :assetId ORDER BY valuation_date DESC, created_at DESC")
     suspend fun valuations(assetId: String): List<ValuationEntity>
 
