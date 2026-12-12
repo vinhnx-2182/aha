@@ -133,12 +133,6 @@ class CategoryFormViewModel @Inject constructor(
         )
     }
 
-    private fun CategoryFormUiState.afterError(error: CategoryError) =
-        when (error) {
-            CategoryError.NotFound, CategoryError.NotEditable -> copy(isSaving = false, exitRequested = true)
-            else -> copy(isSaving = false, nameError = error)
-        }
-
     /** G5 is checked before asking, so a blocked archive explains itself instead of asking. */
     fun requestArchive() {
         val id = editingId ?: return
@@ -188,30 +182,7 @@ class CategoryFormViewModel @Inject constructor(
         val id = editingId ?: return
         viewModelScope.launch {
             val result = action(id)
-            state.update {
-                when (result) {
-                    CategoryActionResult.Done -> {
-                        it.onDone()
-                    }
-
-                    is CategoryActionResult.TrackedAssetsRemain -> {
-                        it.copy(
-                            dialog = CategoryFormDialog.ArchiveBlocked(result.count),
-                        )
-                    }
-
-                    CategoryActionResult.HasAssetHistory -> {
-                        it.copy(dialog = null, canDelete = false)
-                    }
-
-                    CategoryActionResult.NotFound, CategoryActionResult.NotEditable -> {
-                        it.copy(
-                            dialog = null,
-                            exitRequested = true,
-                        )
-                    }
-                }
-            }
+            state.update { it.after(result, onDone) }
         }
     }
 
