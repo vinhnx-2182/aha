@@ -3,7 +3,7 @@ package com.aha.wealth.data.backup
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
-/** Rows in every table of the version 8 schema: 2 platforms, 3 assets, 4 valuations, 2 transactions, 1 goal. */
+/** Rows in every table of the version 9 schema: 2 platforms, 3 assets, 4 valuations, 2 transactions, 1 goal. */
 fun SQLiteConnection.insertSampleData() {
     execSQL("INSERT INTO platform VALUES ('vcb', 'VCB', 'vcb', 'BANK', NULL, 'ACTIVE', NULL, 1, 2)")
     execSQL("INSERT INTO platform VALUES ('ssi', 'SSI', 'ssi', 'SECURITIES', 'ghi chú', 'ACTIVE', NULL, 3, 4)")

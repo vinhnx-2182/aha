@@ -31,7 +31,7 @@ class BackupCounterTest {
     @Test
     fun countsTheRowsOfEveryTableTheBackupScreensShow() =
         runTest {
-            helper.createDatabase(8).use { it.insertSampleData() }
+            helper.createDatabase(9).use { it.insertSampleData() }
 
             val counts = BackupCounter().count(file)
 
@@ -41,7 +41,7 @@ class BackupCounterTest {
     @Test
     fun anEmptyDatabaseHasNothingToCount() =
         runTest {
-            helper.createDatabase(8).close()
+            helper.createDatabase(9).close()
 
             assertEquals(BackupCounts(0, 0, 0, 0, 0), BackupCounter().count(file))
         }

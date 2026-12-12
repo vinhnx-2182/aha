@@ -44,7 +44,7 @@ class BackupVerifierTest {
             databaseClass = AhaDatabase::class,
         )
 
-    private fun verifier(current: Int = 8) =
+    private fun verifier(current: Int = 9) =
         BackupVerifier(
             context,
             format,
@@ -83,13 +83,13 @@ class BackupVerifierTest {
     @Test
     fun aGoodFileIsVerifiedCountedAndReadyToSwapIn() =
         runTest {
-            helper.createDatabase(8).use { it.insertSampleData() }
-            val bytes = backupOf(fixtureFile, schemaVersion = 8)
+            helper.createDatabase(9).use { it.insertSampleData() }
+            val bytes = backupOf(fixtureFile, schemaVersion = 9)
 
             val result = verifier().verify(sourceOf(bytes), password)
 
             result as VerifyResult.Verified
-            assertEquals(BackupHeader(8, 99L), result.header)
+            assertEquals(BackupHeader(9, 99L), result.header)
             assertEquals(BackupCounts(3, 2, 4, 2, 1), result.counts)
             assertTrue(snapshotter.isIntact(result.file))
             assertEquals(BackupCounts(3, 2, 4, 2, 1), BackupCounter().count(result.file))
@@ -98,7 +98,7 @@ class BackupVerifierTest {
         }
 
     @Test
-    fun aBackupFromSchemaVersion2IsUpgradedToVersion8() =
+    fun aBackupFromSchemaVersion2IsUpgradedToVersion9() =
         runTest {
             helper.createDatabase(2).use { connection ->
                 connection.execSQL(
@@ -121,7 +121,7 @@ class BackupVerifierTest {
             assertEquals(2, result.header.schemaVersion)
             assertEquals(BackupCounts(1, 1, 1, 0, 0), result.counts)
             BundledSQLiteDriver().open(result.file.absolutePath).use { connection ->
-                assertEquals("8", connection.scalar("PRAGMA user_version"))
+                assertEquals("9", connection.scalar("PRAGMA user_version"))
                 val hasTransactions = "SELECT COUNT(*) FROM sqlite_master WHERE name = 'asset_transaction'"
                 assertEquals("1", connection.scalar(hasTransactions))
                 assertEquals("Tiền gửi", connection.scalar("SELECT name FROM asset"))
@@ -132,9 +132,9 @@ class BackupVerifierTest {
     @Test
     fun aWrongPasswordIsReportedAndNothingIsLeftBehind() =
         runTest {
-            helper.createDatabase(8).close()
+            helper.createDatabase(9).close()
 
-            val result = verifier().verify(sourceOf(backupOf(fixtureFile, 8)), "sai mật khẩu")
+            val result = verifier().verify(sourceOf(backupOf(fixtureFile, 9)), "sai mật khẩu")
 
             assertEquals(VerifyResult.Failed(BackupError.WrongPassword), result)
             assertNothingLeftInWorkDirExcept()
@@ -152,8 +152,8 @@ class BackupVerifierTest {
     @Test
     fun aTruncatedFileIsCorrupt() =
         runTest {
-            helper.createDatabase(8).close()
-            val bytes = backupOf(fixtureFile, 8)
+            helper.createDatabase(9).close()
+            val bytes = backupOf(fixtureFile, 9)
 
             val result = verifier().verify(sourceOf(bytes.copyOf(bytes.size / 2)), password)
 
@@ -164,9 +164,9 @@ class BackupVerifierTest {
     @Test
     fun aFileFromANewerAppIsRefusedEvenIfTheCallerSkippedTheInspection() =
         runTest {
-            helper.createDatabase(8).close()
+            helper.createDatabase(9).close()
 
-            val result = verifier(current = 7).verify(sourceOf(backupOf(fixtureFile, 8)), password)
+            val result = verifier(current = 7).verify(sourceOf(backupOf(fixtureFile, 9)), password)
 
             assertEquals(VerifyResult.Failed(BackupError.NewerApp), result)
             assertNothingLeftInWorkDirExcept()
@@ -176,7 +176,7 @@ class BackupVerifierTest {
     fun aBodyThatIsNotADatabaseIsCorrupt() =
         runTest {
             val body = ByteArray(8_192) { 5 }
-            val bytes = ByteArrayOutputStream().also { format.write(it, body, password, 8, 1L) }.toByteArray()
+            val bytes = ByteArrayOutputStream().also { format.write(it, body, password, 9, 1L) }.toByteArray()
 
             val result = verifier().verify(sourceOf(bytes), password)
 
@@ -187,7 +187,7 @@ class BackupVerifierTest {
     @Test
     fun aDatabaseThatFailsItsForeignKeyCheckIsCorrupt() =
         runTest {
-            helper.createDatabase(8).use { connection ->
+            helper.createDatabase(9).use { connection ->
                 connection.execSQL(
                     "INSERT INTO asset (id, name, name_key, category_id, platform_id, valuation_method, currency, " +
                         "status, created_at, updated_at) " +
@@ -195,7 +195,7 @@ class BackupVerifierTest {
                 )
             }
 
-            val result = verifier().verify(sourceOf(backupOf(fixtureFile, 8)), password)
+            val result = verifier().verify(sourceOf(backupOf(fixtureFile, 9)), password)
 
             assertEquals(VerifyResult.Failed(BackupError.Corrupt), result)
             assertNothingLeftInWorkDirExcept()
@@ -215,10 +215,10 @@ class BackupVerifierTest {
     @Test
     fun theLiveDatabaseIsNeverTouched() =
         runTest {
-            helper.createDatabase(8).use { it.insertSampleData() }
+            helper.createDatabase(9).use { it.insertSampleData() }
             snapshotter.snapshot(fixtureFile, liveDb)
             val before = liveDb.sha256()
-            val bytes = backupOf(fixtureFile, 8)
+            val bytes = backupOf(fixtureFile, 9)
 
             verifier().verify(sourceOf(bytes), password)
             verifier().verify(sourceOf(bytes), "sai mật khẩu")

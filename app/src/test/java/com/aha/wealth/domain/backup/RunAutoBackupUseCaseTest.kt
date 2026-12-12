@@ -42,7 +42,7 @@ class RunAutoBackupUseCaseTest {
     private fun run() = RunAutoBackupUseCase(settings, vault, folder, harness.export(), harness.clock, ZoneOffset.UTC)
 
     private suspend fun configured(password: String = BackupHarness.PASSWORD) {
-        helper.createDatabase(8).use { it.insertSampleData() }
+        helper.createDatabase(9).use { it.insertSampleData() }
         settings.treeUri = tree
         settings.period = AutoBackupPeriod.WEEKLY
         settings.sealedPassword = vault.seal(password)

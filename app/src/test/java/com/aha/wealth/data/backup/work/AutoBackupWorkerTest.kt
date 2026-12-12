@@ -48,7 +48,7 @@ class AutoBackupWorkerTest {
         )
 
     private fun configured() {
-        runBlocking { helper.createDatabase(8).use { it.insertSampleData() } }
+        runBlocking { helper.createDatabase(9).use { it.insertSampleData() } }
         settings.treeUri = "content://tree/backups"
         settings.period = AutoBackupPeriod.WEEKLY
         settings.sealedPassword = vault.seal(BackupHarness.PASSWORD)

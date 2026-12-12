@@ -21,7 +21,7 @@ import com.aha.wealth.data.transaction.TransactionDao
 import com.aha.wealth.data.transaction.TransactionEntity
 
 /** The schema version, also shown as "Cấu trúc dữ liệu" in the settings. */
-const val AHA_DATABASE_VERSION = 8
+const val AHA_DATABASE_VERSION = 9
 
 @Database(
     entities = [

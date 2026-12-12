@@ -34,7 +34,7 @@ class RestoreBackupUseCaseTest {
         )
 
     private suspend fun givenAnExportedFileThenALiveDatabaseWithJustOneGoal(): ByteArray {
-        helper.createDatabase(8).use { it.insertSampleData() }
+        helper.createDatabase(9).use { it.insertSampleData() }
         val bytes = harness.exportBytes()
         BundledSQLiteDriver().open(harness.liveDb.absolutePath).use { connection ->
             listOf("goal_allocation", "valuation", "asset_transaction", "asset", "platform").forEach {
