@@ -5,8 +5,8 @@ enum class CashFlow { IN, OUT, NONE }
 
 object CashFlowClassifier {
     /**
-     * [sourceInvests] and [targetInvests] are the current `counts_as_investment` of the asset's group and of the
-     * receiving asset's group (a transfer only).
+     * PS4: money moves in or out only for an asset in the portfolio. [sourceInvests] and [targetInvests] are the
+     * current `counts_as_investment` of the asset's group and of the receiving asset's group (a transfer only).
      */
     fun of(
         tx: AssetTransaction,
@@ -26,12 +26,13 @@ object CashFlowClassifier {
         sourceInvests: Boolean,
         targetInvests: Boolean = false,
     ): CashFlow =
-        when (type) {
-            TransactionType.DEPOSIT -> CashFlow.IN
-            TransactionType.WITHDRAW -> CashFlow.OUT
-            TransactionType.BUY -> if (externalMoney) CashFlow.IN else CashFlow.NONE
-            TransactionType.SELL -> if (externalMoney) CashFlow.OUT else CashFlow.NONE
-            TransactionType.TRANSFER -> transfer(sourceInvests, targetInvests)
+        when {
+            type == TransactionType.TRANSFER -> transfer(sourceInvests, targetInvests)
+            !sourceInvests -> CashFlow.NONE
+            type == TransactionType.DEPOSIT -> CashFlow.IN
+            type == TransactionType.WITHDRAW -> CashFlow.OUT
+            type == TransactionType.BUY && externalMoney -> CashFlow.IN
+            type == TransactionType.SELL && externalMoney -> CashFlow.OUT
             else -> CashFlow.NONE
         }
 
