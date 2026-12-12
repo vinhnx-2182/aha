@@ -771,6 +771,7 @@
     <string name="report_cash_flow_title">Dòng tiền nạp và rút</string>
     <string name="report_period_six_months">6 tháng</string>
     <string name="report_period_twelve_months">12 tháng</string>
+    <string name="report_cash_flow_scope">Chỉ tính tài sản trong danh mục. Tài sản mới thêm tính là nạp, tài sản ngừng theo dõi tính là rút.</string>
     <string name="report_cash_flow_since">Có dữ liệu từ %1$s, khi bắt đầu ghi giao dịch</string>
     <string name="report_cash_flow_in">Nạp vào</string>
     <string name="report_cash_flow_out">Rút ra</string>

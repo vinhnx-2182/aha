@@ -66,6 +66,17 @@ class CashFlowCardTest {
     }
 
     @Test
+    fun aLineUnderThePeriodSaysWhatTheCardCounts() {
+        show(sample)
+
+        composeRule
+            .onNodeWithText(
+                "Chỉ tính tài sản trong danh mục. Tài sản mới thêm tính là nạp, " +
+                    "tài sản ngừng theo dõi tính là rút.",
+            ).assertIsDisplayed()
+    }
+
+    @Test
     fun theSampleShowsItsThreeTotalsAndWhenTheDataStarts() {
         show(sample)
 

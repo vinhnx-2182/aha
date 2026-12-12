@@ -9,6 +9,8 @@ import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.portfolio.ObservePortfolioLedgerUseCase
+import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
 import com.aha.wealth.domain.report.ObserveCashFlowReportUseCase
 import com.aha.wealth.domain.report.ObserveCostValueReportUseCase
 import com.aha.wealth.domain.report.ReportPeriod
@@ -56,7 +58,19 @@ class ReportsViewModelTest {
                 testZone,
             )
         return ReportsViewModel(
-            ObserveCashFlowReportUseCase(observeTransactions, fixedAssetClock, testZone, dispatcher),
+            ObserveCashFlowReportUseCase(
+                ObservePortfolioLedgerUseCase(
+                    InMemoryAssetCategoryRepository(),
+                    assets,
+                    transactions,
+                    InMemoryQuickUpdateRepository(assets),
+                    testZone,
+                    dispatcher,
+                ),
+                fixedAssetClock,
+                testZone,
+                dispatcher,
+            ),
             ObserveCostValueReportUseCase(observeAssets, dispatcher),
         )
     }
