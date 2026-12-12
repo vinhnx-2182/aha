@@ -65,7 +65,7 @@ class ManageCategoriesFlowTest {
         composeRule.onNode(hasSetTextAction() and hasText("Tên nhóm")).performTextInput("Bảo hiểm")
         composeRule.onNodeWithText("Lưu").performClick()
 
-        waitFor(hasText("0 tài sản · Tổng giá trị"))
+        waitFor(hasText("0 tài sản · Tổng giá trị · Tính vào phần đầu tư"))
         composeRule.onNodeWithText("Bảo hiểm", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithText("Chưa có nhóm nào của bạn").assertDoesNotExist()
 

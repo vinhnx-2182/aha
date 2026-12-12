@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -256,5 +257,36 @@ class CategoryFormScreenTest {
         composeRule.onNodeWithText("Khôi phục").performClick()
 
         assertEquals(listOf("restore-archived"), calls)
+    }
+
+    private val realEstate =
+        CategoryFormUiState(
+            isEditing = true,
+            isDefault = true,
+            categoryId = "real_estate",
+            method = ValuationMethod.TOTAL_VALUE,
+            countsAsInvestment = false,
+            initialCountsAsInvestment = false,
+        )
+
+    @Test
+    fun aDefaultGroupShowsItsNameAndMethodReadOnlyAndOnlyTheSwitchChanges() {
+        show(realEstate)
+
+        composeRule.onNodeWithText("Sửa nhóm").assertIsDisplayed()
+        composeRule.onNodeWithText("Bất động sản").assertIsDisplayed()
+        composeRule.onNodeWithText("Tổng giá trị").assertIsDisplayed()
+        composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        composeRule.onNode(hasText("Tính vào phần đầu tư") and isToggleable()).assertIsOff().performClick()
+        composeRule.onNodeWithText("Lưu").performClick()
+
+        assertEquals(listOf("invest:true", "save"), calls)
+    }
+
+    @Test
+    fun aDefaultGroupHasNoArchiveOrDeleteMenu() {
+        show(realEstate.copy(canDelete = false))
+
+        composeRule.onNodeWithContentDescription("Thêm lựa chọn").assertDoesNotExist()
     }
 }

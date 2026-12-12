@@ -231,9 +231,37 @@ class CategoryFormViewModelTest {
     }
 
     @Test
-    fun aDefaultOrMissingGroupCannotBeOpenedForEditing() {
-        assertTrue(viewModel(editingId = "gold").state.exitRequested)
+    fun aMissingGroupCannotBeOpenedForEditing() {
         assertTrue(viewModel(editingId = "missing").state.exitRequested)
+    }
+
+    @Test
+    fun aDefaultGroupOpensWithItsSwitchAndNeitherArchiveNorDelete() {
+        val state = viewModel(editingId = "real_estate").state
+
+        assertTrue(state.isEditing)
+        assertTrue(state.isDefault)
+        assertEquals("real_estate", state.categoryId)
+        assertFalse(state.exitRequested)
+        assertFalse(state.countsAsInvestment)
+        assertFalse(state.canDelete)
+        assertFalse(state.hasChanges)
+    }
+
+    @Test
+    fun savingADefaultGroupStoresOnlyItsSwitch() {
+        val repository = InMemoryAssetCategoryRepository()
+        val viewModel = viewModel(repository, editingId = "real_estate")
+
+        viewModel.onCountsAsInvestmentChange(true)
+        assertTrue(viewModel.state.hasChanges)
+        viewModel.save()
+
+        assertEquals("real_estate", viewModel.state.savedCategoryId)
+        assertEquals(
+            defaultCategory("real_estate").copy(countsAsInvestment = true, updatedAt = 100L),
+            repository.categories.first { it.id == "real_estate" },
+        )
     }
 
     @Test

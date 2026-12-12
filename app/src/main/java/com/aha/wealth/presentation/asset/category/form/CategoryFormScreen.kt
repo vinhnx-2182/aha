@@ -1,7 +1,6 @@
 package com.aha.wealth.presentation.asset.category.form
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
-import com.aha.wealth.core.designsystem.AhaSegmentedSwitch
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
@@ -36,12 +34,15 @@ import com.aha.wealth.domain.asset.AssetCategoryStatus
 import com.aha.wealth.domain.asset.CategoryError
 import com.aha.wealth.domain.asset.CategoryValidation
 import com.aha.wealth.domain.asset.ValuationMethod
-import com.aha.wealth.presentation.asset.form.FieldLabel
+import com.aha.wealth.presentation.asset.categoryLabelRes
 import com.aha.wealth.presentation.asset.labelRes
 import com.aha.wealth.presentation.platform.form.CountedTextField
 import com.aha.wealth.presentation.transaction.SwitchLine
 
-/** S9: a custom group's name, default valuation method and whether it counts as invested money (F-013). */
+/**
+ * S9: a custom group's name, default valuation method and whether it counts as invested money (F-013). A default
+ * group shows its name and method read-only and changes only the switch (F-101).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryFormScreen(
@@ -66,7 +67,7 @@ fun CategoryFormScreen(
                 onBack = onBack,
                 navigationIcon = R.drawable.ic_close,
                 navigationLabel = stringResource(R.string.navigate_close),
-                actions = { if (state.isEditing) CategoryFormMenu(state, lifecycle) },
+                actions = { if (state.isEditing && !state.isDefault) CategoryFormMenu(state, lifecycle) },
             )
         },
     ) { padding ->
@@ -81,23 +82,35 @@ fun CategoryFormScreen(
                     .padding(horizontal = AhaSpace.screenPadding),
         ) {
             if (state.isEditing && state.status == AssetCategoryStatus.ARCHIVED) CategoryArchivedBanner()
-            CountedTextField(
-                value = state.name,
-                onValueChange = onNameChange,
-                label = stringResource(R.string.category_field_name),
-                count = state.nameCount,
-                maxCount = CategoryValidation.NAME_MAX_LENGTH,
-                errorMessage = state.nameError?.message(),
-                singleLine = true,
-                placeholder = stringResource(R.string.category_name_hint),
-            )
-            if (state.nameError is CategoryError.NameArchived) {
-                OutlinedButton(onClick = lifecycle.onRestoreArchived) {
-                    Text(stringResource(R.string.category_restore))
+            if (state.isDefault) {
+                ReadOnlyField(
+                    label = stringResource(R.string.category_field_name),
+                    value = stringResource(categoryLabelRes(state.categoryId.orEmpty())),
+                )
+                Spacer(Modifier.height(AhaSpace.lg))
+                ReadOnlyField(
+                    label = stringResource(R.string.category_field_method),
+                    value = stringResource(state.method.labelRes),
+                )
+            } else {
+                CountedTextField(
+                    value = state.name,
+                    onValueChange = onNameChange,
+                    label = stringResource(R.string.category_field_name),
+                    count = state.nameCount,
+                    maxCount = CategoryValidation.NAME_MAX_LENGTH,
+                    errorMessage = state.nameError?.message(),
+                    singleLine = true,
+                    placeholder = stringResource(R.string.category_name_hint),
+                )
+                if (state.nameError is CategoryError.NameArchived) {
+                    OutlinedButton(onClick = lifecycle.onRestoreArchived) {
+                        Text(stringResource(R.string.category_restore))
+                    }
                 }
+                Spacer(Modifier.height(AhaSpace.lg))
+                DefaultMethodField(method = state.method, onMethodChange = onMethodChange)
             }
-            Spacer(Modifier.height(AhaSpace.lg))
-            DefaultMethodField(method = state.method, onMethodChange = onMethodChange)
             Spacer(Modifier.height(AhaSpace.lg))
             SwitchLine(
                 label = stringResource(R.string.category_counts_as_investment),
@@ -125,27 +138,6 @@ fun CategoryFormScreen(
             dismissButton = {
                 TextButton(onClick = onDismissDiscard) { Text(stringResource(R.string.discard_changes_keep_editing)) }
             },
-        )
-    }
-}
-
-@Composable
-private fun DefaultMethodField(
-    method: ValuationMethod,
-    onMethodChange: (ValuationMethod) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
-        FieldLabel(stringResource(R.string.category_field_method))
-        AhaSegmentedSwitch(
-            options = ValuationMethod.entries,
-            selected = method,
-            onSelect = onMethodChange,
-            label = { stringResource(it.labelRes) },
-        )
-        Text(
-            text = stringResource(R.string.category_method_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

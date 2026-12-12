@@ -41,10 +41,10 @@ class CategoryFormViewModel @Inject constructor(
         editingId?.let { id -> viewModelScope.launch { load(id) } }
     }
 
-    /** Only a custom group opens for editing (G4); anything else leaves the form. */
+    /** A default group opens for its switch alone (F-101); a group that does not exist leaves the form. */
     private suspend fun load(id: String) {
-        val category = repository.get(id)?.takeUnless { it.isDefault }
-        val canDelete = category != null && repository.assetCount(id) == 0
+        val category = repository.get(id)
+        val canDelete = category != null && !category.isDefault && repository.assetCount(id) == 0
         state.update {
             if (category == null) {
                 it.copy(isLoading = false, exitRequested = true)
@@ -52,6 +52,8 @@ class CategoryFormViewModel @Inject constructor(
                 val name = category.name.orEmpty()
                 it.copy(
                     isLoading = false,
+                    isDefault = category.isDefault,
+                    categoryId = id,
                     name = name,
                     method = category.defaultMethod,
                     initialName = name,

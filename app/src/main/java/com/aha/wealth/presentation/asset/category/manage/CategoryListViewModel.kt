@@ -15,14 +15,17 @@ import javax.inject.Inject
 
 data class CategoryListUiState(
     val isLoading: Boolean = true,
+    /** F-101: the nine default groups, shown above the owner's. */
+    val defaults: List<CategoryListItem> = emptyList(),
     val active: List<CategoryListItem> = emptyList(),
     val archived: List<CategoryListItem> = emptyList(),
     val archivedExpanded: Boolean = false,
 ) {
-    val isEmpty: Boolean get() = !isLoading && active.isEmpty() && archived.isEmpty()
+    /** No group of the owner's yet, so the list invites to make one. */
+    val hasNoOwnGroup: Boolean get() = active.isEmpty() && archived.isEmpty()
 }
 
-/** S8: the owner's groups. */
+/** S8: the default groups and the owner's. */
 @HiltViewModel
 class CategoryListViewModel @Inject constructor(
     observeCategories: ObserveCategoriesUseCase,
@@ -33,6 +36,7 @@ class CategoryListViewModel @Inject constructor(
         combine(observeCategories(), archivedExpanded) { groups, expanded ->
             CategoryListUiState(
                 isLoading = false,
+                defaults = groups.defaults,
                 active = groups.active,
                 archived = groups.archived,
                 archivedExpanded = expanded,

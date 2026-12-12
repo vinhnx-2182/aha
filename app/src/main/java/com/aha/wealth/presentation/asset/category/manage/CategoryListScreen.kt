@@ -1,22 +1,17 @@
 package com.aha.wealth.presentation.asset.category.manage
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,20 +19,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
-import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.domain.asset.CategoryListItem
-import com.aha.wealth.presentation.asset.categoryColor
-import com.aha.wealth.presentation.asset.label
-import com.aha.wealth.presentation.asset.labelRes
 import com.aha.wealth.presentation.platform.list.ArchivedHeader
 import com.aha.wealth.presentation.platform.list.DashedAddButton
 import com.aha.wealth.presentation.platform.list.GroupedRow
@@ -59,7 +48,7 @@ fun CategoryListRoute(
     )
 }
 
-/** S8: the owner's groups, active first, the archived ones folded at the end. */
+/** S8: the default groups, then the owner's, active first, the archived ones folded at the end. */
 @Composable
 fun CategoryListScreen(
     state: CategoryListUiState,
@@ -75,11 +64,7 @@ fun CategoryListScreen(
         topBar = { AhaTopAppBar(title = stringResource(R.string.category_list_title), onBack = onBack) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when {
-                state.isLoading -> Unit
-                state.isEmpty -> EmptyCategories(onAddCategory)
-                else -> CategoryList(state, onAddCategory, onOpenCategory, onToggleArchived)
-            }
+            if (!state.isLoading) CategoryList(state, onAddCategory, onOpenCategory, onToggleArchived)
         }
     }
 }
@@ -104,13 +89,24 @@ private fun CategoryList(
                 modifier = Modifier.padding(vertical = AhaSpace.md),
             )
         }
-        categoryRows(state.active, onOpenCategory)
+        if (state.defaults.isNotEmpty()) {
+            item(key = DEFAULTS_HEADER_KEY) { SectionHeader(stringResource(R.string.category_list_defaults_title)) }
+            categoryRows(state.defaults, onOpenCategory, showsMethod = false)
+        }
+        if (state.active.isNotEmpty()) {
+            item(key = OWN_HEADER_KEY) { SectionHeader(stringResource(R.string.category_list_own_title)) }
+            categoryRows(state.active, onOpenCategory)
+        }
         item(key = ADD_BUTTON_KEY) {
-            DashedAddButton(
-                text = stringResource(R.string.category_new),
-                onClick = onAddCategory,
-                modifier = Modifier.padding(vertical = AhaSpace.md),
-            )
+            if (state.hasNoOwnGroup) {
+                EmptyCategories(onAddCategory)
+            } else {
+                DashedAddButton(
+                    text = stringResource(R.string.category_new),
+                    onClick = onAddCategory,
+                    modifier = Modifier.padding(vertical = AhaSpace.md),
+                )
+            }
         }
         if (state.archived.isNotEmpty()) {
             item(key = ARCHIVED_HEADER_KEY) {
@@ -128,40 +124,18 @@ private fun CategoryList(
 private fun LazyListScope.categoryRows(
     items: List<CategoryListItem>,
     onOpenCategory: (categoryId: String) -> Unit,
+    showsMethod: Boolean = true,
 ) = itemsIndexed(items, key = { _, item -> item.category.id }) { index, item ->
-    GroupedRow(index, items.size) { CategoryRow(item, onClick = { onOpenCategory(item.category.id) }) }
-}
-
-@Composable
-private fun CategoryRow(
-    item: CategoryListItem,
-    onClick: () -> Unit,
-) {
-    val category = item.category
-    ListItem(
-        modifier = Modifier.clickable(onClick = onClick).semantics(mergeDescendants = true) {},
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        leadingContent = {
-            Box(Modifier.size(AhaSize.iconSm / 2).background(categoryColor(category.id), CircleShape))
-        },
-        headlineContent = { Text(category.label()) },
-        supportingContent = {
-            Text(
-                stringResource(
-                    R.string.category_list_summary,
-                    item.trackedCount,
-                    stringResource(category.defaultMethod.labelRes),
-                ),
-            )
-        },
-    )
+    GroupedRow(index, items.size) {
+        CategoryRow(item, showsMethod = showsMethod, onClick = { onOpenCategory(item.category.id) })
+    }
 }
 
 @Composable
 private fun EmptyCategories(onAddCategory: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = AhaSpace.xl),
-        verticalArrangement = Arrangement.spacedBy(AhaSpace.lg, Alignment.CenterVertically),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = AhaSpace.xl, vertical = AhaSpace.xl),
+        verticalArrangement = Arrangement.spacedBy(AhaSpace.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -180,5 +154,7 @@ private fun EmptyCategories(onAddCategory: () -> Unit) {
 }
 
 private const val INTRO_KEY = "intro"
+private const val DEFAULTS_HEADER_KEY = "defaults-header"
+private const val OWN_HEADER_KEY = "own-header"
 private const val ADD_BUTTON_KEY = "add-button"
 private const val ARCHIVED_HEADER_KEY = "archived-header"

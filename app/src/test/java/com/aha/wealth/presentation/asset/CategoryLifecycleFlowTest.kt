@@ -149,7 +149,7 @@ class CategoryLifecycleFlowTest {
         waitFor(hasText("Nhóm «Crypto» đang được lưu trữ"))
         composeRule.onNodeWithText("Khôi phục").performClick()
 
-        waitFor(hasText("0 tài sản · Tổng giá trị"))
+        waitFor(hasText("0 tài sản · Tổng giá trị · Tính vào phần đầu tư"))
         composeRule.onNodeWithText("Đã lưu trữ (1)").assertDoesNotExist()
     }
 

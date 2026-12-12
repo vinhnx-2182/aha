@@ -17,6 +17,9 @@ data class CategoryFormUiState(
     /** After the first save attempt, errors follow the typing (S9). */
     val attempted: Boolean = false,
     val isEditing: Boolean = false,
+    /** F-101: a default group opens with its name and method read-only; only the switch changes. */
+    val isDefault: Boolean = false,
+    val categoryId: String? = null,
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val showDiscardDialog: Boolean = false,

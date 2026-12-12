@@ -85,15 +85,41 @@ class UpdateCategoryUseCaseTest {
         }
 
     @Test
-    fun aDefaultGroupCannotBeEditedAndAMissingOneIsNotFound() =
+    fun aDefaultGroupTakesOnlyTheInvestmentSwitchAndKeepsItsNameAndMethod() =
+        runTest {
+            val repository = repository()
+
+            val result =
+                update(repository)(
+                    "real_estate",
+                    CategoryInput("Nhà đất", ValuationMethod.QUANTITY_PRICE, countsAsInvestment = true),
+                )
+
+            assertEquals(CategoryResult.Saved("real_estate"), result)
+            assertEquals(
+                defaultCategory("real_estate").copy(countsAsInvestment = true, updatedAt = testNow),
+                repository.get("real_estate"),
+            )
+        }
+
+    @Test
+    fun aDefaultGroupWithAnEmptyNameIsStillSavedForItsSwitch() =
+        runTest {
+            val repository = repository()
+
+            val result = update(repository)("cash", CategoryInput("", ValuationMethod.TOTAL_VALUE, true))
+
+            assertEquals(CategoryResult.Saved("cash"), result)
+            assertEquals(true, repository.get("cash")?.countsAsInvestment)
+            assertEquals(null, repository.get("cash")?.name)
+        }
+
+    @Test
+    fun aMissingGroupIsNotFound() =
         runTest {
             val repository = repository()
             val update = update(repository)
 
-            assertEquals(
-                CategoryResult.Invalid(CategoryError.NotEditable),
-                update("gold", CategoryInput("Kim loại quý", ValuationMethod.QUANTITY_PRICE)),
-            )
             assertEquals(
                 CategoryResult.Invalid(CategoryError.NotFound),
                 update("missing", CategoryInput("Crypto", ValuationMethod.QUANTITY_PRICE)),
