@@ -58,6 +58,18 @@ class Migration8To9Test {
                     "INSERT INTO valuation (id, asset_id, valuation_date, value, currency, source, created_at) " +
                         "VALUES ('v', 'a', 20000, '2500000000', 'VND', 'MANUAL', 1)",
                 )
+                connection.execSQL("INSERT INTO quick_update VALUES ('q', 20000, 3, 1, 0)")
+                connection.execSQL("INSERT INTO app_setting VALUES ('hide_amounts', 'true')")
+                connection.execSQL(
+                    "INSERT INTO goal (id, name, name_key, target_amount, currency, status, created_at, updated_at) " +
+                        "VALUES ('g', 'Nhà', 'nhà', '3000000000', 'VND', 'ACTIVE', 1, 2)",
+                )
+                connection.execSQL("INSERT INTO goal_allocation VALUES ('g', 'a', 100, 1, 2)")
+                connection.execSQL(
+                    "INSERT INTO asset_transaction (id, asset_id, type, transaction_date, amount, external_money, " +
+                        "currency, status, created_at, updated_at) VALUES ('t', 'a', 'DEPOSIT', 20000, " +
+                        "'100000000', 1, 'VND', 'ACTIVE', 1, 2)",
+                )
             }
 
             helper.runMigrationsAndValidate(9, listOf(Migration8To9)).use { connection ->
@@ -81,6 +93,9 @@ class Migration8To9Test {
                 assertEquals(listOf("1"), connection.rows("SELECT COUNT(*) FROM platform"))
                 assertEquals(listOf("a|Căn hộ"), connection.rows("SELECT id, name FROM asset"))
                 assertEquals(listOf("v|2500000000"), connection.rows("SELECT id, value FROM valuation"))
+                listOf("quick_update", "app_setting", "goal", "goal_allocation", "asset_transaction").forEach {
+                    assertEquals(it, listOf("1"), connection.rows("SELECT COUNT(*) FROM $it"))
+                }
             }
         }
 
