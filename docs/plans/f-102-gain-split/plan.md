@@ -315,8 +315,8 @@ Critical path: T1 → T3 → T4 → T5 → T9
 
 **Acceptance criteria:**
 - [x] Luồng xanh (`GainAcceptanceFlowTest`, `GainFirstUpdateFlowTest`); không thêm `Log.`.
-- [ ] Số đo hiệu năng ≤ 2 s, ghi trong plan. Chưa đo trên máy: trên JVM `GainPerformanceTest` tính kỳ "Toàn bộ" ở quy mô GS6 trong khoảng 0,03 s (ngưỡng 500 ms). Cần nạp 100 tài sản, 120 lần cập nhật, 5.000 giao dịch vào máy thật, nên chờ chủ sản phẩm (sao lưu DB trước, khôi phục sau).
-- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy. Mọi tiêu chí có test; kiểm sáng / tối S-201 … S-204 trên máy thật còn chờ (bản mẫu là HTML).
+- [ ] Số đo hiệu năng ≤ 2 s, ghi trong plan. Đo ngày 13/12/2026 trên Z2461 (bản debug, DB quy mô GS6: 100 tài sản, 120 ngày cập nhật, 5.000 giao dịch, dựng bằng script; đo bằng chụp màn hình nên có sai số ≈ 0,35 s mỗi khung): S-202 chạm "Toàn bộ" (máy đã chạy): khung đầu (0,35 s) còn số cũ, khung kế (≈ 0,7 s) và khung 1,05 s đã hiện "120 lần cập nhật" và +34.675.665.723 ₫. S-201 khởi động nguội: khung đầu vẽ sau ≈ 1,5 s (`am start -W`), thẻ có số ở khung chụp lúc 1,1–1,5 s sau đó, tức 2,6–3,0 s tính từ lúc gọi mở app. Phần này lẫn khởi động tiến trình và các thẻ khác của Tổng quan, chưa tách được phần của F-102 (cần đo bản upstream/main trên cùng DB). Chờ chủ sản phẩm quyết có tính mốc S-201 từ lúc mở app hay từ khung đầu.
+- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy. Mọi tiêu chí có test. Đã xem trên Z2461 ngày 13/12/2026 với bộ A (ngày thật 10/10, 10/11, 10/12/2026): sáng S-201, S-202 (chip cuộn, dòng ngày), S-203 (mở danh sách, sheet giao dịch), S-204 (date picker chặn ngày tương lai, lỗi E2, "Áp dụng" tắt); tối S-201 (ẩn số tiền), S-202, S-203. Chưa xem trên máy: kỳ bị cắt, S-204 ở chế độ tối, thu danh sách ở S-203, "Chưa tính được" khi cài mới.
 
 **Verification:** cổng đầy đủ; đo và kiểm tay trên máy.
 
