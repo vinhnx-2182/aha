@@ -188,8 +188,9 @@ Critical path: T1 → T3 → T5
 - Đếm số cảnh báo F-105 trên bản sao dữ liệu thật của chủ sở hữu (giả định của brief), ghi vào plan.
 
 **Acceptance criteria:**
-- [ ] Luồng xanh; không thêm `Log.`.
-- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy.
+- [x] Luồng xanh; không thêm `Log.`. Luồng 3 thêm mốc Vàng miếng ngày e bằng `AssetRepository.addValuation`, không qua sheet của S7: sheet ghi mốc ngày hôm nay, không đặt được ngày e của kỳ.
+- [x] Mọi Success Criteria có test hoặc đã kiểm trên máy. Mọi tiêu chí có test. Đã xem trên Z2461 ngày 13/12/2026 với bộ A (ngày thật 10/10, 10/11, 10/12/2026; DB debug nạp bằng script, đã khôi phục bản gốc, nội dung giống hệt; `stay awake` bật khi kiểm, đã tắt): sáng S-201 ("14,7% giá trị đang là số liệu cũ"), S-202 (bốn mục đúng thứ tự và câu chữ, không còn dòng lưu ý F-014), S-203 (dòng "6 tài sản · 1 tài sản là số liệu cũ (xem dưới)", hai thẻ "Vàng miếng · 69 ngày" / "39 ngày", thẻ "Không tính vào danh mục"); tối S-201 (ẩn số tiền: "14,7%" còn, số tiền thành chấm), S-202, S-203. Chưa xem trên máy: GS2 khi cài mới, "Không thấy vấn đề nào…", chạm các mục (đã có test luồng), kỳ "Toàn bộ".
+- [ ] Số cảnh báo F-105 trên bản sao dữ liệu thật của chủ sở hữu: chưa đếm. Bản release không cho `run-as`, và DB debug trên máy không phải dữ liệu thật. Cần chủ sản phẩm đưa bản sao lưu (`.aha`) hoặc tự đếm.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy.
 
@@ -202,7 +203,7 @@ Critical path: T1 → T3 → T5
 **Estimated scope:** S.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
 - [ ] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec
