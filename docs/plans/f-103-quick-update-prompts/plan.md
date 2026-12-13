@@ -110,8 +110,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
   - QP4, QP5: Δ hoặc Δq; ngưỡng so bằng `BigDecimal` chưa làm tròn; giá trị trước 0 thì hỏi khi Δ ≠ 0 và không có %.
 
 **Acceptance criteria:**
-- [ ] Bộ A ở Q3: Sổ A Δ +10.000.000; Quỹ C đã trừ 5.000.000, Δ +3.000.000; ABC Δq +50; Tiền chờ đầu tư Δ −4.750.000; Vietcombank không hỏi.
-- [ ] Biên: 200.000.000 → 204.000.000 (đúng 2,0%) không hỏi, → 204.000.001 hỏi; giao dịch đúng ngày mốc trước (không tính), đúng ngày lượt (tính), đã huỷ (không tính); `INTEREST` không tính; giải thích hết / một phần / quá tay (đổi dấu); `QUANTITY_PRICE` chỉ đổi giá không hỏi; dòng khoá, dòng không đổi, tài sản ngoài danh mục không hỏi.
+- [x] Bộ A ở Q3: Sổ A Δ +10.000.000; Quỹ C đã trừ 5.000.000, Δ +3.000.000; ABC Δq +50; Tiền chờ đầu tư Δ −4.750.000; Vietcombank không hỏi.
+- [x] Biên: 200.000.000 → 204.000.000 (đúng 2,0%) không hỏi, → 204.000.001 hỏi; giao dịch đúng ngày mốc trước (không tính), đúng ngày lượt (tính), đã huỷ (không tính); `INTEREST` không tính; giải thích hết / một phần / quá tay (đổi dấu); `QUANTITY_PRICE` chỉ đổi giá không hỏi; dòng khoá, dòng không đổi, tài sản ngoài danh mục không hỏi.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.quickupdate.*"`; cổng đầy đủ.
 
