@@ -11,7 +11,7 @@ import java.time.LocalDate
 
 /**
  * The history tab: H-S1 and H-S2. H-S2's cost table opens S7 through [onOpenAsset] and its gain opens S-203 through
- * [onOpenCalculation]. [showAssetId] comes from S7's "Xem tất cả" and [showReports] from S-201's card; each is handed
+ * [onOpenCalculation]; its data status opens S8 through [onOpenCategories]. [showAssetId] comes from S7's "Xem tất cả" and [showReports] from S-201's card; each is handed
  * back through [onAssetShown] or [onReportsShown] once applied.
  */
 @Composable
@@ -19,6 +19,7 @@ fun HistoryRoute(
     onEditTransaction: (transactionId: String) -> Unit,
     onOpenAsset: (assetId: String) -> Unit,
     onOpenCalculation: (start: LocalDate, end: LocalDate) -> Unit = { _, _ -> },
+    onOpenCategories: () -> Unit = {},
     showAssetId: String? = null,
     onAssetShown: () -> Unit = {},
     showReports: Boolean = false,
@@ -48,7 +49,7 @@ fun HistoryRoute(
         section = section,
         onSectionChange = viewModel::onSectionChange,
         transactions = { Transactions(viewModel, state, search, canceled, onEditTransaction) },
-        reports = { ReportsRoute(onOpenAsset, onOpenCalculation, reportsViewModel) },
+        reports = { ReportsRoute(onOpenAsset, onOpenCalculation, onOpenCategories, reportsViewModel) },
     )
 }
 

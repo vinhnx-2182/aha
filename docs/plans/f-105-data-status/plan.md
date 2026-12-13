@@ -78,11 +78,11 @@ Critical path: T1 → T3 → T5
 - `GainResult` thêm `dataStatus`; `ObserveGainUseCase` tính cùng lượt.
 
 **Acceptance criteria:**
-- [ ] Bộ A, "Lần trước" (hôm nay 15/12/2026): cũ tại e: Vàng miếng 69 ngày, 14,7%; tại s: 39 ngày, 15,4%; 1 mới (Sổ D), 1 ngừng (Sổ B); 3 chưa có giá vốn (Vàng miếng, Sổ D, Tiền chờ đầu tư); không tính: Tiền mặt (1), Bất động sản (1), 2.540.000.000.
-- [ ] "Toàn bộ": tại 10/10 Vàng miếng 8 ngày, không cũ ở đầu kỳ.
-- [ ] Biên: tuổi đúng bằng ngưỡng (không cũ), hơn một ngày (cũ); ngưỡng 365 của `bond` / `real_estate`; PS3(x) = 0; nhóm tắt mà không có tài sản tính tại e thì không có trong DS5; GS2 chỉ còn DS4, DS5.
-- [ ] Thêm mốc Vàng miếng 10/12 → `staleAtEnd = null` (Turbine trên `ObserveGainUseCase`).
-- [ ] Độ phủ `domain/analytics` ≥ 90% / 80%.
+- [x] Bộ A, "Lần trước" (hôm nay 15/12/2026): cũ tại e: Vàng miếng 69 ngày, 14,7%; tại s: 39 ngày, 15,4%; 1 mới (Sổ D), 1 ngừng (Sổ B); 3 chưa có giá vốn (Vàng miếng, Sổ D, Tiền chờ đầu tư); không tính: Tiền mặt (1), Bất động sản (1), 2.540.000.000.
+- [x] "Toàn bộ": tại 10/10 Vàng miếng 8 ngày, không cũ ở đầu kỳ.
+- [x] Biên: tuổi đúng bằng ngưỡng (không cũ), hơn một ngày (cũ); ngưỡng 365 của `bond` / `real_estate`; PS3(x) = 0; nhóm tắt mà không có tài sản tính tại e thì không có trong DS5; GS2 chỉ còn DS4, DS5.
+- [x] Thêm mốc Vàng miếng 10/12 → `staleAtEnd = null` (Turbine trên `ObserveGainUseCase`).
+- [x] Độ phủ `domain/analytics` ≥ 90% / 80%.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.analytics.*"`; Kover; cổng đầy đủ.
 
@@ -99,7 +99,7 @@ Critical path: T1 → T3 → T5
 **Estimated scope:** M.
 
 ### Checkpoint: Domain
-- [ ] Cổng xanh; số tính tay của spec khớp.
+- [x] Cổng xanh; số tính tay của spec khớp.
 
 ### Phase 2: Màn hình
 
@@ -108,8 +108,8 @@ Critical path: T1 → T3 → T5
 **Description:** `InvestmentCard` thêm dòng dưới hai dòng nhãn – số khi `staleAtEnd.percent > 0`: biểu tượng cảnh báo, "**{x}% giá trị** đang là số liệu cũ" (màu `warning`).
 
 **Acceptance criteria:**
-- [ ] Bộ A: "14,7% giá trị đang là số liệu cũ"; thêm mốc Vàng 10/12 → dòng biến mất.
-- [ ] Ẩn số tiền: % vẫn hiện.
+- [x] Bộ A: "14,7% giá trị đang là số liệu cũ"; thêm mốc Vàng 10/12 → dòng biến mất.
+- [x] Ẩn số tiền: % vẫn hiện.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.dashboard.*"`; cổng đầy đủ.
 
@@ -131,9 +131,9 @@ Critical path: T1 → T3 → T5
 - Bỏ `ManagementNotice` và chuỗi `report_notice` khỏi `ReportsSection` (và test của nó).
 
 **Acceptance criteria:**
-- [ ] Bộ A: đúng bốn mục, đúng thứ tự và câu chữ của spec, gồm "Ảnh hưởng: Kiếm được. Đầu kỳ: 15,4% (1 tài sản)." và "2.540.000.000 ₫ nằm ngoài danh mục."
-- [ ] Không còn câu "không phải báo cáo hiệu suất đầu tư" trên S-202.
-- [ ] GS2: chỉ còn mục giá vốn và nhóm không tính. Ẩn số tiền: "14,7%" vẫn hiện, "2.540.000.000 ₫" thành "•••".
+- [x] Bộ A: đúng bốn mục, đúng thứ tự và câu chữ của spec, gồm "Ảnh hưởng: Kiếm được. Đầu kỳ: 15,4% (1 tài sản)." và "2.540.000.000 ₫ nằm ngoài danh mục."
+- [x] Không còn câu "không phải báo cáo hiệu suất đầu tư" trên S-202.
+- [x] GS2: chỉ còn mục giá vốn và nhóm không tính. Ẩn số tiền: "14,7%" vẫn hiện, "2.540.000.000 ₫" thành "•••".
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.*"`; cổng đầy đủ.
 
@@ -156,8 +156,8 @@ Critical path: T1 → T3 → T5
 - `PortfolioValueSection` thêm "· {m} tài sản là số liệu cũ (xem dưới)" ở dòng đầu kỳ / cuối kỳ khi m > 0.
 
 **Acceptance criteria:**
-- [ ] Bộ A "Lần trước": "Cuối kỳ · 10/12/2026 · 6 tài sản · 1 tài sản là số liệu cũ (xem dưới)"; "Vàng miếng · 69 ngày" / "Mốc 02/10/2026 · ngưỡng 35 ngày" / 60.000.000 ₫; đầu kỳ "Vàng miếng · 39 ngày"; "Tiền mặt (1 tài sản), Bất động sản (1 tài sản). Đổi ở Cài đặt › Nhóm tài sản › "Tính vào phần đầu tư"."
-- [ ] "Toàn bộ": không có thẻ "Số liệu cũ ở đầu kỳ". Không có nhóm tắt: không có thẻ "Không tính…".
+- [x] Bộ A "Lần trước": "Cuối kỳ · 10/12/2026 · 6 tài sản · 1 tài sản là số liệu cũ (xem dưới)"; "Vàng miếng · 69 ngày" / "Mốc 02/10/2026 · ngưỡng 35 ngày" / 60.000.000 ₫; đầu kỳ "Vàng miếng · 39 ngày"; "Tiền mặt (1 tài sản), Bất động sản (1 tài sản). Đổi ở Cài đặt › Nhóm tài sản › "Tính vào phần đầu tư"."
+- [x] "Toàn bộ": không có thẻ "Số liệu cũ ở đầu kỳ". Không có nhóm tắt: không có thẻ "Không tính…".
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.analytics.*"`; cổng đầy đủ.
 
@@ -173,7 +173,7 @@ Critical path: T1 → T3 → T5
 **Estimated scope:** M.
 
 ### Checkpoint: Màn hình
-- [ ] Cổng xanh; ba màn hiện đúng mục cho bộ A.
+- [x] Cổng xanh; ba màn hiện đúng mục cho bộ A.
 
 ### Phase 3: Nghiệm thu
 
@@ -188,8 +188,9 @@ Critical path: T1 → T3 → T5
 - Đếm số cảnh báo F-105 trên bản sao dữ liệu thật của chủ sở hữu (giả định của brief), ghi vào plan.
 
 **Acceptance criteria:**
-- [ ] Luồng xanh; không thêm `Log.`.
-- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy.
+- [x] Luồng xanh; không thêm `Log.`. Luồng 3 thêm mốc Vàng miếng ngày e bằng `AssetRepository.addValuation`, không qua sheet của S7: sheet ghi mốc ngày hôm nay, không đặt được ngày e của kỳ.
+- [x] Mọi Success Criteria có test hoặc đã kiểm trên máy. Mọi tiêu chí có test. Đã xem trên Z2461 ngày 13/12/2026 với bộ A (ngày thật 10/10, 10/11, 10/12/2026; DB debug nạp bằng script, đã khôi phục bản gốc, nội dung giống hệt; `stay awake` bật khi kiểm, đã tắt): sáng S-201 ("14,7% giá trị đang là số liệu cũ"), S-202 (bốn mục đúng thứ tự và câu chữ, không còn dòng lưu ý F-014), S-203 (dòng "6 tài sản · 1 tài sản là số liệu cũ (xem dưới)", hai thẻ "Vàng miếng · 69 ngày" / "39 ngày", thẻ "Không tính vào danh mục"); tối S-201 (ẩn số tiền: "14,7%" còn, số tiền thành chấm), S-202, S-203. Chưa xem trên máy: GS2 khi cài mới, "Không thấy vấn đề nào…", chạm các mục (đã có test luồng), kỳ "Toàn bộ".
+- [ ] Số cảnh báo F-105 trên bản sao dữ liệu thật của chủ sở hữu: chưa đếm. Bản release không cho `run-as`, và DB debug trên máy không phải dữ liệu thật. Cần chủ sản phẩm đưa bản sao lưu (`.aha`) hoặc tự đếm.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy.
 
@@ -202,7 +203,7 @@ Critical path: T1 → T3 → T5
 **Estimated scope:** S.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
 - [ ] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec

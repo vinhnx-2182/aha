@@ -2,23 +2,14 @@ package com.aha.wealth.presentation.history.report
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aha.wealth.R
-import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.report.ReportPeriod
@@ -32,6 +23,7 @@ data class ReportsActions(
     val onApplyCustomPeriod: () -> Unit = {},
     val onDismissCustomPeriod: () -> Unit = {},
     val onOpenCalculation: (start: LocalDate, end: LocalDate) -> Unit = { _, _ -> },
+    val onOpenCategories: () -> Unit = {},
     val onPeriodChange: (ReportPeriod) -> Unit = {},
     val onOpenAsset: (assetId: String) -> Unit = {},
 )
@@ -40,6 +32,7 @@ data class ReportsActions(
 fun ReportsRoute(
     onOpenAsset: (assetId: String) -> Unit,
     onOpenCalculation: (start: LocalDate, end: LocalDate) -> Unit = { _, _ -> },
+    onOpenCategories: () -> Unit = {},
     viewModel: ReportsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -53,13 +46,14 @@ fun ReportsRoute(
             onApplyCustomPeriod = viewModel::applyCustomPeriod,
             onDismissCustomPeriod = viewModel::dismissCustomPeriod,
             onOpenCalculation = onOpenCalculation,
+            onOpenCategories = onOpenCategories,
             onPeriodChange = viewModel::onPeriodChange,
             onOpenAsset = onOpenAsset,
         ),
     )
 }
 
-/** S-202: the "Báo cáo" section of the history tab, the period block, the gain card, then the management notice above the older cards. */
+/** S-202: the "Báo cáo" section of the history tab: the period block, the gain card, how far to trust the data, then the older cards. */
 @Composable
 fun ReportsSection(
     state: ReportsUiState,
@@ -74,8 +68,10 @@ fun ReportsSection(
         item(key = "period") {
             PeriodSelector(state.analysisPeriod, state.gain, actions.onAnalysisPeriodChange, actions.onOpenCustomPeriod)
         }
-        state.gain?.let { gain -> item(key = "gain") { GainCard(gain, actions.onOpenCalculation) } }
-        item(key = "notice") { ManagementNotice() }
+        state.gain?.let { gain ->
+            item(key = "gain") { GainCard(gain, actions.onOpenCalculation) }
+            item(key = "dataStatus") { DataStatusCard(gain, actions.onOpenCalculation, actions.onOpenCategories) }
+        }
         state.costValue?.let { report -> item(key = "costValue") { CostValueCard(report, actions.onOpenAsset) } }
         state.cashFlow?.let { report -> item(key = "cashFlow") { CashFlowCard(report, actions.onPeriodChange) } }
     }
@@ -86,23 +82,6 @@ fun ReportsSection(
             actions.onCustomToChange,
             actions.onApplyCustomPeriod,
             actions.onDismissCustomPeriod,
-        )
-    }
-}
-
-@Composable
-private fun ManagementNotice() {
-    Row(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
-        Icon(
-            painterResource(R.drawable.ic_info),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(AhaSize.iconSm),
-        )
-        Text(
-            stringResource(R.string.report_notice),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

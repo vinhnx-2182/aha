@@ -28,6 +28,8 @@ class ObserveInvestmentSummaryUseCaseTest {
                 PortfolioFixtureA.zone,
                 dispatcher,
             ),
+            clockOn(PortfolioFixtureA.today, PortfolioFixtureA.zone),
+            PortfolioFixtureA.zone,
             dispatcher,
         )
     }

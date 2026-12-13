@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** S-202's order of blocks (spec): the period first, then what the period earned, then the older cards and their notice. */
+/** S-202's order of blocks (spec): the period first, then what the period earned, then how far to trust the data. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
 class ReportsSectionTest {
@@ -25,22 +25,20 @@ class ReportsSectionTest {
     private fun show(state: ReportsUiState) =
         composeRule.setContent { AmountsVisible { ReportsSection(state, ReportsActions()) } }
 
-    private fun top(
-        text: String,
-        substring: Boolean = false,
-    ) = composeRule.onNodeWithText(text, substring = substring).getBoundsInRoot().top
+    private fun top(text: String) = composeRule.onNodeWithText(text).getBoundsInRoot().top
 
     @Test
-    fun thePeriodComesFirstThenTheGainThenTheNotice() {
-        val gain = GainBreakdown.of(PortfolioFixtureA.ledger(), PeriodChoice.LastUpdate)
+    fun thePeriodComesFirstThenTheGainThenTheDataStatus() {
+        val gain = GainBreakdown.of(PortfolioFixtureA.ledger(), PeriodChoice.LastUpdate, PortfolioFixtureA.today)
 
         show(ReportsUiState(gain = gain))
 
         val period = top("Kỳ")
-        val notice = top("Đây là số liệu quản lý", substring = true)
+        val trust = top("Độ tin cậy của số liệu")
         val earned = top("Đầu tư kiếm được")
         assertTrue("$period < $earned", period < earned)
-        assertTrue("$earned < $notice", earned < notice)
+        assertTrue("$earned < $trust", earned < trust)
+        composeRule.onNodeWithText("Đây là số liệu quản lý", substring = true).assertDoesNotExist()
     }
 
     @Test

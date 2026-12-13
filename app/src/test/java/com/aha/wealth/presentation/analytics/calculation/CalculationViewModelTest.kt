@@ -9,6 +9,7 @@ import com.aha.wealth.domain.analytics.ObserveGainUseCase
 import com.aha.wealth.domain.analytics.PeriodGap
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testPlatform
+import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.portfolio.ObservePortfolioLedgerUseCase
 import com.aha.wealth.domain.portfolio.PortfolioFixtureA
@@ -54,7 +55,7 @@ class CalculationViewModelTest {
         val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
         return CalculationViewModel(
             handle,
-            ObserveGainUseCase(ledger, dispatcher),
+            ObserveGainUseCase(ledger, fixedAssetClock, testZone, dispatcher),
             ObserveFlowLinesUseCase(seeded.assets, seeded.transactions, dispatcher),
             ObserveTransactionRowUseCase(seeded.transactions, seeded.assets, platforms, seeded.categories, dispatcher),
             CancelTransactionUseCase(seeded.assets, seeded.transactions, fixedAssetClock),

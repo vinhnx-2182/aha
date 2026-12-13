@@ -72,6 +72,8 @@ class DashboardViewModelTest {
                     testZone,
                     mainDispatcherRule.dispatcher,
                 ),
+                fixedAssetClock,
+                testZone,
                 mainDispatcherRule.dispatcher,
             ),
             settings,

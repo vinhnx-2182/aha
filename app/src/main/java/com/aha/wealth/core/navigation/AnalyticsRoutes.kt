@@ -34,6 +34,7 @@ internal fun NavGraphBuilder.analyticsGraph(navController: NavHostController) {
             onBack = { navController.popBackStack() },
             onEditTransaction = { navController.navigate(TransactionRoutes.edit(it)) },
             onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
+            onOpenCategories = { navController.navigate(CategoryRoutes.MANAGE) },
         )
     }
 }

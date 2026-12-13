@@ -70,15 +70,11 @@ class HistoryTabTest {
     }
 
     @Test
-    fun theReportsSectionOpensWithTheManagementNotice() {
+    fun theReportsSectionOpensWithoutTheOldManagementNotice() {
         show(HistorySection.REPORTS)
 
         composeRule.onNodeWithText("Báo cáo").assertIsSelected()
-        composeRule
-            .onNodeWithText(
-                "Đây là số liệu quản lý để bạn tự theo dõi, không phải báo cáo hiệu suất đầu tư. " +
-                    "Số liệu chỉ đúng khi bạn ghi đủ các lần nạp và rút.",
-            ).assertIsDisplayed()
+        composeRule.onNodeWithText("không phải báo cáo hiệu suất đầu tư", substring = true).assertDoesNotExist()
         composeRule.onNodeWithText("Danh sách giao dịch").assertDoesNotExist()
     }
 }

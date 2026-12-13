@@ -4,6 +4,7 @@ import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.portfolio.PortfolioFixtureA
 import com.aha.wealth.domain.portfolio.PortfolioLedger
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
@@ -17,7 +18,7 @@ class GainBreakdownTest {
     private fun available(
         choice: PeriodChoice,
         from: PortfolioLedger = ledger,
-    ) = GainBreakdown.of(from, choice) as GainResult.Available
+    ) = GainBreakdown.of(from, choice, fixture.today) as GainResult.Available
 
     private fun GainResult.Available.figures() =
         listOf(start.total, end.total, deposits, withdrawals, net, change, gain).map { it.toPlainString() }
@@ -81,7 +82,7 @@ class GainBreakdownTest {
     fun aPortfolioWithNoAssetOnEitherEndIsUnavailableWithItsPeriod() {
         val none = DefaultAssetCategories.all.map { it.copy(countsAsInvestment = false) }
 
-        val result = GainBreakdown.of(fixture.ledger(categories = none), PeriodChoice.LastUpdate)
+        val result = GainBreakdown.of(fixture.ledger(categories = none), PeriodChoice.LastUpdate, fixture.today)
 
         assertEquals(GainGap.EmptyPortfolio, (result as GainResult.Unavailable).gap)
         assertEquals(fixture.q2, result.period?.start)
@@ -97,7 +98,7 @@ class GainBreakdownTest {
                 ledger.updateDays,
             )
 
-        val result = GainBreakdown.of(onlyNewAsset, PeriodChoice.LastUpdate) as GainResult.Available
+        val result = GainBreakdown.of(onlyNewAsset, PeriodChoice.LastUpdate, fixture.today) as GainResult.Available
 
         assertEquals(BigDecimal.ZERO, result.start.total)
         assertEquals(BigDecimal("50000000"), result.end.total)
@@ -109,18 +110,20 @@ class GainBreakdownTest {
     fun withoutAnyQuickUpdateTheGainIsUnavailable() {
         val empty = PortfolioLedger(ledger.categories, ledger.assets, ledger.transactions, emptyList())
 
-        val result = GainBreakdown.of(empty, PeriodChoice.LastUpdate)
+        val result = GainBreakdown.of(empty, PeriodChoice.LastUpdate, fixture.today)
 
-        assertEquals(GainResult.Unavailable(PeriodGap.NoUpdates, null), result)
+        assertEquals(PeriodGap.NoUpdates, (result as GainResult.Unavailable).gap)
+        assertNull(result.period)
     }
 
     @Test
     fun withASingleQuickUpdateTheGainIsUnavailableAndNamesThatDay() {
         val single = PortfolioLedger(ledger.categories, ledger.assets, ledger.transactions, listOf(fixture.q3))
 
-        val result = GainBreakdown.of(single, PeriodChoice.All)
+        val result = GainBreakdown.of(single, PeriodChoice.All, fixture.today)
 
-        assertEquals(GainResult.Unavailable(PeriodGap.SingleUpdate(fixture.q3), null), result)
+        assertEquals(PeriodGap.SingleUpdate(fixture.q3), (result as GainResult.Unavailable).gap)
+        assertNull(result.period)
     }
 
     @Test

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -15,6 +16,7 @@ import com.aha.wealth.domain.analytics.GainBreakdown
 import com.aha.wealth.domain.analytics.GainResult
 import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.analytics.PeriodGap
+import com.aha.wealth.domain.analytics.noDataStatus
 import com.aha.wealth.domain.portfolio.PortfolioFixtureA
 import com.aha.wealth.testing.AmountsVisible
 import com.aha.wealth.testing.assertNoAmountShown
@@ -36,6 +38,8 @@ class CalculationScreenTest {
     private val fixture = PortfolioFixtureA
     private var backs = 0
     private var canceledShown = 0
+    private val assetsOpened = mutableListOf<String>()
+    private var categoriesOpened = 0
 
     private fun show(
         gain: GainResult?,
@@ -43,7 +47,13 @@ class CalculationScreenTest {
         lines: List<FlowLine>? = emptyList(),
         canceled: Boolean = false,
     ) = composeRule.setContent {
-        val actions = CalculationActions(onBack = { backs++ }, onCanceledShown = { canceledShown++ })
+        val actions =
+            CalculationActions(
+                onBack = { backs++ },
+                flows = FlowActions(onOpenAsset = { assetsOpened += it }),
+                onCanceledShown = { canceledShown++ },
+                onOpenCategories = { categoriesOpened++ },
+            )
         if (visible) {
             AmountsVisible { CalculationScreen(gain, lines, actions, canceled = canceled) }
         } else {
@@ -51,7 +61,7 @@ class CalculationScreenTest {
         }
     }
 
-    private fun lastUpdate() = GainBreakdown.of(fixture.ledger(), PeriodChoice.LastUpdate)
+    private fun lastUpdate() = GainBreakdown.of(fixture.ledger(), PeriodChoice.LastUpdate, fixture.today)
 
     private fun assetRows() = composeRule.onAllNodesWithTag(ASSET_ROW_TAG)
 
@@ -93,10 +103,12 @@ class CalculationScreenTest {
 
         composeRule.onNodeWithText("Giá trị danh mục").assertIsDisplayed()
         composeRule.onNodeWithText("Đầu kỳ · 10/11/2026").assertIsDisplayed()
-        composeRule.onNodeWithText("6 tài sản · mốc định giá gần nhất tính đến ngày này").assertIsDisplayed()
+        composeRule
+            .onNodeWithText("6 tài sản · mốc định giá gần nhất tính đến ngày này · 1 tài sản là số liệu cũ (xem dưới)")
+            .assertIsDisplayed()
         composeRule.onNodeWithText("389.000.000 ₫").assertIsDisplayed()
         composeRule.onNodeWithText("Cuối kỳ · 10/12/2026").assertIsDisplayed()
-        composeRule.onNodeWithText("6 tài sản").assertIsDisplayed()
+        composeRule.onNodeWithText("6 tài sản · 1 tài sản là số liệu cũ (xem dưới)").assertIsDisplayed()
         composeRule.onNodeWithText("407.500.000 ₫").assertIsDisplayed()
         assetRows().assertCountEquals(0)
     }
@@ -126,7 +138,7 @@ class CalculationScreenTest {
 
     @Test
     fun withoutAFigureItGivesTheTitleAndTheReasonOnly() {
-        show(GainResult.Unavailable(PeriodGap.NoUpdates, null))
+        show(GainResult.Unavailable(PeriodGap.NoUpdates, null, noDataStatus))
 
         composeRule.onNodeWithText("Cách tính").assertIsDisplayed()
         composeRule.onNodeWithText("Chưa tính được").assertIsDisplayed()
@@ -167,6 +179,84 @@ class CalculationScreenTest {
         composeRule.onNodeWithText("Kỳ từ lần cập nhật 10/11/2026 đến 10/12/2026").assertIsDisplayed()
         composeRule.onNodeWithText("Đầu kỳ · 10/11/2026").assertIsDisplayed()
         composeRule.onNodeWithText("Sổ tiết kiệm A", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun theStaleGoldIsListedOnBothEndsWithItsAgeMarkAndThreshold() {
+        show(lastUpdate())
+
+        composeRule.onNodeWithText("Số liệu cũ ở cuối kỳ").assertIsDisplayed()
+        composeRule.onNodeWithText("Vàng miếng · 69 ngày").assertIsDisplayed()
+        // The same single valuation is the mark on both days, so the mark line and the value come once per card.
+        composeRule.onAllNodesWithText("Mốc 02/10/2026 · ngưỡng 35 ngày").assertCountEquals(2)
+        composeRule.onAllNodesWithText("60.000.000\u00A0₫").assertCountEquals(2)
+        composeRule.onNodeWithText("Số liệu cũ ở đầu kỳ").assertIsDisplayed()
+        composeRule.onNodeWithText("Vàng miếng · 39 ngày").assertIsDisplayed()
+    }
+
+    @Test
+    fun theGroupsOutsideThePortfolioAreNamedWithWhereToChangeThem() {
+        show(lastUpdate())
+
+        composeRule.onNodeWithText("Không tính vào danh mục").assertIsDisplayed()
+        composeRule
+            .onNodeWithText(
+                "Tiền mặt (1 tài sản), Bất động sản (1 tài sản). " +
+                    "Đổi ở Cài đặt › Nhóm tài sản › \"Tính vào phần đầu tư\".",
+            ).assertIsDisplayed()
+    }
+
+    @Test
+    fun theWholeHistoryHasNoStaleStartCardAndNoCountOnTheStartRow() {
+        show(GainBreakdown.of(fixture.ledger(), PeriodChoice.All, fixture.today))
+
+        composeRule.onNodeWithText("Số liệu cũ ở cuối kỳ").assertIsDisplayed()
+        composeRule.onNodeWithText("Số liệu cũ ở đầu kỳ").assertDoesNotExist()
+        composeRule
+            .onNodeWithText("6 tài sản · mốc định giá gần nhất tính đến ngày này")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun withEveryGroupInThePortfolioThereIsNoExcludedCard() {
+        val all = fixture.ledger().categories.map { it.copy(countsAsInvestment = true) }
+
+        show(GainBreakdown.of(fixture.ledger(categories = all), PeriodChoice.LastUpdate, fixture.today))
+
+        composeRule.onNodeWithText("Không tính vào danh mục").assertDoesNotExist()
+    }
+
+    @Test
+    fun withNothingStaleThereAreNoStaleCardsAndNoCountOnTheRows() {
+        val gold = fixture.valuations.first { it.assetId == "gold" }
+        val fresh =
+            fixture.valuations +
+                gold.copy(id = "gold-mid", valuationDate = fixture.q2) +
+                gold.copy(id = "gold-last", valuationDate = fixture.q3)
+
+        show(GainBreakdown.of(fixture.ledger(valuations = fresh), PeriodChoice.LastUpdate, fixture.today))
+
+        composeRule.onNode(hasText("Số liệu cũ", substring = true)).assertDoesNotExist()
+        composeRule.onNode(hasText("là số liệu cũ", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    fun theStaleAssetOpensItsDetailAndTheExcludedCardOpensTheGroupList() {
+        show(lastUpdate())
+
+        composeRule.onNodeWithText("Vàng miếng · 69 ngày").performClick()
+        composeRule.onNodeWithText("Không tính vào danh mục").performClick()
+
+        assertEquals(listOf("gold"), assetsOpened)
+        assertEquals(1, categoriesOpened)
+    }
+
+    @Test
+    fun hiddenAmountsMaskTheStaleValueButKeepTheAge() {
+        show(lastUpdate(), visible = false)
+
+        composeRule.assertNoAmountShown()
+        composeRule.onNodeWithText("Vàng miếng · 69 ngày").assertIsDisplayed()
     }
 
     @Test

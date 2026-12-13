@@ -1,5 +1,6 @@
 package com.aha.wealth.domain.analytics
 
+import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.common.DefaultDispatcher
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.portfolio.ObservePortfolioLedgerUseCase
@@ -8,6 +9,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 
 /**
@@ -16,13 +19,16 @@ import javax.inject.Inject
  */
 class ObserveInvestmentSummaryUseCase @Inject constructor(
     private val observeLedger: ObservePortfolioLedgerUseCase,
+    private val clock: Clock,
+    private val zone: ZoneId,
     @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
     operator fun invoke(): Flow<GainResult?> =
         observeLedger()
             .map { ledger ->
                 if (ledger.assets.any { it.status == AssetStatus.TRACKED && ledger.inPortfolio(it) }) {
-                    GainBreakdown.of(ledger, PeriodChoice.LastUpdate)
+                    val today = Instant.ofEpochMilli(clock.nowMillis()).atZone(zone).toLocalDate()
+                    GainBreakdown.of(ledger, PeriodChoice.LastUpdate, today)
                 } else {
                     null
                 }

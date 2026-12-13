@@ -378,7 +378,12 @@ class DashboardScreenTest {
         composeRule.onNodeWithText("Biến động tổng tài sản").assertDoesNotExist()
     }
 
-    private val investment = GainBreakdown.of(PortfolioFixtureA.ledger(), PeriodChoice.LastUpdate)
+    private val investment =
+        GainBreakdown.of(
+            PortfolioFixtureA.ledger(),
+            PeriodChoice.LastUpdate,
+            PortfolioFixtureA.today,
+        )
 
     @Test
     fun theInvestmentCardSitsBetweenTheTotalAndTheAllocation() {

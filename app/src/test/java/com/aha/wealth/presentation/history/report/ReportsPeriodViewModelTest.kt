@@ -55,7 +55,7 @@ class ReportsPeriodViewModelTest {
             )
         return ReportsViewModel(
             savedState,
-            ObserveGainUseCase(ledger, dispatcher),
+            ObserveGainUseCase(ledger, fixedAssetClock, testZone, dispatcher),
             ObserveUpdateDaysUseCase(seeded.quickUpdates),
             ObserveCashFlowReportUseCase(ledger, fixedAssetClock, testZone, dispatcher),
             ObserveCostValueReportUseCase(observeAssets, dispatcher),

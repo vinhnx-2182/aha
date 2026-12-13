@@ -51,7 +51,13 @@ internal fun PortfolioValueSection(gain: GainResult.Available) {
         )
         ValueRow(
             title = stringResource(R.string.calc_start_row, AssetFormat.date(gain.start.day)),
-            subtitle = stringResource(R.string.calc_start_assets, gain.start.assets.size),
+            subtitle =
+                withStaleCount(
+                    stringResource(R.string.calc_start_assets, gain.start.assets.size),
+                    gain.dataStatus.staleAtStart
+                        ?.assets
+                        ?.size,
+                ),
             value = gain.start,
             open = startOpen,
             onToggle = { startOpen = !startOpen },
@@ -59,13 +65,33 @@ internal fun PortfolioValueSection(gain: GainResult.Available) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         ValueRow(
             title = stringResource(R.string.calc_end_row, AssetFormat.date(gain.end.day)),
-            subtitle = stringResource(R.string.calc_end_assets, gain.end.assets.size),
+            subtitle =
+                withStaleCount(
+                    stringResource(R.string.calc_end_assets, gain.end.assets.size),
+                    gain.dataStatus.staleAtEnd
+                        ?.assets
+                        ?.size,
+                ),
             value = gain.end,
             open = endOpen,
             onToggle = { endOpen = !endOpen },
         )
     }
 }
+
+/** DS2: "… · {m} tài sản là số liệu cũ (xem dưới)" when [stale] assets of the day are stale. */
+@Composable
+private fun withStaleCount(
+    subtitle: String,
+    stale: Int?,
+): String =
+    if (stale == null ||
+        stale == 0
+    ) {
+        subtitle
+    } else {
+        stringResource(R.string.calc_line, subtitle, stringResource(R.string.calc_stale_count, stale))
+    }
 
 @Composable
 private fun ValueRow(

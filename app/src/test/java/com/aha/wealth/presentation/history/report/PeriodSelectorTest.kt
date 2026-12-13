@@ -11,6 +11,7 @@ import com.aha.wealth.domain.analytics.GainBreakdown
 import com.aha.wealth.domain.analytics.GainResult
 import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.analytics.PeriodGap
+import com.aha.wealth.domain.analytics.noDataStatus
 import com.aha.wealth.domain.portfolio.PortfolioFixtureA
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -33,7 +34,7 @@ class PeriodSelectorTest {
 
     private fun show(
         choice: PeriodChoice,
-        gain: GainResult? = GainBreakdown.of(ledger, choice),
+        gain: GainResult? = GainBreakdown.of(ledger, choice, PortfolioFixtureA.today),
     ) = composeRule.setContent {
         AhaTheme { PeriodSelector(choice, gain, { picked += it }, { customOpened++ }) }
     }
@@ -90,7 +91,7 @@ class PeriodSelectorTest {
     fun aSingleUpdateStillNamesItsDayOnBothEnds() {
         val day = PortfolioFixtureA.q3
 
-        show(PeriodChoice.LastUpdate, GainResult.Unavailable(PeriodGap.SingleUpdate(day), null))
+        show(PeriodChoice.LastUpdate, GainResult.Unavailable(PeriodGap.SingleUpdate(day), null, noDataStatus))
 
         composeRule
             .onNodeWithText("Từ lần cập nhật 10/12/2026 đến 10/12/2026 · 1 lần cập nhật")
@@ -99,7 +100,7 @@ class PeriodSelectorTest {
 
     @Test
     fun withoutAnyUpdateOrBeforeTheResultNoLineIsShown() {
-        show(PeriodChoice.LastUpdate, GainResult.Unavailable(PeriodGap.NoUpdates, null))
+        show(PeriodChoice.LastUpdate, GainResult.Unavailable(PeriodGap.NoUpdates, null, noDataStatus))
 
         composeRule.onNodeWithText("Từ lần cập nhật", substring = true).assertDoesNotExist()
     }

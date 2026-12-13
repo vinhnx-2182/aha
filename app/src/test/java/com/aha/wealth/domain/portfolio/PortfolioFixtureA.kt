@@ -59,6 +59,9 @@ open class PortfolioSampleA(
     /** The day the new asset D starts and the old one B stops (01/12 in the spec). */
     val dec1: LocalDate = q3.minusDays(9)
 
+    /** "Hôm nay" of the F-105 spec (15/12/2026): five days after the last quick update. */
+    val today: LocalDate = q3.plusDays(5)
+
     private fun asset(
         id: String,
         name: String,
