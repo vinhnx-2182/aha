@@ -108,8 +108,8 @@ Critical path: T1 → T3 → T5
 **Description:** `InvestmentCard` thêm dòng dưới hai dòng nhãn – số khi `staleAtEnd.percent > 0`: biểu tượng cảnh báo, "**{x}% giá trị** đang là số liệu cũ" (màu `warning`).
 
 **Acceptance criteria:**
-- [ ] Bộ A: "14,7% giá trị đang là số liệu cũ"; thêm mốc Vàng 10/12 → dòng biến mất.
-- [ ] Ẩn số tiền: % vẫn hiện.
+- [x] Bộ A: "14,7% giá trị đang là số liệu cũ"; thêm mốc Vàng 10/12 → dòng biến mất.
+- [x] Ẩn số tiền: % vẫn hiện.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.dashboard.*"`; cổng đầy đủ.
 

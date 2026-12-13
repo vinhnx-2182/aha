@@ -38,7 +38,7 @@ import com.aha.wealth.presentation.history.report.rememberGainHeadline
 import com.aha.wealth.presentation.history.report.rememberSignedMoney
 import java.time.format.DateTimeFormatter
 
-private val dayMonth = DateTimeFormatter.ofPattern("dd/MM")
+internal val dayMonth = DateTimeFormatter.ofPattern("dd/MM")
 
 /**
  * S-201's "Phần đầu tư" (GS4): what the investments earned since the last quick update, with the change and what the
@@ -51,13 +51,20 @@ internal fun InvestmentCard(
     onClick: () -> Unit,
 ) {
     val available = gain as? GainResult.Available
+    val stalePercent =
+        available
+            ?.dataStatus
+            ?.staleAtEnd
+            ?.percent
+            ?.takeIf { it.signum() > 0 }
+            ?.let(AssetFormat::percent)
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(AhaRadius.card),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        val readsAsOne = available?.let { cardDescription(it) }
+        val readsAsOne = available?.let { cardDescription(it, stalePercent) }
         Column(
             modifier =
                 Modifier
@@ -74,7 +81,10 @@ internal fun InvestmentCard(
             verticalArrangement = Arrangement.spacedBy(AhaSpace.md),
         ) {
             Header(available?.period)
-            if (available != null) Figures(available) else Unavailable((gain as GainResult.Unavailable).gap)
+            when (gain) {
+                is GainResult.Available -> Figures(gain, stalePercent)
+                is GainResult.Unavailable -> Unavailable(gain.gap)
+            }
         }
     }
 }
@@ -102,7 +112,10 @@ private fun Header(period: AnalysisPeriod?) {
 }
 
 @Composable
-private fun Figures(gain: GainResult.Available) {
+private fun Figures(
+    gain: GainResult.Available,
+    stalePercent: String?,
+) {
     val signed = rememberSignedMoney()
     Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
         Text(
@@ -117,6 +130,7 @@ private fun Figures(gain: GainResult.Available) {
         Figure(R.string.investment_change, signed(gain.change), Modifier.weight(1f))
         Figure(R.string.investment_net, signed(gain.net), Modifier.weight(1f))
     }
+    stalePercent?.let { StaleShareLine(it) }
 }
 
 @Composable
@@ -164,25 +178,5 @@ private fun Unavailable(gap: GainGap) {
                 )
             }
         }
-    }
-}
-
-/** "Phần đầu tư, từ dd/MM đến dd/MM/yyyy: đầu tư kiếm được …"; hidden amounts keep only the days. */
-@Composable
-private fun cardDescription(gain: GainResult.Available): String {
-    val signed = rememberSignedMoney()
-    val start = gain.period.start.format(dayMonth)
-    val end = AssetFormat.date(gain.period.end)
-    return if (LocalAmountVisibility.current == AmountVisibility.HIDDEN) {
-        stringResource(R.string.investment_description_hidden, start, end)
-    } else {
-        stringResource(
-            R.string.investment_description,
-            start,
-            end,
-            signed(gain.gain),
-            signed(gain.change),
-            signed(gain.net),
-        )
     }
 }
