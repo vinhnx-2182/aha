@@ -116,10 +116,10 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - Test bảo vệ hiệu năng: ledger quy mô GS6, kỳ "Toàn bộ" < 500 ms trên JVM.
 
 **Acceptance criteria:**
-- [ ] Bộ A: ba dòng của bảng Success Criteria (Lần trước +5.500.000; Toàn bộ +8.900.000; Tuỳ chọn 01/10 → 30/11 +3.400.000) với đủ đầu kỳ, cuối kỳ, nạp, rút, bỏ thêm, thay đổi. Phép tính tay ghi trong test.
-- [ ] GS2 a, b, c đều `Unavailable` với lý do riêng, không có số.
-- [ ] Huỷ giao dịch nạp 15/11 của Quỹ C trong repository → `Flow` phát "bỏ thêm" +8.000.000, kiếm được +10.500.000. Đổi công tắc nhóm → phát lại.
-- [ ] Test hiệu năng xanh; độ phủ `domain/analytics` ≥ 90% / 80%.
+- [x] Bộ A: ba dòng của bảng Success Criteria (Lần trước +5.500.000; Toàn bộ +8.900.000; Tuỳ chọn 01/10 → 30/11 +3.400.000) với đủ đầu kỳ, cuối kỳ, nạp, rút, bỏ thêm, thay đổi. Phép tính tay ghi trong test.
+- [x] GS2 a, b, c đều `Unavailable` với lý do riêng, không có số.
+- [x] Huỷ giao dịch nạp 15/11 của Quỹ C trong repository → `Flow` phát "bỏ thêm" +8.000.000, kiếm được +10.500.000. Đổi công tắc nhóm → phát lại.
+- [x] Test hiệu năng xanh; độ phủ `domain/analytics` ≥ 90% / 80%.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.analytics.*"`; Kover; cổng đầy đủ.
 
@@ -134,7 +134,7 @@ Critical path: T1 → T3 → T4 → T5 → T9
 **Estimated scope:** M.
 
 ### Checkpoint: Domain
-- [ ] Cổng xanh; số của bộ A khớp spec; test hiệu năng xanh.
+- [x] Cổng xanh; số của bộ A khớp spec; test hiệu năng xanh.
 
 ### Phase 2: Báo cáo (S-202, S-204)
 
