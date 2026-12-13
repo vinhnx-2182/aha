@@ -32,9 +32,6 @@ sealed interface CategoryError {
     ) : CategoryError
 
     data object NotFound : CategoryError
-
-    /** G4: the nine default groups cannot be edited. */
-    data object NotEditable : CategoryError
 }
 
 internal fun AssetCategory.asNameConflict(): CategoryError =

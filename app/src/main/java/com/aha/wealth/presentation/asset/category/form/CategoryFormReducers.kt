@@ -6,7 +6,7 @@ import com.aha.wealth.domain.asset.CategoryError
 /** What a failed save does to the form: a vanished group leaves it, any other error shows at the name. */
 internal fun CategoryFormUiState.afterError(error: CategoryError) =
     when (error) {
-        CategoryError.NotFound, CategoryError.NotEditable -> copy(isSaving = false, exitRequested = true)
+        CategoryError.NotFound -> copy(isSaving = false, exitRequested = true)
         else -> copy(isSaving = false, nameError = error)
     }
 

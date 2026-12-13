@@ -385,7 +385,6 @@
     <string name="category_error_name_taken">Đã có nhóm tên này</string>
     <string name="category_error_name_archived">Nhóm «%1$s» đang được lưu trữ</string>
     <string name="category_error_not_found">Không tìm thấy nhóm này</string>
-    <string name="category_error_not_editable">Nhóm mặc định không sửa được</string>
     <string name="asset_name_hint_cash">Ví dụ: Ví chi tiêu</string>
     <string name="asset_name_hint_deposit">Ví dụ: Sổ tiết kiệm 12 tháng</string>
     <string name="asset_name_hint_gold">Ví dụ: Vàng nhẫn 9999</string>
