@@ -156,8 +156,8 @@ Critical path: T1 → T3 → T5
 - `PortfolioValueSection` thêm "· {m} tài sản là số liệu cũ (xem dưới)" ở dòng đầu kỳ / cuối kỳ khi m > 0.
 
 **Acceptance criteria:**
-- [ ] Bộ A "Lần trước": "Cuối kỳ · 10/12/2026 · 6 tài sản · 1 tài sản là số liệu cũ (xem dưới)"; "Vàng miếng · 69 ngày" / "Mốc 02/10/2026 · ngưỡng 35 ngày" / 60.000.000 ₫; đầu kỳ "Vàng miếng · 39 ngày"; "Tiền mặt (1 tài sản), Bất động sản (1 tài sản). Đổi ở Cài đặt › Nhóm tài sản › "Tính vào phần đầu tư"."
-- [ ] "Toàn bộ": không có thẻ "Số liệu cũ ở đầu kỳ". Không có nhóm tắt: không có thẻ "Không tính…".
+- [x] Bộ A "Lần trước": "Cuối kỳ · 10/12/2026 · 6 tài sản · 1 tài sản là số liệu cũ (xem dưới)"; "Vàng miếng · 69 ngày" / "Mốc 02/10/2026 · ngưỡng 35 ngày" / 60.000.000 ₫; đầu kỳ "Vàng miếng · 39 ngày"; "Tiền mặt (1 tài sản), Bất động sản (1 tài sản). Đổi ở Cài đặt › Nhóm tài sản › "Tính vào phần đầu tư"."
+- [x] "Toàn bộ": không có thẻ "Số liệu cũ ở đầu kỳ". Không có nhóm tắt: không có thẻ "Không tính…".
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.analytics.*"`; cổng đầy đủ.
 
@@ -173,7 +173,7 @@ Critical path: T1 → T3 → T5
 **Estimated scope:** M.
 
 ### Checkpoint: Màn hình
-- [ ] Cổng xanh; ba màn hiện đúng mục cho bộ A.
+- [x] Cổng xanh; ba màn hiện đúng mục cho bộ A.
 
 ### Phase 3: Nghiệm thu
 

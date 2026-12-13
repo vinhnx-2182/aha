@@ -874,6 +874,14 @@
     <string name="calc_asset_mark">Mốc %1$s</string>
     <string name="calc_expand">Mở danh sách tài sản</string>
     <string name="calc_collapse">Thu danh sách tài sản</string>
+    <string name="calc_stale_count">%1$d tài sản là số liệu cũ (xem dưới)</string>
+    <string name="calc_stale_end_title">Số liệu cũ ở cuối kỳ</string>
+    <string name="calc_stale_start_title">Số liệu cũ ở đầu kỳ</string>
+    <string name="calc_stale_age">%1$d ngày</string>
+    <string name="calc_stale_mark">Mốc %1$s · ngưỡng %2$d ngày</string>
+    <string name="calc_excluded_title">Không tính vào danh mục</string>
+    <string name="calc_excluded_group">%1$s (%2$d tài sản)</string>
+    <string name="calc_excluded_body">%1$s. Đổi ở Cài đặt › Nhóm tài sản › \"Tính vào phần đầu tư\".</string>
     <string name="calc_in_title">Nạp vào</string>
     <string name="calc_out_title">Rút ra</string>
     <string name="calc_in_empty">Không có khoản nạp nào trong kỳ.</string>

@@ -46,6 +46,7 @@ data class CalculationActions(
     val onBack: () -> Unit = {},
     val flows: FlowActions = FlowActions(),
     val onCanceledShown: () -> Unit = {},
+    val onOpenCategories: () -> Unit = {},
 )
 
 @Composable
@@ -53,6 +54,7 @@ fun CalculationRoute(
     onBack: () -> Unit,
     onEditTransaction: (transactionId: String) -> Unit,
     onOpenAsset: (assetId: String) -> Unit,
+    onOpenCategories: () -> Unit,
     viewModel: CalculationViewModel = hiltViewModel(),
 ) {
     val gain by viewModel.gain.collectAsStateWithLifecycle()
@@ -62,7 +64,12 @@ fun CalculationRoute(
     CalculationScreen(
         gain,
         lines,
-        CalculationActions(onBack, FlowActions(viewModel::onOpenTransaction, onOpenAsset), viewModel::onCanceledShown),
+        CalculationActions(
+            onBack,
+            FlowActions(viewModel::onOpenTransaction, onOpenAsset),
+            viewModel::onCanceledShown,
+            onOpenCategories,
+        ),
         canceled = canceled,
     )
     open?.let { row ->
@@ -132,6 +139,7 @@ fun CalculationScreen(
                     PortfolioValueSection(gain)
                     FlowSection(CashFlow.IN, gain.deposits, lines, actions.flows)
                     FlowSection(CashFlow.OUT, gain.withdrawals, lines, actions.flows)
+                    DataStatusSections(gain, actions)
                 }
             }
         }
@@ -150,4 +158,16 @@ private fun Reason(gain: GainResult.Unavailable) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** F-105: the stale assets of each end of the period, then the groups left out of the portfolio. */
+@Composable
+private fun DataStatusSections(
+    gain: GainResult.Available,
+    actions: CalculationActions,
+) {
+    val status = gain.dataStatus
+    status.staleAtEnd?.let { StaleSection(R.string.calc_stale_end_title, it, actions.flows.onOpenAsset) }
+    status.staleAtStart?.let { StaleSection(R.string.calc_stale_start_title, it, actions.flows.onOpenAsset) }
+    if (status.excludedGroups.isNotEmpty()) ExcludedGroupsSection(status.excludedGroups, actions.onOpenCategories)
 }
