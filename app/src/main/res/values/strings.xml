@@ -802,6 +802,17 @@
     <string name="report_cost_line">Vốn %1$s · Giá trị %2$s</string>
     <string name="report_cost_total">Tổng</string>
     <string name="report_cost_empty">Chưa có tài sản nào có giá vốn. Thêm giá vốn khi sửa tài sản để thấy lãi/lỗ ước tính.</string>
+    <string name="analysis_period_title">Kỳ</string>
+    <string name="analysis_period_group">Chọn kỳ</string>
+    <string name="analysis_period_last">Lần trước</string>
+    <string name="analysis_period_three_months">3 tháng</string>
+    <string name="analysis_period_six_months">6 tháng</string>
+    <string name="analysis_period_year_to_date">Từ đầu năm</string>
+    <string name="analysis_period_one_year">1 năm</string>
+    <string name="analysis_period_all">Toàn bộ</string>
+    <string name="analysis_period_custom">Tuỳ chọn</string>
+    <string name="analysis_period_range">Từ lần cập nhật %1$s đến %2$s · %3$d lần cập nhật</string>
+    <string name="analysis_period_truncated">Dữ liệu chỉ có từ %1$s (lần cập nhật nhanh đầu tiên).</string>
     <!-- F-021: the update reminder notification (R8) -->
     <string name="reminder_channel_name">Nhắc cập nhật</string>
     <string name="reminder_channel_description">Nhắc khi đã lâu chưa cập nhật giá trị tài sản</string>

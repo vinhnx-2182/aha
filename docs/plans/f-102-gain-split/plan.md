@@ -146,8 +146,8 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - `ReportsSection` đặt khối Kỳ ở đầu, dùng `key` cho từng item.
 
 **Acceptance criteria:**
-- [ ] ViewModel: đổi kỳ đổi kết quả; kỳ giữ qua `SavedStateHandle` (tạo lại với cùng handle).
-- [ ] UI bộ A: "Lần trước" chọn sẵn, dòng "… 10/11/2026 đến 10/12/2026 · 2 lần cập nhật"; "1 năm" có dòng kỳ bị cắt.
+- [x] ViewModel: đổi kỳ đổi kết quả; kỳ giữ qua `SavedStateHandle` (tạo lại với cùng handle).
+- [x] UI bộ A: "Lần trước" chọn sẵn, dòng "… 10/11/2026 đến 10/12/2026 · 2 lần cập nhật"; "1 năm" có dòng kỳ bị cắt.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.report.*"`; cổng đầy đủ.
 

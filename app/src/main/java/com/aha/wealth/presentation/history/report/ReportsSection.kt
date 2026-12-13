@@ -20,9 +20,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.report.ReportPeriod
 
 data class ReportsActions(
+    val onAnalysisPeriodChange: (PeriodChoice) -> Unit = {},
+    val onOpenCustomPeriod: () -> Unit = {},
     val onPeriodChange: (ReportPeriod) -> Unit = {},
     val onOpenAsset: (assetId: String) -> Unit = {},
 )
@@ -33,10 +36,17 @@ fun ReportsRoute(
     viewModel: ReportsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ReportsSection(state, ReportsActions(onPeriodChange = viewModel::onPeriodChange, onOpenAsset = onOpenAsset))
+    ReportsSection(
+        state,
+        ReportsActions(
+            onAnalysisPeriodChange = viewModel::onAnalysisPeriodChange,
+            onPeriodChange = viewModel::onPeriodChange,
+            onOpenAsset = onOpenAsset,
+        ),
+    )
 }
 
-/** H-S2: the "Báo cáo" section of the history tab, the management notice always first. */
+/** S-202: the "Báo cáo" section of the history tab, the period block first, then the management notice. */
 @Composable
 fun ReportsSection(
     state: ReportsUiState,
@@ -48,9 +58,12 @@ fun ReportsSection(
         contentPadding = PaddingValues(bottom = AhaSpace.lg),
         verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
     ) {
-        item { ManagementNotice() }
-        state.cashFlow?.let { report -> item { CashFlowCard(report, actions.onPeriodChange) } }
-        state.costValue?.let { report -> item { CostValueCard(report, actions.onOpenAsset) } }
+        item(key = "period") {
+            PeriodSelector(state.analysisPeriod, state.gain, actions.onAnalysisPeriodChange, actions.onOpenCustomPeriod)
+        }
+        item(key = "notice") { ManagementNotice() }
+        state.costValue?.let { report -> item(key = "costValue") { CostValueCard(report, actions.onOpenAsset) } }
+        state.cashFlow?.let { report -> item(key = "cashFlow") { CashFlowCard(report, actions.onPeriodChange) } }
     }
 }
 
