@@ -62,6 +62,7 @@ internal fun NavGraphBuilder.historyGraph(
         HistoryRoute(
             onEditTransaction = { navController.navigate(TransactionRoutes.edit(it)) },
             onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
+            onOpenCalculation = { start, end -> navController.navigate(AnalyticsRoutes.calculation(start, end)) },
             showAssetId = showAssetId(),
             onAssetShown = onAssetShown,
             showReports = showReports(),

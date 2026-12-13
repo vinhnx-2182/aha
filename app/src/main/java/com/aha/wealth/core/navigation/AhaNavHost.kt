@@ -182,6 +182,7 @@ fun AhaNavHost(
             showReports = { historyShowsReports },
             onReportsShown = { historyShowsReports = false },
         )
+        analyticsGraph(navController)
         platformGraph(navController)
         settingsGraph(navController)
     }

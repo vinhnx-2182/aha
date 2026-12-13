@@ -123,4 +123,22 @@ class GainAcceptanceFlowTest {
         waitFor(lastUpdateRange)
         composeRule.onNodeWithText("Lần trước").assertIsSelected()
     }
+
+    @Test
+    fun theCalculationOfTheReportOpensOnItsOwnScreenAndBackReturnsToTheReport() {
+        openReportFromTheCard()
+        waitFor("= Kiếm được")
+
+        composeRule.onNodeWithText("Xem cách tính").performClick()
+
+        waitFor("Kiếm được = cuối kỳ − đầu kỳ − bỏ thêm")
+        waitFor("407.500.000 − 389.000.000 − 13.000.000 = +5.500.000\u00A0₫")
+        waitFor("Kỳ từ lần cập nhật ${sample.q2.format(day)} đến ${sample.q3.format(day)}")
+        composeRule.onNodeWithText("Tổng quan").assertDoesNotExist()
+
+        composeRule.onNodeWithContentDescription("Quay lại").performClick()
+
+        waitFor(lastUpdateRange)
+        composeRule.onNodeWithText("Lần trước").assertIsSelected()
+    }
 }

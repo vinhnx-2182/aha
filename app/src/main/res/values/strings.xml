@@ -842,6 +842,19 @@
     <string name="gain_gap_single_update">Kỳ này chỉ có 1 lần cập nhật nhanh (%1$s). Cần một lần cập nhật ở đầu kỳ và một lần ở cuối kỳ. Chọn kỳ dài hơn, hoặc chờ lần cập nhật tới.</string>
     <string name="gain_gap_empty_portfolio">Danh mục chưa có tài sản nào trong kỳ này. Kiểm tra công tắc \"Tính vào phần đầu tư\" ở Cài đặt › Nhóm tài sản.</string>
     <string name="gain_gap_before_first_update">Chưa có lần cập nhật nhanh nào tại hoặc trước %1$s.</string>
+    <string name="calc_title">Cách tính</string>
+    <string name="calc_period">Kỳ từ lần cập nhật %1$s đến %2$s</string>
+    <string name="calc_formula_title">Kiếm được = cuối kỳ − đầu kỳ − bỏ thêm</string>
+    <string name="calc_equation">%1$s − %2$s − %3$s = %4$s</string>
+    <string name="calc_negative_net">(−%1$s)</string>
+    <string name="calc_values_title">Giá trị danh mục</string>
+    <string name="calc_start_row">Đầu kỳ · %1$s</string>
+    <string name="calc_end_row">Cuối kỳ · %1$s</string>
+    <string name="calc_start_assets">%1$d tài sản · mốc định giá gần nhất tính đến ngày này</string>
+    <string name="calc_end_assets">%1$d tài sản</string>
+    <string name="calc_asset_mark">Mốc %1$s</string>
+    <string name="calc_expand">Mở danh sách tài sản</string>
+    <string name="calc_collapse">Thu danh sách tài sản</string>
     <!-- F-021: the update reminder notification (R8) -->
     <string name="reminder_channel_name">Nhắc cập nhật</string>
     <string name="reminder_channel_description">Nhắc khi đã lâu chưa cập nhật giá trị tài sản</string>

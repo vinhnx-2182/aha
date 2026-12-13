@@ -255,8 +255,8 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - Chưa tính được: chỉ hiện lý do như S-202.
 
 **Acceptance criteria:**
-- [ ] Bộ A "Lần trước": "407.500.000 − 389.000.000 − 13.000.000 = +5.500.000 ₫"; đầu kỳ "6 tài sản", cuối kỳ "6 tài sản"; mở cuối kỳ thấy Sổ A 210.000.000 đứng đầu.
-- [ ] Nạp ròng âm viết đúng "− (−…)"; ẩn số tiền không lộ số.
+- [x] Bộ A "Lần trước": "407.500.000 − 389.000.000 − 13.000.000 = +5.500.000 ₫"; đầu kỳ "6 tài sản", cuối kỳ "6 tài sản"; mở cuối kỳ thấy Sổ A 210.000.000 đứng đầu.
+- [x] Nạp ròng âm viết đúng "− (−…)"; ẩn số tiền không lộ số.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.analytics.*"`; cổng đầy đủ.
 
