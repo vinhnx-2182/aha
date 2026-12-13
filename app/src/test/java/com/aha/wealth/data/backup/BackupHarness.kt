@@ -47,7 +47,7 @@ class BackupHarness(
     val restart = SimulatedRestart(swapper)
 
     private val verifier =
-        BackupVerifier(context, format, snapshotter, counter, paths, { 8 }, Dispatchers.Unconfined)
+        BackupVerifier(context, format, snapshotter, counter, paths, { 9 }, Dispatchers.Unconfined)
 
     fun export() = ExportBackupUseCase(snapshotter, format, storage, paths, settings, clock, Dispatchers.Unconfined)
 

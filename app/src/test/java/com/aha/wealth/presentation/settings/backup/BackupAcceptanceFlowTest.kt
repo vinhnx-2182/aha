@@ -71,7 +71,7 @@ class BackupAcceptanceFlowTest {
 
     @Before
     fun openTheBackupScreenOverADatabaseWithData() {
-        runBlocking { helper.createDatabase(8).use { it.insertSampleData() } }
+        runBlocking { helper.createDatabase(9).use { it.insertSampleData() } }
         original = harness.dump()
         backupFile.delete()
         val autoSettings = InMemoryAutoBackupSettings()
@@ -107,11 +107,11 @@ class BackupAcceptanceFlowTest {
             )
         val restore =
             RestoreViewModel(
-                InspectBackupUseCase(harness.format) { 8 },
+                InspectBackupUseCase(harness.format) { 9 },
                 harness.restore(),
                 storage,
                 guard,
-                { 8 },
+                { 9 },
                 Dispatchers.Unconfined,
             )
         composeRule.setContent {

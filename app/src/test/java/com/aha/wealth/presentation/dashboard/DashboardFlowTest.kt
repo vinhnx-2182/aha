@@ -396,7 +396,7 @@ class DashboardFlowTest {
 
         waitFor(hasText("Cấu trúc dữ liệu"))
         composeRule.onNode(hasText("Phiên bản") and hasText("1.0.0")).assertExists()
-        composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v8")).assertExists()
+        composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v9")).assertExists()
         composeRule.onNode(hasText("Tổng quan") and tabRole).assertDoesNotExist()
         composeRule.onNode(hasText("Ngưỡng số liệu cũ") and hasClickAction()).performScrollTo().performClick()
         waitFor(hasText("Tài sản chưa có mốc định giá mới quá số ngày này sẽ được đánh dấu số liệu cũ."))

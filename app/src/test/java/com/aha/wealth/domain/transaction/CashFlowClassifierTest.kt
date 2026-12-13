@@ -44,6 +44,20 @@ class CashFlowClassifierTest {
     }
 
     @Test
+    fun anAssetOutsideThePortfolioNeverMovesMoneyInOrOut() {
+        assertEquals(CashFlow.NONE, of(testTransaction(DEPOSIT, "10000000"), source = false))
+        assertEquals(CashFlow.NONE, of(testTransaction(WITHDRAW, "10000000"), source = false))
+        assertEquals(CashFlow.NONE, of(testTransaction(BUY, "9013500", externalMoney = true), source = false))
+        assertEquals(CashFlow.NONE, of(testTransaction(SELL, "18000000", externalMoney = true), source = false))
+    }
+
+    @Test
+    fun theSwitchOfAnAssetInsideThePortfolioIsUnchangedByTheTargetGroup() {
+        assertEquals(CashFlow.IN, of(testTransaction(DEPOSIT, "10000000"), source = true, target = true))
+        assertEquals(CashFlow.OUT, of(testTransaction(SELL, "1", externalMoney = true), source = true, target = true))
+    }
+
+    @Test
     fun incomeFeesAndOthersNeverCount() {
         listOf(INTEREST, DIVIDEND, FEE, OTHER).forEach {
             assertEquals(CashFlow.NONE, of(testTransaction(it, "1500000")))

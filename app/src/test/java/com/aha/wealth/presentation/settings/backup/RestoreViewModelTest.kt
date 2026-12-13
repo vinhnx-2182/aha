@@ -53,17 +53,17 @@ class RestoreViewModelTest {
     private fun newViewModel(): RestoreViewModel {
         harness.storage.displayName = "aha-backup-2026-11-20.aha"
         return RestoreViewModel(
-            InspectBackupUseCase(harness.format) { 8 },
+            InspectBackupUseCase(harness.format) { 9 },
             harness.restore(),
             harness.storage,
             guard,
-            { 8 },
+            { 9 },
             Dispatchers.Unconfined,
         )
     }
 
     private suspend fun givenALiveDatabaseAndAFile(password: String = BackupHarness.PASSWORD): ByteArray {
-        helper.createDatabase(8).use { it.insertSampleData() }
+        helper.createDatabase(9).use { it.insertSampleData() }
         val bytes = harness.exportBytes(password)
         BundledSQLiteDriver().open(harness.liveDb.absolutePath).use { connection ->
             listOf("goal_allocation", "valuation", "asset_transaction", "asset").forEach {
@@ -116,7 +116,7 @@ class RestoreViewModelTest {
     @Test
     fun aFileFromANewerAppShowsItsDialogWithoutAskingForAPassword() =
         runTest {
-            harness.storage.files[picked.value] = fileWithSchema(9)
+            harness.storage.files[picked.value] = fileWithSchema(10)
             val viewModel = newViewModel()
 
             viewModel.onPicked(picked)
@@ -145,7 +145,7 @@ class RestoreViewModelTest {
             assertEquals(
                 RestoreStep.AskPassword(
                     "aha-backup-2026-11-20.aha",
-                    BackupHeader(8, 1_765_000_000_000L),
+                    BackupHeader(9, 1_765_000_000_000L),
                     upgradesTo = null,
                 ),
                 viewModel.step,
@@ -160,7 +160,7 @@ class RestoreViewModelTest {
 
             viewModel.onPicked(picked)
 
-            assertEquals(8, (viewModel.step as RestoreStep.AskPassword).upgradesTo)
+            assertEquals(9, (viewModel.step as RestoreStep.AskPassword).upgradesTo)
             assertEquals(2, (viewModel.step as RestoreStep.AskPassword).header.schemaVersion)
         }
 

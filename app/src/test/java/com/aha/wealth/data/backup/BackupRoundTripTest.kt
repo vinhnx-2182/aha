@@ -54,7 +54,7 @@ class BackupRoundTripTest {
     @Test
     fun everyRowOfEveryTableComesBackAndUndoBringsTheWipedStateBack() =
         runTest {
-            helper.createDatabase(8).use { it.insertSampleData() }
+            helper.createDatabase(9).use { it.insertSampleData() }
             val original = harness.dump()
             assertTrue(original.values.all { it.isNotEmpty() })
             assertEquals(9, original.size)
@@ -85,7 +85,7 @@ class BackupRoundTripTest {
     @Test
     fun aSecondRestoreReplacesTheSelfBackupOfTheFirst() =
         runTest {
-            helper.createDatabase(8).use { it.insertSampleData() }
+            helper.createDatabase(9).use { it.insertSampleData() }
             val bytes = harness.exportBytes()
             val original = harness.dump()
             val restore = harness.restore()

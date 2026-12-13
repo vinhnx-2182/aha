@@ -29,6 +29,10 @@ interface QuickUpdateDao {
     @Query("SELECT * FROM quick_update ORDER BY valuation_date DESC, saved_at DESC LIMIT 1")
     fun observeLatest(): Flow<QuickUpdateEntity?>
 
+    /** F-101: each day a quick update was made for, oldest first. */
+    @Query("SELECT DISTINCT valuation_date FROM quick_update ORDER BY valuation_date")
+    fun observeValuationDays(): Flow<List<Long>>
+
     /** U10 and V2: the quick update, the removal of the replaced valuations and the new ones, all or nothing. */
     @Transaction
     suspend fun save(

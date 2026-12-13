@@ -1,12 +1,12 @@
 package com.aha.wealth.domain.report
 
+import com.aha.wealth.domain.portfolio.PortfolioFlow
 import com.aha.wealth.domain.transaction.CashFlow
-import com.aha.wealth.domain.transaction.TransactionHistory
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
 
-/** P2: what T5 counts as money into and out of the invested part during [month]. */
+/** P2: the portfolio flows (F-101 PS8) of the deposits and withdrawals dated in [month]. */
 data class MonthlyCashFlow(
     val month: YearMonth,
     val deposits: BigDecimal,
@@ -19,7 +19,7 @@ data class MonthlyCashFlow(
 data class CashFlowReport(
     val period: ReportPeriod,
     val months: List<MonthlyCashFlow>,
-    /** The month of the earliest active deposit or withdrawal ever; null when there is none. */
+    /** The month of the earliest portfolio flow ever; null when there is none. */
     val dataSince: YearMonth?,
 ) {
     val hasAny: Boolean get() = dataSince != null
@@ -32,28 +32,25 @@ data class CashFlowReport(
     val net: BigDecimal get() = deposits - withdrawals
 
     companion object {
-        /** [history] holds every transaction with its T5 flow, by month; canceled ones count as none. */
+        /** [flows] are the portfolio flows of PS8 (F-101): transactions, new assets and stopped assets, all dated. */
         fun of(
-            history: TransactionHistory,
+            flows: List<PortfolioFlow>,
             period: ReportPeriod,
             today: LocalDate,
         ): CashFlowReport {
-            val byMonth = history.months.associateBy { it.month }
+            val byMonth = flows.groupBy { YearMonth.from(it.date) }
             val months =
                 period.months(today).map { month ->
-                    val counted = byMonth[month]
-                    MonthlyCashFlow(
-                        month,
-                        counted?.deposits ?: BigDecimal.ZERO,
-                        counted?.withdrawals ?: BigDecimal.ZERO,
-                    )
+                    val inMonth = byMonth[month].orEmpty()
+                    MonthlyCashFlow(month, total(inMonth, CashFlow.IN), total(inMonth, CashFlow.OUT))
                 }
-            // A sell taken out of the invested part may be 0 ₫, so the earliest month is found by flow, not amount.
-            val dataSince =
-                history.months
-                    .filter { month -> month.rows.any { it.cashFlow != CashFlow.NONE } }
-                    .minOfOrNull { it.month }
-            return CashFlowReport(period, months, dataSince)
+            // A flow may be 0 ₫ (a sell taken out of the portfolio), so the first month is found by flow, not amount.
+            return CashFlowReport(period, months, byMonth.keys.minOrNull())
         }
+
+        private fun total(
+            flows: List<PortfolioFlow>,
+            direction: CashFlow,
+        ) = flows.filter { it.direction == direction }.fold(BigDecimal.ZERO) { sum, flow -> sum + flow.amount }
     }
 }

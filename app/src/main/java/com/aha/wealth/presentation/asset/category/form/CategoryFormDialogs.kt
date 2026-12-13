@@ -34,6 +34,7 @@ class CategoryLifecycleActions(
     val onConfirmDelete: () -> Unit = {},
     val onDismissDialog: () -> Unit = {},
     val onRestoreArchived: () -> Unit = {},
+    val onConfirmRecalculate: () -> Unit = {},
 )
 
 @Composable
@@ -89,7 +90,7 @@ internal fun CategoryArchivedBanner() {
     }
 }
 
-/** The questions name the group as stored, not as being typed. */
+/** The questions name the group as stored ([storedName]), not as being typed. */
 @Composable
 internal fun CategoryFormDialogHost(
     dialog: CategoryFormDialog?,
@@ -117,6 +118,15 @@ internal fun CategoryFormDialogHost(
                 text = null,
                 confirmLabel = stringResource(R.string.category_delete),
                 onConfirm = actions.onConfirmDelete,
+                onDismiss = actions.onDismissDialog,
+            )
+        }
+
+        is CategoryFormDialog.ConfirmRecalculate -> {
+            RecalculateDialog(
+                groupName = storedName,
+                question = dialog,
+                onConfirm = actions.onConfirmRecalculate,
                 onDismiss = actions.onDismissDialog,
             )
         }

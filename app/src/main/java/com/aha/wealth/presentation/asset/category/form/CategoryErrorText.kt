@@ -28,8 +28,4 @@ fun CategoryError.message(): String =
         CategoryError.NotFound -> {
             stringResource(R.string.category_error_not_found)
         }
-
-        CategoryError.NotEditable -> {
-            stringResource(R.string.category_error_not_editable)
-        }
     }

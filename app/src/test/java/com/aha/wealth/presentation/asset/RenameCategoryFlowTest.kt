@@ -96,7 +96,7 @@ class RenameCategoryFlowTest {
         composeRule.onNodeWithContentDescription("Thêm tài sản").performClick()
         waitFor(hasText("Chọn loại tài sản"))
         composeRule.onNodeWithText("Quản lý nhóm").performClick()
-        waitFor(hasText("1 tài sản · Tổng giá trị"))
+        waitFor(hasText("1 tài sản · Tổng giá trị · Tính vào phần đầu tư"))
         composeRule.onNodeWithText("Tiền điện tử", useUnmergedTree = true).performClick()
 
         // The title shows before the stored group loads; wait for the filled name field.

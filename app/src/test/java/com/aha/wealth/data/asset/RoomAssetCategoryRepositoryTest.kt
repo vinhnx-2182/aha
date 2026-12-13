@@ -51,7 +51,10 @@ class RoomAssetCategoryRepositoryTest {
             assertEquals((1..9).toList(), groups.map { it.sortOrder })
             assertEquals(List(9) { true to null }, groups.map { it.isDefault to it.name })
             assertEquals(listOf(35, 35, 35, 35, 35, 35, 365, 365, 35), groups.map { it.staleAfterDays })
-            assertEquals(listOf(false) + List(8) { true }, groups.map { it.countsAsInvestment })
+            assertEquals(
+                listOf(false, true, true, true, true, true, true, false, true),
+                groups.map { it.countsAsInvestment },
+            )
         }
 
     @Test

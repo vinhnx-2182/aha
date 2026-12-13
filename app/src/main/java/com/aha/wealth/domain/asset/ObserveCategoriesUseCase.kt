@@ -13,9 +13,11 @@ data class CategoryListItem(
 data class CategoryGroups(
     val active: List<CategoryListItem>,
     val archived: List<CategoryListItem>,
+    /** F-101: the nine default groups by sort order, for S8's "Nhóm có sẵn". */
+    val defaults: List<CategoryListItem> = emptyList(),
 )
 
-/** S8: the owner's groups, the nine default ones left out. */
+/** S8: the nine default groups and the owner's own, split by status. */
 class ObserveCategoriesUseCase @Inject constructor(
     private val categories: AssetCategoryRepository,
     private val assets: AssetRepository,
@@ -27,12 +29,12 @@ class ObserveCategoriesUseCase @Inject constructor(
                     .filter { it.asset.status == AssetStatus.TRACKED }
                     .groupingBy { it.asset.categoryId }
                     .eachCount()
-            val items =
+            val (defaults, own) =
                 all
-                    .filterNot { it.isDefault }
                     .sortedBy { it.sortOrder }
                     .map { CategoryListItem(it, tracked[it.id] ?: 0) }
-            val (active, archived) = items.partition { it.category.status == AssetCategoryStatus.ACTIVE }
-            CategoryGroups(active, archived)
+                    .partition { it.category.isDefault }
+            val (active, archived) = own.partition { it.category.status == AssetCategoryStatus.ACTIVE }
+            CategoryGroups(active, archived, defaults)
         }
 }

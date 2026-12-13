@@ -17,6 +17,9 @@ interface AssetRepository {
     /** F-010: every valuation of every asset, stopped ones too, for the monthly history (W1–W4). */
     fun observeValuationTimeline(): Flow<List<AssetTimeline>>
 
+    /** F-101: every valuation of every asset, sorted by asset, then day, then creation. */
+    fun observeAllValuations(): Flow<List<Valuation>>
+
     suspend fun get(id: String): Asset?
 
     suspend fun valuationCount(assetId: String): Int

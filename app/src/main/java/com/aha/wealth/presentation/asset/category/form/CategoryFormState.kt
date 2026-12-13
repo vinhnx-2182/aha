@@ -4,6 +4,7 @@ import com.aha.wealth.domain.asset.AssetCategoryStatus
 import com.aha.wealth.domain.asset.CategoryError
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.platform.PlatformValidation
+import java.math.BigDecimal
 
 data class CategoryFormUiState(
     val name: String = "",
@@ -17,6 +18,9 @@ data class CategoryFormUiState(
     /** After the first save attempt, errors follow the typing (S9). */
     val attempted: Boolean = false,
     val isEditing: Boolean = false,
+    /** F-101: a default group opens with its name and method read-only; only the switch changes. */
+    val isDefault: Boolean = false,
+    val categoryId: String? = null,
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val showDiscardDialog: Boolean = false,
@@ -36,6 +40,16 @@ sealed interface CategoryFormDialog {
     data object ConfirmArchive : CategoryFormDialog
 
     data object ConfirmDelete : CategoryFormDialog
+
+    /**
+     * S-207 (F-101): the switch changed on a group that holds assets; saving it recalculates every period. The count
+     * and total are those of the tracked assets, and may be 0 when only stopped ones remain.
+     */
+    data class ConfirmRecalculate(
+        val trackedCount: Int,
+        val trackedTotal: BigDecimal,
+        val turningOn: Boolean,
+    ) : CategoryFormDialog
 
     /** G5: tracked assets keep the group from being archived. */
     data class ArchiveBlocked(

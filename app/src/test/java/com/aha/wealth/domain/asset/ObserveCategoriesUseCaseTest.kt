@@ -60,6 +60,30 @@ class ObserveCategoriesUseCaseTest {
         runTest {
             val groups = groupsOf(DefaultAssetCategories.all, asset("fpt", "stock"))
 
-            assertEquals(CategoryGroups(emptyList(), emptyList()), groups)
+            assertEquals(emptyList<CategoryListItem>(), groups.active)
+            assertEquals(emptyList<CategoryListItem>(), groups.archived)
+        }
+
+    @Test
+    fun theNineDefaultGroupsComeInTheirOrderWithTheirTrackedAssetsAndInvestmentFlag() =
+        runTest {
+            val groups =
+                groupsOf(
+                    DefaultAssetCategories.all.reversed() + customCategory("c1", "Tiền điện tử"),
+                    asset("fpt", "stock"),
+                    asset("abc", "stock"),
+                    asset("old", "stock", AssetStatus.STOPPED),
+                    asset("flat", "real_estate"),
+                )
+
+            assertEquals(DefaultAssetCategories.all.map { it.id }, groups.defaults.map { it.category.id })
+            assertEquals(
+                listOf(0, 0, 0, 2, 0, 0, 0, 1, 0),
+                groups.defaults.map { it.trackedCount },
+            )
+            assertEquals(
+                listOf(false, true, true, true, true, true, true, false, true),
+                groups.defaults.map { it.category.countsAsInvestment },
+            )
         }
 }

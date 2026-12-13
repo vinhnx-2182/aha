@@ -101,9 +101,9 @@ Critical path: T2 → T4 → T5 → T6 → T9
 - Build sinh `9.json`; kiểm nó chỉ khác `8.json` ở số version.
 
 **Acceptance criteria:**
-- [ ] Test migration trên `8.json` thật: `real_estate` = 0, `cash` = 0, bảy nhóm khác = 1; số bản ghi mọi bảng không đổi.
-- [ ] Database tạo mới có `real_estate` = 0.
-- [ ] Test restore backup schema cũ của F-017 vẫn xanh, kết quả ở v9.
+- [x] Test migration trên `8.json` thật: `real_estate` = 0, `cash` = 0, bảy nhóm khác = 1; số bản ghi mọi bảng không đổi.
+- [x] Database tạo mới có `real_estate` = 0.
+- [x] Test restore backup schema cũ của F-017 vẫn xanh, kết quả ở v9.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.core.database.*"`; `diff` `8.json` / `9.json`; cổng đầy đủ.
 
@@ -132,9 +132,9 @@ Critical path: T2 → T4 → T5 → T6 → T9
 - Test: `domain/portfolio/PortfolioFixtureA.kt` dựng đủ bộ A của spec (9 tài sản, 3 lượt, 4 giao dịch, nhóm sau v9) dưới dạng ledger, và `seed(...)` nạp cùng bộ đó vào repository giả.
 
 **Acceptance criteria:**
-- [ ] Ledger giữ đúng thứ tự mốc theo ngày rồi `created_at`; tài sản ngừng có `stoppedOn` đúng ngày theo múi giờ máy.
-- [ ] Thêm mốc, ghi giao dịch hoặc lưu cập nhật nhanh trong repository → `Flow` phát ledger mới (Turbine).
-- [ ] DAO: `observeValuationDays()` trả ngày không trùng, tăng dần, khi hai lượt cùng ngày.
+- [x] Ledger giữ đúng thứ tự mốc theo ngày rồi `created_at`; tài sản ngừng có `stoppedOn` đúng ngày theo múi giờ máy.
+- [x] Thêm mốc, ghi giao dịch hoặc lưu cập nhật nhanh trong repository → `Flow` phát ledger mới (Turbine).
+- [x] DAO: `observeValuationDays()` trả ngày không trùng, tăng dần, khi hai lượt cùng ngày.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.portfolio.*" --tests "com.aha.wealth.data.*"`; cổng đầy đủ.
 
@@ -156,8 +156,8 @@ Critical path: T2 → T4 → T5 → T6 → T9
 - Sửa test hiện có của hai chỗ gọi nếu chúng dùng tài sản ngoài danh mục.
 
 **Acceptance criteria:**
-- [ ] Bảng test loại × trong / ngoài danh mục × `external_money` × đã huỷ, và `TRANSFER` bốn tổ hợp (PS4 của spec).
-- [ ] Lịch sử giao dịch: nạp vào Tiền mặt không còn là "nạp" trong tổng tháng.
+- [x] Bảng test loại × trong / ngoài danh mục × `external_money` × đã huỷ, và `TRANSFER` bốn tổ hợp (PS4 của spec).
+- [x] Lịch sử giao dịch: nạp vào Tiền mặt không còn là "nạp" trong tổng tháng.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.transaction.*" --tests "com.aha.wealth.domain.csvexport.*"`; cổng đầy đủ.
 
@@ -171,7 +171,7 @@ Critical path: T2 → T4 → T5 → T6 → T9
 **Estimated scope:** S.
 
 ### Checkpoint: Nền
-- [ ] Cổng xanh; database v9; ledger phát lại khi dữ liệu đổi.
+- [x] Cổng xanh; database v9; ledger phát lại khi dữ liệu đổi.
 
 ### Phase 2: Giá trị và dòng tiền
 
@@ -182,8 +182,8 @@ Critical path: T2 → T4 → T5 → T6 → T9
 - `domain/portfolio/PortfolioValue.kt`: `PortfolioValue.on(ledger, day)` trả `PortfolioValueOn(day, total, assets: List<AssetValueOn(asset, valuation)>)` (PS3). Danh sách tài sản kèm mốc dùng là để F-102 S-203 và F-105 DS2 đọc.
 
 **Acceptance criteria:**
-- [ ] Bộ A: 10/10 = 385.600.000; 10/11 = 389.000.000; 10/12 = 407.500.000. Vietcombank và Căn hộ không có trong cả ba số; Sổ B có ở 10/11, không có ở 10/12.
-- [ ] Biên: mốc đúng ngày d; ngừng đúng ngày d và d + 1; tài sản đã mở lại (L1); mốc sau ngày d bị bỏ; nhóm đã lưu trữ có cờ bật vẫn tính.
+- [x] Bộ A: 10/10 = 385.600.000; 10/11 = 389.000.000; 10/12 = 407.500.000. Vietcombank và Căn hộ không có trong cả ba số; Sổ B có ở 10/11, không có ở 10/12.
+- [x] Biên: mốc đúng ngày d; ngừng đúng ngày d và d + 1; tài sản đã mở lại (L1); mốc sau ngày d bị bỏ; nhóm đã lưu trữ có cờ bật vẫn tính.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.portfolio.*"`; cổng đầy đủ.
 
@@ -207,12 +207,12 @@ Critical path: T2 → T4 → T5 → T6 → T9
 - Giữ `explained` trong nguồn để S-203 viết "giá trị ban đầu {v}, trừ {a} đã ghi".
 
 **Acceptance criteria:**
-- [ ] Bộ A, (10/11, 10/12]: nạp Quỹ C 15/11 5.000.000 (giao dịch), Sổ D 01/12 50.000.000 (tài sản mới), Sổ A 10/12 8.000.000 (giao dịch); rút Sổ B 01/12 50.000.000 (ngừng). Tổng nạp 63.000.000, rút 50.000.000.
-- [ ] (10/10, 10/11]: không có dòng; khoản nạp vào Căn hộ không tính.
-- [ ] Thêm "Nạp 50.000.000 vào Sổ D ngày 01/12" → nạp ngầm của D về 0, tổng nạp vẫn 63.000.000.
-- [ ] Biến thể bán 100 ABC 05/12 rồi ngừng 08/12 → rút ngầm = 0.
-- [ ] Biên PS6 / PS7 / PS8 như bảng Testing Strategy của spec (giao dịch ngày s thuộc kỳ trước, ngày e thuộc kỳ này; tài sản tạo và ngừng cùng ngày; chặn 0).
-- [ ] Độ phủ `domain/portfolio` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Bộ A, (10/11, 10/12]: nạp Quỹ C 15/11 5.000.000 (giao dịch), Sổ D 01/12 50.000.000 (tài sản mới), Sổ A 10/12 8.000.000 (giao dịch); rút Sổ B 01/12 50.000.000 (ngừng). Tổng nạp 63.000.000, rút 50.000.000.
+- [x] (10/10, 10/11]: không có dòng; khoản nạp vào Căn hộ không tính.
+- [x] Thêm "Nạp 50.000.000 vào Sổ D ngày 01/12" → nạp ngầm của D về 0, tổng nạp vẫn 63.000.000.
+- [x] Biến thể bán 100 ABC 05/12 rồi ngừng 08/12 → rút ngầm = 0.
+- [x] Biên PS6 / PS7 / PS8 như bảng Testing Strategy của spec (giao dịch ngày s thuộc kỳ trước, ngày e thuộc kỳ này; tài sản tạo và ngừng cùng ngày; chặn 0).
+- [x] Độ phủ `domain/portfolio` ≥ 90% dòng, ≥ 80% nhánh.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.portfolio.*"`; `./gradlew koverXmlReportDebug koverVerifyDebug`; cổng đầy đủ.
 
@@ -234,9 +234,9 @@ Critical path: T2 → T4 → T5 → T6 → T9
 - Sửa `ReportSampleTransactions` và test của F-014 theo P2 mới.
 
 **Acceptance criteria:**
-- [ ] Bộ A, "6 tháng" xem 10/12/2026: 10/2026 "Không có nạp / rút"; 11/2026 nạp +5.000.000; 12/2026 nạp +58.000.000, rút −50.000.000.
-- [ ] Huỷ một giao dịch nạp → `Flow` phát lại, tháng đổi theo (P5 giữ nguyên).
-- [ ] Thẻ có dòng phụ mới; test F-014 cũ đã sửa đều xanh.
+- [x] Bộ A, "6 tháng" xem 10/12/2026: 10/2026 "Không có nạp / rút"; 11/2026 nạp +5.000.000; 12/2026 nạp +58.000.000, rút −50.000.000.
+- [x] Huỷ một giao dịch nạp → `Flow` phát lại, tháng đổi theo (P5 giữ nguyên).
+- [x] Thẻ có dòng phụ mới; test F-014 cũ đã sửa đều xanh.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.report.*" --tests "com.aha.wealth.presentation.history.report.*"`; cổng đầy đủ.
 
@@ -252,7 +252,7 @@ Critical path: T2 → T4 → T5 → T6 → T9
 **Estimated scope:** M.
 
 ### Checkpoint: Giá trị và dòng tiền
-- [ ] Cổng xanh; số của bộ A khớp spec ở cả `domain/portfolio` lẫn F-014.
+- [x] Cổng xanh; số của bộ A khớp spec ở cả `domain/portfolio` lẫn F-014.
 
 ### Phase 3: Nhóm có sẵn
 
@@ -265,9 +265,9 @@ Critical path: T2 → T4 → T5 → T6 → T9
 - `CategoryFormViewModel` / `CategoryFormScreen`: chế độ nhóm có sẵn (tên và cách định giá chỉ đọc, không menu lưu trữ / xoá, nút "Lưu"). Tách phần thân form ra file mới nếu vượt 200 dòng.
 
 **Acceptance criteria:**
-- [ ] S8 có 9 nhóm có sẵn theo `sortOrder` với dòng phụ đúng (Bất động sản "Không tính…" sau v9).
-- [ ] S9 nhóm có sẵn: tên chỉ đọc, đổi được công tắc, lưu được; gọi `UpdateCategoryUseCase` với tên khác vẫn không đổi tên (G4).
-- [ ] Nhóm tự tạo không đổi hành vi (test F-004 cũ xanh).
+- [x] S8 có 9 nhóm có sẵn theo `sortOrder` với dòng phụ đúng (Bất động sản "Không tính…" sau v9).
+- [x] S9 nhóm có sẵn: tên chỉ đọc, đổi được công tắc, lưu được; gọi `UpdateCategoryUseCase` với tên khác vẫn không đổi tên (G4).
+- [x] Nhóm tự tạo không đổi hành vi (test F-004 cũ xanh).
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.asset.*" --tests "com.aha.wealth.presentation.asset.category.*"`; cổng đầy đủ.
 
@@ -290,9 +290,9 @@ Critical path: T2 → T4 → T5 → T6 → T9
 - Áp cho cả nhóm có sẵn và nhóm tự tạo.
 
 **Acceptance criteria:**
-- [ ] ViewModel: công tắc đổi + nhóm có tài sản → hộp thoại; công tắc không đổi hoặc nhóm chưa có tài sản → lưu ngay; "Huỷ" không lưu.
-- [ ] UI: đủ câu cho chiều bật, chiều tắt, nhóm chỉ còn tài sản đã ngừng (không có câu đầu); ẩn số tiền thì tổng là "•••" (`assertNoAmountShown()`).
-- [ ] Bộ A: bật lại Bất động sản → "Nhóm "Bất động sản" có 1 tài sản đang theo dõi (2.500.000.000 ₫)…", nút "Bật và tính lại".
+- [x] ViewModel: công tắc đổi + nhóm có tài sản → hộp thoại; công tắc không đổi hoặc nhóm chưa có tài sản → lưu ngay; "Huỷ" không lưu.
+- [x] UI: đủ câu cho chiều bật, chiều tắt, nhóm chỉ còn tài sản đã ngừng (không có câu đầu); ẩn số tiền thì tổng là "•••" (`assertNoAmountShown()`).
+- [x] Bộ A: bật lại Bất động sản → "Nhóm "Bất động sản" có 1 tài sản đang theo dõi (2.500.000.000 ₫)…", nút "Bật và tính lại".
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.asset.category.*"`; cổng đầy đủ.
 
@@ -308,7 +308,7 @@ Critical path: T2 → T4 → T5 → T6 → T9
 **Estimated scope:** M.
 
 ### Checkpoint: Nhóm có sẵn
-- [ ] Cổng xanh; đổi công tắc ở S9 làm `Flow` ledger phát lại.
+- [x] Cổng xanh; đổi công tắc ở S9 làm `Flow` ledger phát lại.
 
 ### Phase 4: Nghiệm thu
 
@@ -323,8 +323,8 @@ Critical path: T2 → T4 → T5 → T6 → T9
 - Kiểm migration trên bản sao database thật của chủ sở hữu (v1.0.0): chỉ cờ `real_estate` đổi.
 
 **Acceptance criteria:**
-- [ ] Luồng trên xanh; `git diff upstream/main -- app/src/main` không thêm `Log.` nào.
-- [ ] Mọi Success Criteria của spec có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
+- [x] Luồng trên xanh; `git diff upstream/main -- app/src/main` không thêm `Log.` nào.
+- [ ] Mọi Success Criteria của spec có test hoặc đã kiểm trên máy (bảng đối chiếu dưới). Phần test đã xong; còn kiểm trên máy: S8, S9, hộp thoại S-207, dòng phụ thẻ dòng tiền (sáng / tối) và migration trên bản sao database thật v1.0.0.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy.
 

@@ -52,6 +52,7 @@ internal fun CashFlowCard(
                 modifier = Modifier.semantics { heading() },
             )
             PeriodSwitch(report.period, onPeriodChange)
+            Hint(stringResource(R.string.report_cash_flow_scope))
             if (!report.hasAny) {
                 Hint(stringResource(R.string.report_cash_flow_empty))
                 return@Column

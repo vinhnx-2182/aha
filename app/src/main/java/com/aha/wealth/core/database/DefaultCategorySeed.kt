@@ -16,6 +16,9 @@ object DefaultCategorySeed : RoomDatabase.Callback() {
         val nameKey: String,
     )
 
+    /** Groups that start outside the portfolio: cash (F-013) and real estate (F-101 PS1). */
+    private val NOT_INVESTED = setOf(AssetCategory.CASH_ID, AssetCategory.REAL_ESTATE_ID)
+
     val rows =
         listOf(
             Row("cash", "TOTAL_VALUE", "tiền mặt"),
@@ -48,7 +51,7 @@ object DefaultCategorySeed : RoomDatabase.Callback() {
             rows
                 .mapIndexed { index, row ->
                     "('${row.id}', 1, NULL, '${row.method}', ${index + 1}, '${row.nameKey}', 'ACTIVE', NULL, $now, " +
-                        "$now, ${DefaultStaleThresholds.of(row.id)}, ${if (row.id == AssetCategory.CASH_ID) 0 else 1})"
+                        "$now, ${DefaultStaleThresholds.of(row.id)}, ${if (row.id in NOT_INVESTED) 0 else 1})"
                 }.joinToString(", ")
         connection.execSQL(
             "INSERT OR IGNORE INTO asset_category (id, is_default, name, default_method, sort_order, " +

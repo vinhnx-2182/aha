@@ -43,7 +43,7 @@ class CategoryListViewModelTest {
             assertEquals(listOf("c1"), state.active.map { it.category.id })
             assertEquals(listOf("c2"), state.archived.map { it.category.id })
             assertFalse(state.archivedExpanded)
-            assertFalse(state.isEmpty)
+            assertFalse(state.hasNoOwnGroup)
         }
 
     @Test
@@ -52,7 +52,9 @@ class CategoryListViewModelTest {
             val viewModel = viewModel()
             viewModel.uiState.launchIn(backgroundScope)
 
-            assertTrue(viewModel.uiState.first { !it.isLoading }.isEmpty)
+            val state = viewModel.uiState.first { !it.isLoading }
+            assertTrue(state.hasNoOwnGroup)
+            assertEquals(9, state.defaults.size)
         }
 
     @Test

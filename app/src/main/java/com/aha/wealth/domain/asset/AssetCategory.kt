@@ -21,13 +21,14 @@ data class AssetCategory(
     val updatedAt: Long = 0L,
     /** F-008: days the current valuation may age before the group's assets read as stale. */
     val staleAfterDays: Int = DefaultStaleThresholds.of(id),
-    /** F-013 T5: whether the group is part of the invested money; cash is not, every other group is by default. */
-    val countsAsInvestment: Boolean = id != CASH_ID,
+    /** F-013 T5, F-101 PS1: whether the group is in the portfolio; cash and real estate are not, the rest are. */
+    val countsAsInvestment: Boolean = id != CASH_ID && id != REAL_ESTATE_ID,
 ) {
     fun allows(method: ValuationMethod): Boolean = method == ValuationMethod.TOTAL_VALUE || units.isNotEmpty()
 
     companion object {
         const val CASH_ID = "cash"
+        const val REAL_ESTATE_ID = "real_estate"
 
         val CUSTOM_UNITS = listOf(AssetUnit.UNIT)
 

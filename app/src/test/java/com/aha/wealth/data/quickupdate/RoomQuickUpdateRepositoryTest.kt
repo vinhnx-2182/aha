@@ -114,6 +114,29 @@ class RoomQuickUpdateRepositoryTest {
         }
 
     @Test
+    fun theValuationDaysAreDistinctAndOldestFirstWhenTwoUpdatesShareADay() =
+        runTest {
+            repository.save(QuickUpdate("q-dec6-late", dec6, 200L, 1, 0), emptyList(), emptyList())
+            repository.save(QuickUpdate("q-dec1", dec1, 150L, 1, 0), emptyList(), emptyList())
+            repository.save(QuickUpdate("q-dec6", dec6, 100L, 1, 0), emptyList(), emptyList())
+
+            assertEquals(listOf(dec1, dec6), repository.observeValuationDays().first())
+        }
+
+    @Test
+    fun everyValuationOfEveryAssetComesBackByAssetThenDayThenCreation() =
+        runTest {
+            assets.addValuation(valuation("b-late", "b", dec6, "300"))
+            assets.addValuation(valuation("a-late", "a", dec6, "300").copy(createdAt = 9L))
+            assets.addValuation(valuation("a-same-day", "a", dec6, "310").copy(createdAt = 10L))
+
+            assertEquals(
+                listOf("a-first", "a-late", "a-same-day", "b-first", "b-late", "c-first"),
+                assets.observeAllValuations().first().map { it.id },
+            )
+        }
+
+    @Test
     fun aValuationOfTheSameDayIsReplacedAndOtherDaysAreLeftAlone() =
         runTest {
             assets.addValuation(valuation("a-dec6", "a", dec6, "150"))

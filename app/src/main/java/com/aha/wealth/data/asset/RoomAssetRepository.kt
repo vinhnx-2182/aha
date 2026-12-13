@@ -27,6 +27,9 @@ class RoomAssetRepository @Inject constructor(
     override fun observeValuationTimeline(): Flow<List<AssetTimeline>> =
         dao.observeValuationTimeline().map { it.toTimelines() }
 
+    override fun observeAllValuations(): Flow<List<Valuation>> =
+        dao.observeAllValuations().map { rows -> rows.map { it.toDomain() } }
+
     override fun observeValuations(assetId: String): Flow<List<Valuation>> =
         dao.observeValuations(assetId).map { rows -> rows.map { it.toDomain() } }
 

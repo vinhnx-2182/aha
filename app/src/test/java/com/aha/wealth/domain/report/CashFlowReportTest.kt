@@ -1,12 +1,10 @@
 package com.aha.wealth.domain.report
 
 import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.domain.portfolio.FlowSource
+import com.aha.wealth.domain.portfolio.PortfolioFlow
 import com.aha.wealth.domain.transaction.CashFlow
-import com.aha.wealth.domain.transaction.TransactionHistory
-import com.aha.wealth.domain.transaction.TransactionMonth
-import com.aha.wealth.domain.transaction.TransactionRow
 import com.aha.wealth.domain.transaction.TransactionType
-import com.aha.wealth.domain.transaction.testTransaction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -22,34 +20,12 @@ class CashFlowReportTest {
         year: Int = 2026,
     ) = YearMonth.of(year, month)
 
-    private fun row(
+    private fun flow(
         amount: String,
-        flow: CashFlow,
+        direction: CashFlow,
         date: LocalDate,
-    ) = TransactionRow(
-        transaction = testTransaction(TransactionType.DEPOSIT, amount, id = "$date-$amount", date = date),
-        assetName = "Quỹ mở B",
-        unit = null,
-        platformName = "Vietcombank",
-        targetName = null,
-        cashFlow = flow,
-    )
-
-    /** Groups [rows] the way H-S1 does: newest month first, T5 totals per month. */
-    private fun history(vararg rows: TransactionRow) =
-        TransactionHistory(
-            months =
-                rows.groupBy { YearMonth.from(it.transaction.date) }.toSortedMap(reverseOrder()).map { (m, list) ->
-                    TransactionMonth(
-                        m,
-                        list.filter { it.cashFlow == CashFlow.IN }.sumOf { it.transaction.amount },
-                        list.filter { it.cashFlow == CashFlow.OUT }.sumOf { it.transaction.amount },
-                        list,
-                    )
-                },
-            platforms = emptyList(),
-            hasAny = rows.isNotEmpty(),
-        )
+        source: FlowSource = FlowSource.Transaction("$date-$amount", TransactionType.DEPOSIT),
+    ) = PortfolioFlow(date, BigDecimal(amount), direction, "fund-b", source)
 
     @Test
     fun sixMonthsAreThisMonthAndTheFiveBeforeOldestFirst() {
@@ -70,9 +46,9 @@ class CashFlowReportTest {
     fun theLastAndFirstDayOfAMonthLandInTheirOwnMonth() {
         val report =
             CashFlowReport.of(
-                history(
-                    row("1000000", CashFlow.IN, LocalDate.of(2026, 10, 31)),
-                    row("2000000", CashFlow.OUT, LocalDate.of(2026, 11, 1)),
+                listOf(
+                    flow("1000000", CashFlow.IN, LocalDate.of(2026, 10, 31)),
+                    flow("2000000", CashFlow.OUT, LocalDate.of(2026, 11, 1)),
                 ),
                 ReportPeriod.SIX_MONTHS,
                 testToday,
@@ -89,10 +65,10 @@ class CashFlowReportTest {
     fun monthsWithoutTransactionsCountZeroAndTheTotalsSumThePeriod() {
         val report =
             CashFlowReport.of(
-                history(
-                    row("30000000", CashFlow.IN, LocalDate.of(2026, 10, 10)),
-                    row("5000000", CashFlow.OUT, LocalDate.of(2026, 11, 25)),
-                    row("9000000", CashFlow.IN, LocalDate.of(2026, 5, 2)),
+                listOf(
+                    flow("30000000", CashFlow.IN, LocalDate.of(2026, 10, 10)),
+                    flow("5000000", CashFlow.OUT, LocalDate.of(2026, 11, 25)),
+                    flow("9000000", CashFlow.IN, LocalDate.of(2026, 5, 2)),
                 ),
                 ReportPeriod.SIX_MONTHS,
                 testToday,
@@ -109,9 +85,9 @@ class CashFlowReportTest {
     fun theDataStartsAtTheEarliestCountedMonthAndIsShownWhenAfterThePeriodStart() {
         val report =
             CashFlowReport.of(
-                history(
-                    row("100000", CashFlow.NONE, LocalDate.of(2026, 8, 15)),
-                    row("30000000", CashFlow.IN, LocalDate.of(2026, 10, 10)),
+                listOf(
+                    flow("30000000", CashFlow.IN, LocalDate.of(2026, 10, 10)),
+                    flow("2000000", CashFlow.OUT, LocalDate.of(2026, 12, 3)),
                 ),
                 ReportPeriod.SIX_MONTHS,
                 testToday,
@@ -126,13 +102,13 @@ class CashFlowReportTest {
     fun noDataSinceLineWhenTheDataCoversThePeriodStart() {
         val fromFirstMonth =
             CashFlowReport.of(
-                history(row("1", CashFlow.OUT, LocalDate.of(2026, 7, 1))),
+                listOf(flow("1", CashFlow.OUT, LocalDate.of(2026, 7, 1))),
                 ReportPeriod.SIX_MONTHS,
                 testToday,
             )
         val fromBefore =
             CashFlowReport.of(
-                history(row("1", CashFlow.IN, LocalDate.of(2025, 3, 1))),
+                listOf(flow("1", CashFlow.IN, LocalDate.of(2025, 3, 1))),
                 ReportPeriod.SIX_MONTHS,
                 testToday,
             )
@@ -143,17 +119,52 @@ class CashFlowReportTest {
     }
 
     @Test
-    fun withoutAnyDepositOrWithdrawalThereIsNoData() {
-        val report =
-            CashFlowReport.of(
-                history(row("1000000", CashFlow.NONE, LocalDate.of(2026, 12, 1))),
-                ReportPeriod.SIX_MONTHS,
-                testToday,
-            )
+    fun withoutAnyFlowThereIsNoData() {
+        val report = CashFlowReport.of(emptyList(), ReportPeriod.SIX_MONTHS, testToday)
 
         assertNull(report.dataSince)
         assertFalse(report.hasAny)
         assertFalse(report.showsDataSince)
         assertEquals(BigDecimal.ZERO, report.deposits)
+    }
+
+    @Test
+    fun aFlowOfZeroStillMarksWhereTheDataStarts() {
+        val report =
+            CashFlowReport.of(
+                listOf(flow("0", CashFlow.OUT, LocalDate.of(2026, 9, 3))),
+                ReportPeriod.SIX_MONTHS,
+                testToday,
+            )
+
+        assertEquals(month(9), report.dataSince)
+        assertTrue(report.hasAny)
+    }
+
+    @Test
+    fun aNewAssetCountsAsADepositAndAStoppedOneAsAWithdrawalInTheirMonth() {
+        val report =
+            CashFlowReport.of(
+                listOf(
+                    flow(
+                        "50000000",
+                        CashFlow.IN,
+                        LocalDate.of(2026, 12, 1),
+                        FlowSource.NewAsset(BigDecimal("50000000"), BigDecimal.ZERO),
+                    ),
+                    flow(
+                        "50000000",
+                        CashFlow.OUT,
+                        LocalDate.of(2026, 12, 1),
+                        FlowSource.StoppedAsset(BigDecimal("50000000"), BigDecimal.ZERO),
+                    ),
+                ),
+                ReportPeriod.SIX_MONTHS,
+                testToday,
+            )
+
+        assertEquals(BigDecimal("50000000"), report.months.last().deposits)
+        assertEquals(BigDecimal("50000000"), report.months.last().withdrawals)
+        assertEquals(BigDecimal.ZERO, report.net)
     }
 }

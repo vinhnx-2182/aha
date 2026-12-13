@@ -78,19 +78,6 @@ class Migration7To8Test {
             }
         }
 
-    @Test
-    fun aNewDatabaseSeedsCashAsTheOnlyGroupNotInvested() =
-        runTest {
-            helper.createDatabase(8).use { connection ->
-                DefaultCategorySeed.onCreate(connection)
-                assertEquals(
-                    listOf("cash"),
-                    connection.rows("SELECT id FROM asset_category WHERE counts_as_investment = 0"),
-                )
-                assertEquals(listOf("9"), connection.rows("SELECT COUNT(*) FROM asset_category"))
-            }
-        }
-
     private fun SQLiteConnection.rows(sql: String): List<String> =
         prepare(sql).use { statement ->
             buildList {
