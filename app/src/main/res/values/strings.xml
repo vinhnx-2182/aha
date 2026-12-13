@@ -855,6 +855,25 @@
     <string name="calc_asset_mark">Mốc %1$s</string>
     <string name="calc_expand">Mở danh sách tài sản</string>
     <string name="calc_collapse">Thu danh sách tài sản</string>
+    <string name="calc_in_title">Nạp vào</string>
+    <string name="calc_out_title">Rút ra</string>
+    <string name="calc_in_empty">Không có khoản nạp nào trong kỳ.</string>
+    <string name="calc_out_empty">Không có khoản rút nào trong kỳ.</string>
+    <string name="calc_line">%1$s · %2$s</string>
+    <string name="calc_label_deposit">Nạp</string>
+    <string name="calc_label_buy">Mua bằng tiền mới</string>
+    <string name="calc_label_transfer_in">Chuyển từ %1$s</string>
+    <string name="calc_label_new_asset">Tài sản mới</string>
+    <string name="calc_label_withdraw">Rút</string>
+    <string name="calc_label_sell">Bán, rút tiền ra ngoài</string>
+    <string name="calc_label_transfer_out">Chuyển sang %1$s</string>
+    <string name="calc_label_stopped_asset">Ngừng theo dõi</string>
+    <string name="calc_sub_transaction">%1$s · giao dịch</string>
+    <string name="calc_sub_new_asset">%1$s · giá trị ban đầu, tính là nạp</string>
+    <string name="calc_sub_new_asset_explained">%1$s · giá trị ban đầu %2$s, trừ %3$s đã ghi</string>
+    <string name="calc_sub_stopped_asset">%1$s · giá trị lúc ngừng, tính là rút</string>
+    <string name="calc_sub_stopped_asset_explained">%1$s · giá trị lúc ngừng %2$s, trừ %3$s đã ghi</string>
+    <string name="calc_cancelling">Tiền chuyển từ tài sản ngừng theo dõi sang tài sản mới (ví dụ sổ đáo hạn sang sổ mới) tự triệt tiêu, không làm đổi Kiếm được.</string>
     <!-- F-021: the update reminder notification (R8) -->
     <string name="reminder_channel_name">Nhắc cập nhật</string>
     <string name="reminder_channel_description">Nhắc khi đã lâu chưa cập nhật giá trị tài sản</string>

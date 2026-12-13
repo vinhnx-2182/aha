@@ -280,9 +280,9 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - Chạm khoản giao dịch → `TransactionDetailSheet` (sửa / huỷ đi như H-S1); chạm tài sản mới / ngừng → S7.
 
 **Acceptance criteria:**
-- [ ] Bộ A "Lần trước": "Nạp vào +63.000.000 ₫" gồm "Quỹ mở C · Nạp" (15/11), "Sổ tiết kiệm D · Tài sản mới" (01/12), "Sổ tiết kiệm A · Nạp" (10/12); "Rút ra −50.000.000 ₫" gồm "Sổ tiết kiệm B · Ngừng theo dõi" (01/12) và dòng triệt tiêu.
-- [ ] Kỳ (10/10, 10/11]: "Không có khoản nạp nào trong kỳ.", "Không có khoản rút nào trong kỳ."
-- [ ] Chạm "Quỹ mở C · Nạp" mở sheet chi tiết; chạm "Sổ tiết kiệm D" gọi mở S7.
+- [x] Bộ A "Lần trước": "Nạp vào +63.000.000 ₫" gồm "Quỹ mở C · Nạp" (15/11), "Sổ tiết kiệm D · Tài sản mới" (01/12), "Sổ tiết kiệm A · Nạp" (10/12); "Rút ra −50.000.000 ₫" gồm "Sổ tiết kiệm B · Ngừng theo dõi" (01/12) và dòng triệt tiêu.
+- [x] Kỳ (10/10, 10/11]: "Không có khoản nạp nào trong kỳ.", "Không có khoản rút nào trong kỳ."
+- [x] Chạm "Quỹ mở C · Nạp" mở sheet chi tiết; chạm "Sổ tiết kiệm D" gọi mở S7.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.analytics.*" --tests "com.aha.wealth.domain.transaction.*"`; cổng đầy đủ.
 

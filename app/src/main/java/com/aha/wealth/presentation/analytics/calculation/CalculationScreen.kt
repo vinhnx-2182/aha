@@ -29,32 +29,60 @@ import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.core.designsystem.rememberMoneyFormatter
+import com.aha.wealth.domain.analytics.FlowLine
 import com.aha.wealth.domain.analytics.GainResult
+import com.aha.wealth.domain.transaction.CashFlow
 import com.aha.wealth.presentation.asset.AssetFormat
+import com.aha.wealth.presentation.history.TransactionDetailSheet
 import com.aha.wealth.presentation.history.report.gainColor
 import com.aha.wealth.presentation.history.report.reasonText
 import com.aha.wealth.presentation.history.report.rememberSignedMoney
 
+data class CalculationActions(
+    val onBack: () -> Unit = {},
+    val flows: FlowActions = FlowActions(),
+)
+
 @Composable
 fun CalculationRoute(
     onBack: () -> Unit,
+    onEditTransaction: (transactionId: String) -> Unit,
+    onOpenAsset: (assetId: String) -> Unit,
     viewModel: CalculationViewModel = hiltViewModel(),
 ) {
     val gain by viewModel.gain.collectAsStateWithLifecycle()
-    CalculationScreen(gain, onBack)
+    val lines by viewModel.flowLines.collectAsStateWithLifecycle()
+    val open by viewModel.openTransaction.collectAsStateWithLifecycle()
+    CalculationScreen(
+        gain,
+        lines,
+        CalculationActions(onBack, FlowActions(viewModel::onOpenTransaction, onOpenAsset)),
+    )
+    open?.let { row ->
+        TransactionDetailSheet(
+            row,
+            onEdit = {
+                viewModel.onCloseTransaction()
+                onEditTransaction(it)
+            },
+            onCancel = viewModel::onCancelTransaction,
+            onDismiss = viewModel::onCloseTransaction,
+        )
+    }
 }
 
 /** S-203: how S-201 and S-202 got their figure. A null [gain] is still loading. */
 @Composable
 fun CalculationScreen(
     gain: GainResult?,
-    onBack: () -> Unit,
+    lines: List<FlowLine>,
+    actions: CalculationActions,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
-        topBar = { AhaTopAppBar(title = stringResource(R.string.calc_title), onBack = onBack) },
+        topBar = { AhaTopAppBar(title = stringResource(R.string.calc_title), onBack = actions.onBack) },
     ) { padding ->
         Column(
             Modifier
@@ -85,6 +113,8 @@ fun CalculationScreen(
                     )
                     FormulaCard(gain)
                     PortfolioValueSection(gain)
+                    FlowSection(CashFlow.IN, lines, actions.flows)
+                    FlowSection(CashFlow.OUT, lines, actions.flows)
                 }
             }
         }

@@ -4,22 +4,36 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.navigation.AnalyticsRoutes
+import com.aha.wealth.domain.analytics.FlowLine
 import com.aha.wealth.domain.analytics.GainResult
+import com.aha.wealth.domain.analytics.ObserveFlowLinesUseCase
 import com.aha.wealth.domain.analytics.ObserveGainUseCase
 import com.aha.wealth.domain.analytics.PeriodChoice
+import com.aha.wealth.domain.transaction.CancelTransactionUseCase
+import com.aha.wealth.domain.transaction.ObserveTransactionRowUseCase
+import com.aha.wealth.domain.transaction.TransactionRow
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
+private const val OPEN_TRANSACTION_KEY = "openTransaction"
+
 /** S-203: the gain over the two update days in the route, worked out again whenever the data behind it changes. */
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CalculationViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     observeGain: ObserveGainUseCase,
+    observeFlowLines: ObserveFlowLinesUseCase,
+    private val observeTransactionRow: ObserveTransactionRowUseCase,
+    private val cancelTransaction: CancelTransactionUseCase,
 ) : ViewModel() {
     private val start = LocalDate.ofEpochDay(checkNotNull(savedStateHandle[AnalyticsRoutes.ARG_START]))
     private val end = LocalDate.ofEpochDay(checkNotNull(savedStateHandle[AnalyticsRoutes.ARG_END]))
@@ -27,5 +41,37 @@ class CalculationViewModel @Inject constructor(
     /** Null while it is still being worked out. */
     val gain: StateFlow<GainResult?> =
         observeGain(flowOf(PeriodChoice.Custom(start, end)))
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    /** The flows of the period with the names of their assets; empty while the gain is loading or unavailable. */
+    val flowLines: StateFlow<List<FlowLine>> =
+        gain
+            .flatMapLatest { result ->
+                (result as? GainResult.Available)?.let { observeFlowLines(it.flows) } ?: flowOf(emptyList())
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+
+    /** The transaction whose sheet is open, kept current; null while none is. */
+    val openTransaction: StateFlow<TransactionRow?> =
+        savedStateHandle
+            .getStateFlow<String?>(OPEN_TRANSACTION_KEY, null)
+            .flatMapLatest { id -> id?.let(observeTransactionRow::invoke) ?: flowOf(null) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    fun onOpenTransaction(id: String) {
+        savedStateHandle[OPEN_TRANSACTION_KEY] = id
+    }
+
+    fun onCloseTransaction() {
+        savedStateHandle[OPEN_TRANSACTION_KEY] = null
+    }
+
+    /** The sheet closes first; the figures follow on their own once the cancel is stored (GS5). */
+    fun onCancelTransaction(id: String) {
+        onCloseTransaction()
+        viewModelScope.launch { cancelTransaction(id) }
+    }
+
+    private companion object {
+        const val STOP_TIMEOUT_MILLIS = 5_000L
+    }
 }

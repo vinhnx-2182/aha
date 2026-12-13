@@ -40,9 +40,9 @@ class CalculationScreenTest {
         visible: Boolean = true,
     ) = composeRule.setContent {
         if (visible) {
-            AmountsVisible { CalculationScreen(gain, onBack = { backs++ }) }
+            AmountsVisible { CalculationScreen(gain, emptyList(), CalculationActions(onBack = { backs++ })) }
         } else {
-            AhaTheme { CalculationScreen(gain, onBack = { backs++ }) }
+            AhaTheme { CalculationScreen(gain, emptyList(), CalculationActions(onBack = { backs++ })) }
         }
     }
 

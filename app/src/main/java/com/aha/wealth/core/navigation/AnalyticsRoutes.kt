@@ -30,6 +30,10 @@ internal fun NavGraphBuilder.analyticsGraph(navController: NavHostController) {
                 navArgument(AnalyticsRoutes.ARG_END) { type = NavType.LongType },
             ),
     ) {
-        CalculationRoute(onBack = { navController.popBackStack() })
+        CalculationRoute(
+            onBack = { navController.popBackStack() },
+            onEditTransaction = { navController.navigate(TransactionRoutes.edit(it)) },
+            onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
+        )
     }
 }

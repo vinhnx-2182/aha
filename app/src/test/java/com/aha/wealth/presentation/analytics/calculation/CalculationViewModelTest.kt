@@ -4,10 +4,16 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.aha.wealth.core.navigation.AnalyticsRoutes
 import com.aha.wealth.domain.analytics.GainResult
+import com.aha.wealth.domain.analytics.ObserveFlowLinesUseCase
 import com.aha.wealth.domain.analytics.ObserveGainUseCase
 import com.aha.wealth.domain.analytics.PeriodGap
+import com.aha.wealth.domain.asset.fixedAssetClock
+import com.aha.wealth.domain.asset.testPlatform
+import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.portfolio.ObservePortfolioLedgerUseCase
 import com.aha.wealth.domain.portfolio.PortfolioFixtureA
+import com.aha.wealth.domain.transaction.CancelTransactionUseCase
+import com.aha.wealth.domain.transaction.ObserveTransactionRowUseCase
 import com.aha.wealth.domain.transaction.TransactionStatus
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -45,7 +51,14 @@ class CalculationViewModelTest {
             SavedStateHandle(
                 mapOf(AnalyticsRoutes.ARG_START to start.toEpochDay(), AnalyticsRoutes.ARG_END to end.toEpochDay()),
             )
-        return CalculationViewModel(handle, ObserveGainUseCase(ledger, dispatcher))
+        val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
+        return CalculationViewModel(
+            handle,
+            ObserveGainUseCase(ledger, dispatcher),
+            ObserveFlowLinesUseCase(seeded.assets, seeded.transactions, dispatcher),
+            ObserveTransactionRowUseCase(seeded.transactions, seeded.assets, platforms, seeded.categories, dispatcher),
+            CancelTransactionUseCase(seeded.assets, seeded.transactions, fixedAssetClock),
+        )
     }
 
     @Test
@@ -91,6 +104,77 @@ class CalculationViewModelTest {
                 assertEquals(null, awaitItem())
                 val gain = awaitItem() as GainResult.Unavailable
                 assertTrue(gain.gap is PeriodGap)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun theFlowsOfThePeriodComeWithTheNamesOfTheirAssets() =
+        runTest {
+            seeded.saveQuickUpdates()
+
+            viewModel(fixture.q2, fixture.q3).flowLines.test {
+                assertEquals(emptyList<String>(), awaitItem().map { it.assetName })
+                assertEquals(
+                    listOf("Quỹ mở C", "Sổ tiết kiệm B", "Sổ tiết kiệm D", "Sổ tiết kiệm A"),
+                    awaitItem().map { it.assetName },
+                )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun aTransactionIsOpenedUntilItIsClosed() =
+        runTest {
+            seeded.saveQuickUpdates()
+            val viewModel = viewModel(fixture.q2, fixture.q3)
+
+            viewModel.openTransaction.test {
+                assertEquals(null, awaitItem())
+
+                viewModel.onOpenTransaction("tx-fund")
+                assertEquals("Quỹ mở C", awaitItem()?.assetName)
+
+                viewModel.onCloseTransaction()
+                assertEquals(null, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun cancelingTheOpenTransactionClosesItAndLowersWhatWasPutIn() =
+        runTest {
+            seeded.saveQuickUpdates()
+            val viewModel = viewModel(fixture.q2, fixture.q3)
+
+            viewModel.gain.test {
+                assertEquals(null, awaitItem())
+                assertEquals(BigDecimal("5500000"), (awaitItem() as GainResult.Available).gain)
+
+                viewModel.onOpenTransaction("tx-fund")
+                viewModel.onCancelTransaction("tx-fund")
+
+                val gain = awaitItem() as GainResult.Available
+                assertEquals(BigDecimal("8000000"), gain.net)
+                assertEquals(BigDecimal("10500000"), gain.gain)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun cancelingTheOpenTransactionClosesItsSheet() =
+        runTest {
+            seeded.saveQuickUpdates()
+            val viewModel = viewModel(fixture.q2, fixture.q3)
+
+            viewModel.openTransaction.test {
+                assertEquals(null, awaitItem())
+                viewModel.onOpenTransaction("tx-fund")
+                assertEquals("Quỹ mở C", awaitItem()?.assetName)
+
+                viewModel.onCancelTransaction("tx-fund")
+
+                assertEquals(null, awaitItem())
                 cancelAndIgnoreRemainingEvents()
             }
         }
