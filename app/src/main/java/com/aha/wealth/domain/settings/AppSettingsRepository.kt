@@ -1,6 +1,7 @@
 package com.aha.wealth.domain.settings
 
 import kotlinx.coroutines.flow.Flow
+import java.math.BigDecimal
 
 /** The settings that travel with a backup (F-019 `app_setting`). */
 interface AppSettingsRepository {
@@ -14,4 +15,10 @@ interface AppSettingsRepository {
 
     /** Only [UpdateReminderDays.OFF] or one of [UpdateReminderDays.CHOICES]. */
     suspend fun setReminderDays(days: Int)
+
+    /** F-103 QP6: the percent a total-value row must change by before quick update asks about it; [CashFlowPromptPercent.DEFAULT] when unset. */
+    fun observeCashFlowPromptPercent(): Flow<BigDecimal>
+
+    /** Only a value [CashFlowPromptPercent.isValid] accepts. */
+    suspend fun setCashFlowPromptPercent(value: BigDecimal)
 }

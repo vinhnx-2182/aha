@@ -85,8 +85,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - `AppSettingsRepository` + `RoomAppSettingsRepository`: `observeCashFlowPromptPercent(): Flow<BigDecimal>` (thiếu / hỏng → 2), `setCashFlowPromptPercent(value)`.
 
 **Acceptance criteria:**
-- [ ] Biên QP6: 0,5 / 50 hợp lệ; 0,4 / 50,1 / "2,55" / chữ không hợp lệ; dòng không có → 2.
-- [ ] Lưu "2.5" rồi đọc lại ra 2,5; giá trị nằm trong backup như mọi `app_setting` (không cần sửa backup).
+- [x] Biên QP6: 0,5 / 50 hợp lệ; 0,4 / 50,1 / "2,55" / chữ không hợp lệ; dòng không có → 2.
+- [x] Lưu "2.5" rồi đọc lại ra 2,5; giá trị nằm trong backup như mọi `app_setting` (không cần sửa backup).
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.settings.*" --tests "com.aha.wealth.data.settings.*"`; cổng đầy đủ.
 

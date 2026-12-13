@@ -15,10 +15,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.math.BigDecimal
 
 /**
  * F-009: `hide_amounts` in `app_setting`; a missing or unreadable value means amounts are shown.
  * F-019 R1: `update_reminder_days`; a missing value means 30 days.
+ * F-103 QP6: `cash_flow_prompt_percent`; a missing or unreadable value means 2.
  */
 class RoomAppSettingsRepositoryTest {
     private val database =
@@ -99,5 +101,43 @@ class RoomAppSettingsRepositoryTest {
             dao.upsert(AppSettingEntity("update_reminder_days", "abc"))
 
             assertEquals(30, repository.observeReminderDays().first())
+        }
+
+    @Test
+    fun aMissingPromptPercentMeansTwo() =
+        runTest {
+            assertEquals(BigDecimal("2"), repository.observeCashFlowPromptPercent().first())
+        }
+
+    @Test
+    fun changingThePromptPercentIsSavedAndEmittedAgain() =
+        runTest {
+            repository.observeCashFlowPromptPercent().test {
+                assertEquals(BigDecimal("2"), awaitItem())
+
+                repository.setCashFlowPromptPercent(BigDecimal("2.5"))
+                assertEquals(BigDecimal("2.5"), awaitItem())
+                assertEquals(AppSettingEntity("cash_flow_prompt_percent", "2.5"), dao.get("cash_flow_prompt_percent"))
+            }
+        }
+
+    @Test
+    fun anUnreadablePromptPercentMeansTwo() =
+        runTest {
+            dao.upsert(AppSettingEntity("cash_flow_prompt_percent", "abc"))
+            assertEquals(BigDecimal("2"), repository.observeCashFlowPromptPercent().first())
+
+            dao.upsert(AppSettingEntity("cash_flow_prompt_percent", "99"))
+            assertEquals(BigDecimal("2"), repository.observeCashFlowPromptPercent().first())
+        }
+
+    @Test
+    fun aPromptPercentOutsideTheRangeIsRefusedAndNothingIsSaved() =
+        runTest {
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { repository.setCashFlowPromptPercent(BigDecimal("0.4")) }
+            }
+
+            assertNull(dao.get("cash_flow_prompt_percent"))
         }
 }
