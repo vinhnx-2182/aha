@@ -813,6 +813,15 @@
     <string name="analysis_period_custom">Tuỳ chọn</string>
     <string name="analysis_period_range">Từ lần cập nhật %1$s đến %2$s · %3$d lần cập nhật</string>
     <string name="analysis_period_truncated">Dữ liệu chỉ có từ %1$s (lần cập nhật nhanh đầu tiên).</string>
+    <string name="custom_period_title">Chọn kỳ</string>
+    <string name="custom_period_from">Từ ngày</string>
+    <string name="custom_period_to">Đến ngày</string>
+    <string name="custom_period_apply">Áp dụng</string>
+    <string name="custom_period_preview_title">Sẽ tính theo lần cập nhật nhanh</string>
+    <string name="custom_period_preview_range">%1$s → %2$s · %3$d lần cập nhật</string>
+    <string name="custom_period_preview_note">Mỗi đầu mút lấy lần cập nhật gần nhất tại hoặc trước ngày bạn chọn. App không đoán giá trị giữa hai lần cập nhật.</string>
+    <string name="custom_period_preview_truncated">Dữ liệu chỉ có từ %1$s.</string>
+    <string name="custom_period_error_same_update">Hai ngày này rơi vào cùng một lần cập nhật (%1$s). Chọn khoảng rộng hơn để có đầu kỳ và cuối kỳ khác nhau.</string>
     <string name="gain_title">Đầu tư kiếm được</string>
     <string name="gain_note" formatted="false">Đã trừ tiền bạn tự bỏ thêm. Không phải %.</string>
     <string name="gain_end">Giá trị cuối kỳ (%1$s)</string>

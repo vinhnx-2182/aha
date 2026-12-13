@@ -27,6 +27,10 @@ import java.time.LocalDate
 data class ReportsActions(
     val onAnalysisPeriodChange: (PeriodChoice) -> Unit = {},
     val onOpenCustomPeriod: () -> Unit = {},
+    val onCustomFromChange: (LocalDate) -> Unit = {},
+    val onCustomToChange: (LocalDate) -> Unit = {},
+    val onApplyCustomPeriod: () -> Unit = {},
+    val onDismissCustomPeriod: () -> Unit = {},
     val onOpenCalculation: (start: LocalDate, end: LocalDate) -> Unit = { _, _ -> },
     val onPeriodChange: (ReportPeriod) -> Unit = {},
     val onOpenAsset: (assetId: String) -> Unit = {},
@@ -43,6 +47,11 @@ fun ReportsRoute(
         state,
         ReportsActions(
             onAnalysisPeriodChange = viewModel::onAnalysisPeriodChange,
+            onOpenCustomPeriod = viewModel::openCustomPeriod,
+            onCustomFromChange = viewModel::onCustomFromChange,
+            onCustomToChange = viewModel::onCustomToChange,
+            onApplyCustomPeriod = viewModel::applyCustomPeriod,
+            onDismissCustomPeriod = viewModel::dismissCustomPeriod,
             onOpenCalculation = onOpenCalculation,
             onPeriodChange = viewModel::onPeriodChange,
             onOpenAsset = onOpenAsset,
@@ -69,6 +78,15 @@ fun ReportsSection(
         state.gain?.let { gain -> item(key = "gain") { GainCard(gain, actions.onOpenCalculation) } }
         state.costValue?.let { report -> item(key = "costValue") { CostValueCard(report, actions.onOpenAsset) } }
         state.cashFlow?.let { report -> item(key = "cashFlow") { CashFlowCard(report, actions.onPeriodChange) } }
+    }
+    state.customPeriod?.let { draft ->
+        CustomPeriodSheet(
+            draft,
+            actions.onCustomFromChange,
+            actions.onCustomToChange,
+            actions.onApplyCustomPeriod,
+            actions.onDismissCustomPeriod,
+        )
     }
 }
 

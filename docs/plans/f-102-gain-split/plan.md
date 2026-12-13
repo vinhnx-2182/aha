@@ -197,8 +197,8 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - `ReportsViewModel.previewCustom(from, to)` dùng `PeriodResolver` trên ngày cập nhật hiện có.
 
 **Acceptance criteria:**
-- [ ] 15/11 → 05/12: "Hai ngày này rơi vào cùng một lần cập nhật (10/11/2026)…", "Áp dụng" tắt. Đổi "Từ ngày" 01/10 → xem trước "10/10/2026 → 10/11/2026 · 2 lần cập nhật"; "Áp dụng" → kỳ `Custom`, nút "Tuỳ chọn" ở trạng thái chọn.
-- [ ] "Huỷ" không đổi kỳ.
+- [x] 15/11 → 05/12: "Hai ngày này rơi vào cùng một lần cập nhật (10/11/2026)…", "Áp dụng" tắt. Đổi "Từ ngày" 01/10 → xem trước "10/10/2026 → 10/11/2026 · 2 lần cập nhật"; "Áp dụng" → kỳ `Custom`, nút "Tuỳ chọn" ở trạng thái chọn.
+- [x] "Huỷ" không đổi kỳ.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.report.*"`; cổng đầy đủ.
 
@@ -214,7 +214,7 @@ Critical path: T1 → T3 → T4 → T5 → T9
 **Estimated scope:** M.
 
 ### Checkpoint: Báo cáo
-- [ ] Cổng xanh; S-202 đủ khối Kỳ, thẻ kiếm được, sheet tuỳ chọn.
+- [x] Cổng xanh; S-202 đủ khối Kỳ, thẻ kiếm được, sheet tuỳ chọn.
 
 ### Phase 3: Tổng quan (S-201)
 

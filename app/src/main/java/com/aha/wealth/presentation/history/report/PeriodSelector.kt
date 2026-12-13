@@ -108,21 +108,6 @@ private fun PeriodLines(period: AnalysisPeriod) {
 
 /** The period to describe: the one the result was computed over, or the single update day that left no period. */
 private fun GainResult.periodShown(): AnalysisPeriod? =
-    when (this) {
-        is GainResult.Available -> {
-            period
-        }
-
-        is GainResult.Unavailable -> {
-            period
-                ?: (gap as? PeriodGap.SingleUpdate)?.let {
-                    AnalysisPeriod(
-                        it.day,
-                        it.day,
-                        PeriodChoice.LastUpdate,
-                        false,
-                        1,
-                    )
-                }
-        }
+    period ?: ((this as? GainResult.Unavailable)?.gap as? PeriodGap.SingleUpdate)?.let {
+        AnalysisPeriod(it.day, it.day, PeriodChoice.LastUpdate, false, 1)
     }

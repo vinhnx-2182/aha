@@ -172,29 +172,3 @@ private fun GainGap.reasonText(): String =
         is PeriodGap.BeforeFirstUpdate -> stringResource(R.string.gain_gap_before_first_update, AssetFormat.date(day))
         GainGap.EmptyPortfolio -> stringResource(R.string.gain_gap_empty_portfolio)
     }
-
-/** GS4: green for a gain, red for a loss, `onSurfaceVariant` for nothing. */
-@Composable
-internal fun gainColor(amount: BigDecimal): Color =
-    when (amount.signum()) {
-        1 -> AhaTheme.extendedColors.gain
-        -1 -> AhaTheme.extendedColors.loss
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-/** GS4: "▲ +5.500.000 ₫", "▼ −1.000.000 ₫", "0 ₫"; hidden amounts drop the arrow and the sign too. */
-@Composable
-internal fun rememberGainHeadline(): (BigDecimal) -> String {
-    val signed = rememberSignedMoney()
-    val hidden = LocalAmountVisibility.current == AmountVisibility.HIDDEN
-    return { amount ->
-        val arrow =
-            when {
-                hidden -> ""
-                amount.signum() > 0 -> "▲ "
-                amount.signum() < 0 -> "▼ "
-                else -> ""
-            }
-        arrow + signed(amount)
-    }
-}
