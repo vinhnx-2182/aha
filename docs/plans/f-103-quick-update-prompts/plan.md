@@ -186,9 +186,9 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - `QuickUpdateViewModel` lưu `QuickUpdateSummary` (kèm `prompts`) vào `SavedStateHandle` (đã chốt).
 
 **Acceptance criteria:**
-- [ ] Chuyển trạng thái: hỏi → form → đã ghi → hoàn tác → hỏi; hỏi → bỏ qua; số điền sẵn đúng (Sổ A 10.000.000, ngày 10/12/2026; ABC 50 · 95.000 · 0, "Tiền mới từ ngoài vào").
-- [ ] Gõ 8.000.000 → "Phần còn lại +2.000.000"; đổi sang "Tiền có sẵn trong danh mục" → dòng tính đổi.
-- [ ] Tạo lại ViewModel với cùng `SavedStateHandle` → câu hỏi và trạng thái giữ nguyên.
+- [x] Chuyển trạng thái: hỏi → form → đã ghi → hoàn tác → hỏi; hỏi → bỏ qua; số điền sẵn đúng (Sổ A 10.000.000, ngày 10/12/2026; ABC 50 · 95.000 · 0, "Tiền mới từ ngoài vào").
+- [x] Gõ 8.000.000 → "Phần còn lại +2.000.000"; đổi sang "Tiền có sẵn trong danh mục" → dòng tính đổi.
+- [x] Tạo lại ViewModel với cùng `SavedStateHandle` → câu hỏi và trạng thái giữ nguyên.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*"`; cổng đầy đủ.
 

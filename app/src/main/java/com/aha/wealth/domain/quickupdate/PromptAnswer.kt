@@ -2,6 +2,8 @@ package com.aha.wealth.domain.quickupdate
 
 import com.aha.wealth.domain.transaction.AssetTransaction
 import com.aha.wealth.domain.transaction.TransactionError
+import com.aha.wealth.domain.transaction.TransactionInput
+import com.aha.wealth.domain.transaction.TransactionType
 import java.time.LocalDate
 
 /** F-103: what the owner confirms for a [CashFlowPrompt]; numbers stay text until the transaction rules read them. */
@@ -36,3 +38,38 @@ sealed interface PromptAnswerResult {
     /** The asset no longer exists. */
     data object NotFound : PromptAnswerResult
 }
+
+private const val NOTE = "Từ cập nhật nhanh"
+
+/**
+ * QP7, QP8: the transaction [answer] stands for. A deposit or a withdrawal follows the sign of [ValuePrompt.remaining],
+ * a buy or a sale that of [QuantityPrompt.remainingQuantity]. An answer of the other kind is a programming error.
+ */
+internal fun transactionInput(
+    prompt: CashFlowPrompt,
+    answer: PromptAnswer,
+): TransactionInput =
+    when (prompt) {
+        is ValuePrompt -> {
+            require(answer is PromptAnswer.Value) { "A value prompt takes a value answer" }
+            TransactionInput(
+                type = if (prompt.remaining.signum() > 0) TransactionType.DEPOSIT else TransactionType.WITHDRAW,
+                date = answer.date,
+                amount = answer.amount,
+                note = NOTE,
+            )
+        }
+
+        is QuantityPrompt -> {
+            require(answer is PromptAnswer.Trade) { "A quantity prompt takes a trade answer" }
+            TransactionInput(
+                type = if (prompt.remainingQuantity.signum() > 0) TransactionType.BUY else TransactionType.SELL,
+                date = answer.date,
+                quantity = answer.quantity,
+                unitPrice = answer.price,
+                fee = answer.fee,
+                externalMoney = answer.externalMoney,
+                note = NOTE,
+            )
+        }
+    }

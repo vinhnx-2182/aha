@@ -298,4 +298,20 @@ class QuickUpdateViewModelTest {
             viewModel.onDismissDiscard()
             assertEquals(false, viewModel.editing().askDiscard)
         }
+
+    @Test
+    fun theSavedResultAndItsQuestionsSurviveTheProcessBeingStopped() =
+        runTest {
+            val sav = depositRow("sav", platformId = "vcb", value = "200000000")
+            val viewModel = viewModel(sav)
+            viewModel.loaded()
+            viewModel.onAmountChange("sav", "210000000")
+            viewModel.save()
+            val saved = viewModel.uiState.first { it is QuickUpdateUiState.Saved } as QuickUpdateUiState.Saved
+            assertEquals(listOf("sav"), saved.summary.prompts.map { it.assetId })
+
+            val again = viewModelOn(assets).uiState.first { it is QuickUpdateUiState.Saved }
+
+            assertEquals(saved, again)
+        }
 }
