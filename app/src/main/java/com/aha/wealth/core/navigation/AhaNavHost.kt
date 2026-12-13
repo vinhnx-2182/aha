@@ -33,6 +33,8 @@ fun AhaNavHost(
     var openGoalForm by rememberSaveable { mutableStateOf(false) }
     // F-013: "Xem tất cả" on S7 opens the history tab on that asset.
     var historyAssetId by rememberSaveable { mutableStateOf<String?>(null) }
+    // F-102: the "Phần đầu tư" card on S-201 opens the history tab on "Báo cáo", period "Lần trước".
+    var historyShowsReports by rememberSaveable { mutableStateOf(false) }
     // F-016: an import just saved; the assets tab says "Đã nhập {n} tài sản" once.
     var importedCount by rememberSaveable { mutableStateOf<Int?>(null) }
     NavHost(
@@ -53,6 +55,10 @@ fun AhaNavHost(
                 onOpenSettings = { navController.navigate(SettingsRoutes.SETTINGS) },
                 onOpenGoal = { navController.navigate(GoalRoutes.detail(it)) },
                 onRecordTransaction = { navController.navigate(TransactionRoutes.new()) },
+                onOpenInvestment = {
+                    historyShowsReports = true
+                    navController.navigateToTopLevel(TopLevelDestination.HISTORY)
+                },
             )
         }
         composable(TopLevelDestination.ASSETS.route) {
@@ -169,7 +175,14 @@ fun AhaNavHost(
         }
         goalGraph(navController, openForm = { openGoalForm }, onFormOpened = { openGoalForm = false })
         transactionGraph(navController)
-        historyGraph(navController, showAssetId = { historyAssetId }, onAssetShown = { historyAssetId = null })
+        historyGraph(
+            navController,
+            showAssetId = { historyAssetId },
+            onAssetShown = { historyAssetId = null },
+            showReports = { historyShowsReports },
+            onReportsShown = { historyShowsReports = false },
+        )
+        analyticsGraph(navController)
         platformGraph(navController)
         settingsGraph(navController)
     }

@@ -16,6 +16,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaSize
+import com.aha.wealth.domain.analytics.GainBreakdown
+import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.asset.AssetGroup
 import com.aha.wealth.domain.asset.AssetListItem
 import com.aha.wealth.domain.asset.defaultCategory
@@ -28,6 +30,7 @@ import com.aha.wealth.domain.goal.allocation.Progress
 import com.aha.wealth.domain.goal.storedGoal
 import com.aha.wealth.domain.history.HistoryPeriod
 import com.aha.wealth.domain.history.WealthHistorySample
+import com.aha.wealth.domain.portfolio.PortfolioFixtureA
 import com.aha.wealth.domain.stale.StaleSummary
 import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
@@ -75,6 +78,7 @@ class DashboardScreenTest {
     private var quickUpdateClicks = 0
     private var settingsClicks = 0
     private var recordClicks = 0
+    private var investmentClicks = 0
     private val pickedPeriods = mutableListOf<HistoryPeriod>()
 
     private fun show(state: DashboardUiState) {
@@ -92,6 +96,7 @@ class DashboardScreenTest {
                     onSelectPeriod = { pickedPeriods += it },
                     onOpenGoal = { openedGoals += it },
                     onRecordTransaction = { recordClicks++ },
+                    onOpenInvestment = { investmentClicks++ },
                 )
             }
         }
@@ -371,5 +376,40 @@ class DashboardScreenTest {
         show(DashboardUiState.Empty(stoppedOnly = false))
 
         composeRule.onNodeWithText("Biến động tổng tài sản").assertDoesNotExist()
+    }
+
+    private val investment = GainBreakdown.of(PortfolioFixtureA.ledger(), PeriodChoice.LastUpdate)
+
+    @Test
+    fun theInvestmentCardSitsBetweenTheTotalAndTheAllocation() {
+        show(DashboardUiState.Content(dashboard, investment = investment))
+
+        val total = composeRule.onNodeWithText("Tổng tài sản").getUnclippedBoundsInRoot().top
+        val card =
+            composeRule
+                .onNodeWithContentDescription(
+                    "Phần đầu tư",
+                    substring = true,
+                ).getUnclippedBoundsInRoot()
+                .top
+        val allocation = composeRule.onNodeWithText("Phân bổ tài sản").getUnclippedBoundsInRoot().top
+        assertTrue("$total < $card < $allocation", total < card && card < allocation)
+    }
+
+    @Test
+    fun withoutAnInvestmentThereIsNoCard() {
+        show(DashboardUiState.Content(dashboard, investment = null))
+
+        composeRule.onNodeWithContentDescription("Phần đầu tư", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Phần đầu tư", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun touchingTheInvestmentCardOpensTheReport() {
+        show(DashboardUiState.Content(dashboard, investment = investment))
+
+        composeRule.onNodeWithContentDescription("Phần đầu tư", substring = true).performClick()
+
+        assertEquals(1, investmentClicks)
     }
 }

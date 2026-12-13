@@ -92,9 +92,9 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - PD5 kiểm "Từ ngày" ≤ "Đến ngày" ≤ hôm nay; trả lỗi E1 / E2.
 
 **Acceptance criteria:**
-- [ ] Bộ A (hôm nay 15/12/2026): "Lần trước" = 10/11 → 10/12, 2 lần cập nhật; "Toàn bộ" = 10/10 → 10/12, 3 lần; "3 tháng", "Từ đầu năm", "1 năm" = 10/10 → 10/12, `truncated`.
-- [ ] Tuỳ chọn 15/11 → 05/12: lỗi E2 (10/11/2026); 01/10 → 05/12: 10/10 → 10/11 · 2 lần cập nhật. "Đến ngày" < Q0: lỗi E1.
-- [ ] Biên: hai lượt cùng ngày là một ngày; "1 năm" qua năm nhuận; 31/03 lùi 1 tháng; chưa có ngày cập nhật; một ngày cập nhật (s = e).
+- [x] Bộ A (hôm nay 15/12/2026): "Lần trước" = 10/11 → 10/12, 2 lần cập nhật; "Toàn bộ" = 10/10 → 10/12, 3 lần; "3 tháng", "Từ đầu năm", "1 năm" = 10/10 → 10/12, `truncated`.
+- [x] Tuỳ chọn 15/11 → 05/12: lỗi E2 (10/11/2026); 01/10 → 05/12: 10/10 → 10/11 · 2 lần cập nhật. "Đến ngày" < Q0: lỗi E1.
+- [x] Biên: hai lượt cùng ngày là một ngày; "1 năm" qua năm nhuận; 31/03 lùi 1 tháng; chưa có ngày cập nhật; một ngày cập nhật (s = e).
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.analytics.*"`; cổng đầy đủ.
 
@@ -116,10 +116,10 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - Test bảo vệ hiệu năng: ledger quy mô GS6, kỳ "Toàn bộ" < 500 ms trên JVM.
 
 **Acceptance criteria:**
-- [ ] Bộ A: ba dòng của bảng Success Criteria (Lần trước +5.500.000; Toàn bộ +8.900.000; Tuỳ chọn 01/10 → 30/11 +3.400.000) với đủ đầu kỳ, cuối kỳ, nạp, rút, bỏ thêm, thay đổi. Phép tính tay ghi trong test.
-- [ ] GS2 a, b, c đều `Unavailable` với lý do riêng, không có số.
-- [ ] Huỷ giao dịch nạp 15/11 của Quỹ C trong repository → `Flow` phát "bỏ thêm" +8.000.000, kiếm được +10.500.000. Đổi công tắc nhóm → phát lại.
-- [ ] Test hiệu năng xanh; độ phủ `domain/analytics` ≥ 90% / 80%.
+- [x] Bộ A: ba dòng của bảng Success Criteria (Lần trước +5.500.000; Toàn bộ +8.900.000; Tuỳ chọn 01/10 → 30/11 +3.400.000) với đủ đầu kỳ, cuối kỳ, nạp, rút, bỏ thêm, thay đổi. Phép tính tay ghi trong test.
+- [x] GS2 a, b, c đều `Unavailable` với lý do riêng, không có số.
+- [x] Huỷ giao dịch nạp 15/11 của Quỹ C trong repository → `Flow` phát "bỏ thêm" +8.000.000, kiếm được +10.500.000. Đổi công tắc nhóm → phát lại.
+- [x] Test hiệu năng xanh; độ phủ `domain/analytics` ≥ 90% / 80%.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.analytics.*"`; Kover; cổng đầy đủ.
 
@@ -134,7 +134,7 @@ Critical path: T1 → T3 → T4 → T5 → T9
 **Estimated scope:** M.
 
 ### Checkpoint: Domain
-- [ ] Cổng xanh; số của bộ A khớp spec; test hiệu năng xanh.
+- [x] Cổng xanh; số của bộ A khớp spec; test hiệu năng xanh.
 
 ### Phase 2: Báo cáo (S-202, S-204)
 
@@ -146,8 +146,8 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - `ReportsSection` đặt khối Kỳ ở đầu, dùng `key` cho từng item.
 
 **Acceptance criteria:**
-- [ ] ViewModel: đổi kỳ đổi kết quả; kỳ giữ qua `SavedStateHandle` (tạo lại với cùng handle).
-- [ ] UI bộ A: "Lần trước" chọn sẵn, dòng "… 10/11/2026 đến 10/12/2026 · 2 lần cập nhật"; "1 năm" có dòng kỳ bị cắt.
+- [x] ViewModel: đổi kỳ đổi kết quả; kỳ giữ qua `SavedStateHandle` (tạo lại với cùng handle).
+- [x] UI bộ A: "Lần trước" chọn sẵn, dòng "… 10/11/2026 đến 10/12/2026 · 2 lần cập nhật"; "1 năm" có dòng kỳ bị cắt.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.report.*"`; cổng đầy đủ.
 
@@ -171,9 +171,9 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - `ReportsActions` thêm `onOpenCalculation(start, end)`; `ReportsRoute` / `HistoryRoute` / `historyGraph` truyền tới route S-203 (route khai báo ở T7; T4 chỉ cần hằng route).
 
 **Acceptance criteria:**
-- [ ] UI bộ A "Lần trước": bốn dòng với "407.500.000 ₫", "389.000.000 ₫", "+13.000.000 ₫" · "Nạp vào 63.000.000 ₫ · Rút ra 50.000.000 ₫", "+5.500.000 ₫".
-- [ ] Ba lý do chưa tính được; không có số nào.
-- [ ] Ẩn số tiền: `assertNoAmountShown()`, ngày vẫn hiện. Chạm "Xem cách tính" gọi `onOpenCalculation(10/11, 10/12)`.
+- [x] UI bộ A "Lần trước": bốn dòng với "407.500.000 ₫", "389.000.000 ₫", "+13.000.000 ₫" · "Nạp vào 63.000.000 ₫ · Rút ra 50.000.000 ₫", "+5.500.000 ₫".
+- [x] Ba lý do chưa tính được; không có số nào.
+- [x] Ẩn số tiền: `assertNoAmountShown()`, ngày vẫn hiện. Chạm "Xem cách tính" gọi `onOpenCalculation(10/11, 10/12)`.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.*"`; cổng đầy đủ.
 
@@ -197,8 +197,8 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - `ReportsViewModel.previewCustom(from, to)` dùng `PeriodResolver` trên ngày cập nhật hiện có.
 
 **Acceptance criteria:**
-- [ ] 15/11 → 05/12: "Hai ngày này rơi vào cùng một lần cập nhật (10/11/2026)…", "Áp dụng" tắt. Đổi "Từ ngày" 01/10 → xem trước "10/10/2026 → 10/11/2026 · 2 lần cập nhật"; "Áp dụng" → kỳ `Custom`, nút "Tuỳ chọn" ở trạng thái chọn.
-- [ ] "Huỷ" không đổi kỳ.
+- [x] 15/11 → 05/12: "Hai ngày này rơi vào cùng một lần cập nhật (10/11/2026)…", "Áp dụng" tắt. Đổi "Từ ngày" 01/10 → xem trước "10/10/2026 → 10/11/2026 · 2 lần cập nhật"; "Áp dụng" → kỳ `Custom`, nút "Tuỳ chọn" ở trạng thái chọn.
+- [x] "Huỷ" không đổi kỳ.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.report.*"`; cổng đầy đủ.
 
@@ -214,7 +214,7 @@ Critical path: T1 → T3 → T4 → T5 → T9
 **Estimated scope:** M.
 
 ### Checkpoint: Báo cáo
-- [ ] Cổng xanh; S-202 đủ khối Kỳ, thẻ kiếm được, sheet tuỳ chọn.
+- [x] Cổng xanh; S-202 đủ khối Kỳ, thẻ kiếm được, sheet tuỳ chọn.
 
 ### Phase 3: Tổng quan (S-201)
 
@@ -227,9 +227,9 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - Điều hướng: `AhaNavHost` thêm `historyShowsReports`; `HistoryRoute(showReports, onReportsShown)` chuyển sang "Báo cáo" và đặt kỳ "Lần trước".
 
 **Acceptance criteria:**
-- [ ] UI bộ A: "Phần đầu tư" · "Từ lần cập nhật 10/11 đến 10/12/2026", "Đầu tư kiếm được ▲ +5.500.000 ₫", "Thay đổi phần đầu tư +18.500.000 ₫", "Bạn bỏ thêm +13.000.000 ₫".
-- [ ] Một lượt cập nhật: "Chưa tính được" + câu. Không có tài sản danh mục: không có thẻ. Ẩn số tiền: "Đầu tư kiếm được •••", ngày vẫn hiện.
-- [ ] Chạm thẻ gọi `onOpenInvestment`; luồng đầy đủ kiểm ở T9.
+- [x] UI bộ A: "Phần đầu tư" · "Từ lần cập nhật 10/11 đến 10/12/2026", "Đầu tư kiếm được ▲ +5.500.000 ₫", "Thay đổi phần đầu tư +18.500.000 ₫", "Bạn bỏ thêm +13.000.000 ₫".
+- [x] Một lượt cập nhật: "Chưa tính được" + câu. Không có tài sản danh mục: không có thẻ. Ẩn số tiền: "Đầu tư kiếm được •••", ngày vẫn hiện.
+- [x] Chạm thẻ gọi `onOpenInvestment`; luồng đầy đủ kiểm ở T9.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.dashboard.*" --tests "com.aha.wealth.presentation.history.*"`; cổng đầy đủ.
 
@@ -255,8 +255,8 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - Chưa tính được: chỉ hiện lý do như S-202.
 
 **Acceptance criteria:**
-- [ ] Bộ A "Lần trước": "407.500.000 − 389.000.000 − 13.000.000 = +5.500.000 ₫"; đầu kỳ "6 tài sản", cuối kỳ "6 tài sản"; mở cuối kỳ thấy Sổ A 210.000.000 đứng đầu.
-- [ ] Nạp ròng âm viết đúng "− (−…)"; ẩn số tiền không lộ số.
+- [x] Bộ A "Lần trước": "407.500.000 − 389.000.000 − 13.000.000 = +5.500.000 ₫"; đầu kỳ "6 tài sản", cuối kỳ "6 tài sản"; mở cuối kỳ thấy Sổ A 210.000.000 đứng đầu.
+- [x] Nạp ròng âm viết đúng "− (−…)"; ẩn số tiền không lộ số.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.analytics.*"`; cổng đầy đủ.
 
@@ -280,9 +280,9 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - Chạm khoản giao dịch → `TransactionDetailSheet` (sửa / huỷ đi như H-S1); chạm tài sản mới / ngừng → S7.
 
 **Acceptance criteria:**
-- [ ] Bộ A "Lần trước": "Nạp vào +63.000.000 ₫" gồm "Quỹ mở C · Nạp" (15/11), "Sổ tiết kiệm D · Tài sản mới" (01/12), "Sổ tiết kiệm A · Nạp" (10/12); "Rút ra −50.000.000 ₫" gồm "Sổ tiết kiệm B · Ngừng theo dõi" (01/12) và dòng triệt tiêu.
-- [ ] Kỳ (10/10, 10/11]: "Không có khoản nạp nào trong kỳ.", "Không có khoản rút nào trong kỳ."
-- [ ] Chạm "Quỹ mở C · Nạp" mở sheet chi tiết; chạm "Sổ tiết kiệm D" gọi mở S7.
+- [x] Bộ A "Lần trước": "Nạp vào +63.000.000 ₫" gồm "Quỹ mở C · Nạp" (15/11), "Sổ tiết kiệm D · Tài sản mới" (01/12), "Sổ tiết kiệm A · Nạp" (10/12); "Rút ra −50.000.000 ₫" gồm "Sổ tiết kiệm B · Ngừng theo dõi" (01/12) và dòng triệt tiêu.
+- [x] Kỳ (10/10, 10/11]: "Không có khoản nạp nào trong kỳ.", "Không có khoản rút nào trong kỳ."
+- [x] Chạm "Quỹ mở C · Nạp" mở sheet chi tiết; chạm "Sổ tiết kiệm D" gọi mở S7.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.analytics.*" --tests "com.aha.wealth.domain.transaction.*"`; cổng đầy đủ.
 
@@ -298,7 +298,7 @@ Critical path: T1 → T3 → T4 → T5 → T9
 **Estimated scope:** M.
 
 ### Checkpoint: Cách tính
-- [ ] Cổng xanh; mọi số của S-201 / S-202 tra lại được ở S-203.
+- [x] Cổng xanh; mọi số của S-201 / S-202 tra lại được ở S-203.
 
 ### Phase 5: Nghiệm thu
 
@@ -314,9 +314,9 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - Kiểm trên máy thật, sáng và tối: S-201, S-202 (chip cuộn, dòng ngày, kỳ bị cắt), S-203 (mở / thu, sheet), S-204 (date picker, lỗi). Bật `stay awake` khi test, tắt khi xong; sao lưu DB trước, khôi phục sau.
 
 **Acceptance criteria:**
-- [ ] Luồng xanh; không thêm `Log.`.
-- [ ] Số đo hiệu năng ≤ 2 s, ghi trong plan.
-- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy.
+- [x] Luồng xanh (`GainAcceptanceFlowTest`, `GainFirstUpdateFlowTest`); không thêm `Log.`.
+- [ ] Số đo hiệu năng ≤ 2 s, ghi trong plan. Đo ngày 13/12/2026 trên Z2461 (bản debug, DB quy mô GS6: 100 tài sản, 120 ngày cập nhật, 5.000 giao dịch, dựng bằng script; đo bằng chụp màn hình nên có sai số ≈ 0,35 s mỗi khung): S-202 chạm "Toàn bộ" (máy đã chạy): khung đầu (0,35 s) còn số cũ, khung kế (≈ 0,7 s) và khung 1,05 s đã hiện "120 lần cập nhật" và +34.675.665.723 ₫. S-201 khởi động nguội: khung đầu vẽ sau ≈ 1,5 s (`am start -W`), thẻ có số ở khung chụp lúc 1,1–1,5 s sau đó, tức 2,6–3,0 s tính từ lúc gọi mở app. Phần này lẫn khởi động tiến trình và các thẻ khác của Tổng quan, chưa tách được phần của F-102 (cần đo bản upstream/main trên cùng DB). Chờ chủ sản phẩm quyết có tính mốc S-201 từ lúc mở app hay từ khung đầu.
+- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy. Mọi tiêu chí có test. Đã xem trên Z2461 ngày 13/12/2026 với bộ A (ngày thật 10/10, 10/11, 10/12/2026): sáng S-201, S-202 (chip cuộn, dòng ngày), S-203 (mở danh sách, sheet giao dịch), S-204 (date picker chặn ngày tương lai, lỗi E2, "Áp dụng" tắt); tối S-201 (ẩn số tiền), S-202, S-203. Chưa xem trên máy: kỳ bị cắt, S-204 ở chế độ tối, thu danh sách ở S-203, "Chưa tính được" khi cài mới.
 
 **Verification:** cổng đầy đủ; đo và kiểm tay trên máy.
 

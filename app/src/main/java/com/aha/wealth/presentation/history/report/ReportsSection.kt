@@ -20,9 +20,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.report.ReportPeriod
+import java.time.LocalDate
 
 data class ReportsActions(
+    val onAnalysisPeriodChange: (PeriodChoice) -> Unit = {},
+    val onOpenCustomPeriod: () -> Unit = {},
+    val onCustomFromChange: (LocalDate) -> Unit = {},
+    val onCustomToChange: (LocalDate) -> Unit = {},
+    val onApplyCustomPeriod: () -> Unit = {},
+    val onDismissCustomPeriod: () -> Unit = {},
+    val onOpenCalculation: (start: LocalDate, end: LocalDate) -> Unit = { _, _ -> },
     val onPeriodChange: (ReportPeriod) -> Unit = {},
     val onOpenAsset: (assetId: String) -> Unit = {},
 )
@@ -30,13 +39,27 @@ data class ReportsActions(
 @Composable
 fun ReportsRoute(
     onOpenAsset: (assetId: String) -> Unit,
+    onOpenCalculation: (start: LocalDate, end: LocalDate) -> Unit = { _, _ -> },
     viewModel: ReportsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ReportsSection(state, ReportsActions(onPeriodChange = viewModel::onPeriodChange, onOpenAsset = onOpenAsset))
+    ReportsSection(
+        state,
+        ReportsActions(
+            onAnalysisPeriodChange = viewModel::onAnalysisPeriodChange,
+            onOpenCustomPeriod = viewModel::openCustomPeriod,
+            onCustomFromChange = viewModel::onCustomFromChange,
+            onCustomToChange = viewModel::onCustomToChange,
+            onApplyCustomPeriod = viewModel::applyCustomPeriod,
+            onDismissCustomPeriod = viewModel::dismissCustomPeriod,
+            onOpenCalculation = onOpenCalculation,
+            onPeriodChange = viewModel::onPeriodChange,
+            onOpenAsset = onOpenAsset,
+        ),
+    )
 }
 
-/** H-S2: the "Báo cáo" section of the history tab, the management notice always first. */
+/** S-202: the "Báo cáo" section of the history tab, the period block, the gain card, then the management notice above the older cards. */
 @Composable
 fun ReportsSection(
     state: ReportsUiState,
@@ -48,9 +71,22 @@ fun ReportsSection(
         contentPadding = PaddingValues(bottom = AhaSpace.lg),
         verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
     ) {
-        item { ManagementNotice() }
-        state.cashFlow?.let { report -> item { CashFlowCard(report, actions.onPeriodChange) } }
-        state.costValue?.let { report -> item { CostValueCard(report, actions.onOpenAsset) } }
+        item(key = "period") {
+            PeriodSelector(state.analysisPeriod, state.gain, actions.onAnalysisPeriodChange, actions.onOpenCustomPeriod)
+        }
+        state.gain?.let { gain -> item(key = "gain") { GainCard(gain, actions.onOpenCalculation) } }
+        item(key = "notice") { ManagementNotice() }
+        state.costValue?.let { report -> item(key = "costValue") { CostValueCard(report, actions.onOpenAsset) } }
+        state.cashFlow?.let { report -> item(key = "cashFlow") { CashFlowCard(report, actions.onPeriodChange) } }
+    }
+    state.customPeriod?.let { draft ->
+        CustomPeriodSheet(
+            draft,
+            actions.onCustomFromChange,
+            actions.onCustomToChange,
+            actions.onApplyCustomPeriod,
+            actions.onDismissCustomPeriod,
+        )
     }
 }
 

@@ -3,6 +3,8 @@ package com.aha.wealth.presentation.dashboard
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aha.wealth.domain.analytics.GainResult
+import com.aha.wealth.domain.analytics.ObserveInvestmentSummaryUseCase
 import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.ObserveDashboardUseCase
 import com.aha.wealth.domain.goal.GoalShares
@@ -35,6 +37,8 @@ sealed interface DashboardUiState {
         val period: HistoryPeriod = HistoryPeriod.DEFAULT,
         /** F-011: the "Mục tiêu" tab. */
         val goalShares: GoalShares? = null,
+        /** F-102: the "Phần đầu tư" card's figure; null hides the card (no tracked portfolio asset). */
+        val investment: GainResult? = null,
     ) : DashboardUiState
 }
 
@@ -47,6 +51,7 @@ class DashboardViewModel @Inject constructor(
     observeDashboard: ObserveDashboardUseCase,
     observeHistory: ObserveWealthHistoryUseCase,
     observeGoalShares: ObserveGoalSharesUseCase,
+    observeInvestment: ObserveInvestmentSummaryUseCase,
     private val settings: AppSettingsRepository,
 ) : ViewModel() {
     val uiState: StateFlow<DashboardUiState> =
@@ -55,12 +60,12 @@ class DashboardViewModel @Inject constructor(
             savedStateHandle.getStateFlow(TAB_KEY, AllocationTab.CATEGORY),
             observeHistory(),
             savedStateHandle.getStateFlow(PERIOD_KEY, HistoryPeriod.DEFAULT),
-            observeGoalShares(),
-        ) { dashboard, tab, history, period, goalShares ->
+            combine(observeGoalShares(), observeInvestment(), ::Pair),
+        ) { dashboard, tab, history, period, (goalShares, investment) ->
             if (dashboard.isEmpty) {
                 DashboardUiState.Empty(dashboard.hasStoppedOnly)
             } else {
-                DashboardUiState.Content(dashboard, tab, history, period, goalShares)
+                DashboardUiState.Content(dashboard, tab, history, period, goalShares, investment)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState.Loading)
 

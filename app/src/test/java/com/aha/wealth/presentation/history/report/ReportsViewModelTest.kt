@@ -1,6 +1,9 @@
 package com.aha.wealth.presentation.history.report
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.aha.wealth.domain.analytics.ObserveGainUseCase
+import com.aha.wealth.domain.analytics.ObserveUpdateDaysUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
@@ -39,6 +42,7 @@ class ReportsViewModelTest {
 
     private fun viewModel(): ReportsViewModel {
         val dispatcher = mainDispatcherRule.dispatcher
+        val quickUpdates = InMemoryQuickUpdateRepository(assets)
         val observeTransactions =
             ObserveTransactionsUseCase(
                 transactions,
@@ -57,21 +61,23 @@ class ReportsViewModelTest {
                 fixedAssetClock,
                 testZone,
             )
-        return ReportsViewModel(
-            ObserveCashFlowReportUseCase(
-                ObservePortfolioLedgerUseCase(
-                    InMemoryAssetCategoryRepository(),
-                    assets,
-                    transactions,
-                    InMemoryQuickUpdateRepository(assets),
-                    testZone,
-                    dispatcher,
-                ),
-                fixedAssetClock,
+        val ledger =
+            ObservePortfolioLedgerUseCase(
+                InMemoryAssetCategoryRepository(),
+                assets,
+                transactions,
+                quickUpdates,
                 testZone,
                 dispatcher,
-            ),
+            )
+        return ReportsViewModel(
+            SavedStateHandle(),
+            ObserveGainUseCase(ledger, dispatcher),
+            ObserveUpdateDaysUseCase(quickUpdates),
+            ObserveCashFlowReportUseCase(ledger, fixedAssetClock, testZone, dispatcher),
             ObserveCostValueReportUseCase(observeAssets, dispatcher),
+            fixedAssetClock,
+            testZone,
         )
     }
 
