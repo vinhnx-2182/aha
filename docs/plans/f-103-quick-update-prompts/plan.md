@@ -135,10 +135,10 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - Hoàn tác dùng `CancelTransactionUseCase` có sẵn (QP12), không cần use case mới.
 
 **Acceptance criteria:**
-- [ ] Sổ A ghi nạp 8.000.000 ngày 10/12 → giá vốn 200.000.000 → 208.000.000.
-- [ ] ABC mua 50 × 95.000, phí 0, tiền có sẵn → `BUY` `amount` 4.750.000, `external_money = false`; giá vốn 8.000.000 → 12.750.000.
-- [ ] `WITHDRAW` trừ giá vốn theo tỉ lệ trên giá trị trước; `SELL` trừ theo bình quân trên số lượng trước; tài sản chưa có giá vốn vẫn ghi được.
-- [ ] Ngày 10/11/2026 cho Sổ A → lỗi ngày, không ghi. Huỷ lệnh mua → giá vốn về 8.000.000.
+- [x] Sổ A ghi nạp 8.000.000 ngày 10/12 → giá vốn 200.000.000 → 208.000.000.
+- [x] ABC mua 50 × 95.000, phí 0, tiền có sẵn → `BUY` `amount` 4.750.000, `external_money = false`; giá vốn 8.000.000 → 12.750.000.
+- [x] `WITHDRAW` trừ giá vốn theo tỉ lệ trên giá trị trước; `SELL` trừ theo bình quân trên số lượng trước; tài sản chưa có giá vốn vẫn ghi được.
+- [x] Ngày 10/11/2026 cho Sổ A → lỗi ngày, không ghi. Huỷ lệnh mua → giá vốn về 8.000.000.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.quickupdate.*"`; cổng đầy đủ.
 
