@@ -22,10 +22,12 @@ import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.report.ReportPeriod
+import java.time.LocalDate
 
 data class ReportsActions(
     val onAnalysisPeriodChange: (PeriodChoice) -> Unit = {},
     val onOpenCustomPeriod: () -> Unit = {},
+    val onOpenCalculation: (start: LocalDate, end: LocalDate) -> Unit = { _, _ -> },
     val onPeriodChange: (ReportPeriod) -> Unit = {},
     val onOpenAsset: (assetId: String) -> Unit = {},
 )
@@ -33,6 +35,7 @@ data class ReportsActions(
 @Composable
 fun ReportsRoute(
     onOpenAsset: (assetId: String) -> Unit,
+    onOpenCalculation: (start: LocalDate, end: LocalDate) -> Unit = { _, _ -> },
     viewModel: ReportsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -40,6 +43,7 @@ fun ReportsRoute(
         state,
         ReportsActions(
             onAnalysisPeriodChange = viewModel::onAnalysisPeriodChange,
+            onOpenCalculation = onOpenCalculation,
             onPeriodChange = viewModel::onPeriodChange,
             onOpenAsset = onOpenAsset,
         ),
@@ -62,6 +66,7 @@ fun ReportsSection(
             PeriodSelector(state.analysisPeriod, state.gain, actions.onAnalysisPeriodChange, actions.onOpenCustomPeriod)
         }
         item(key = "notice") { ManagementNotice() }
+        state.gain?.let { gain -> item(key = "gain") { GainCard(gain, actions.onOpenCalculation) } }
         state.costValue?.let { report -> item(key = "costValue") { CostValueCard(report, actions.onOpenAsset) } }
         state.cashFlow?.let { report -> item(key = "cashFlow") { CashFlowCard(report, actions.onPeriodChange) } }
     }

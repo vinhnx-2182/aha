@@ -171,9 +171,9 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - `ReportsActions` thêm `onOpenCalculation(start, end)`; `ReportsRoute` / `HistoryRoute` / `historyGraph` truyền tới route S-203 (route khai báo ở T7; T4 chỉ cần hằng route).
 
 **Acceptance criteria:**
-- [ ] UI bộ A "Lần trước": bốn dòng với "407.500.000 ₫", "389.000.000 ₫", "+13.000.000 ₫" · "Nạp vào 63.000.000 ₫ · Rút ra 50.000.000 ₫", "+5.500.000 ₫".
-- [ ] Ba lý do chưa tính được; không có số nào.
-- [ ] Ẩn số tiền: `assertNoAmountShown()`, ngày vẫn hiện. Chạm "Xem cách tính" gọi `onOpenCalculation(10/11, 10/12)`.
+- [x] UI bộ A "Lần trước": bốn dòng với "407.500.000 ₫", "389.000.000 ₫", "+13.000.000 ₫" · "Nạp vào 63.000.000 ₫ · Rút ra 50.000.000 ₫", "+5.500.000 ₫".
+- [x] Ba lý do chưa tính được; không có số nào.
+- [x] Ẩn số tiền: `assertNoAmountShown()`, ngày vẫn hiện. Chạm "Xem cách tính" gọi `onOpenCalculation(10/11, 10/12)`.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.*"`; cổng đầy đủ.
 

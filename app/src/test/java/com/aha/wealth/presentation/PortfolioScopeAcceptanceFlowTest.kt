@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import com.aha.wealth.MainActivity
 import com.aha.wealth.domain.asset.AssetRepository
 import com.aha.wealth.domain.platform.PlatformRepository
@@ -101,6 +103,13 @@ class PortfolioScopeAcceptanceFlowTest {
         tab("Lịch sử").performClick()
         waitFor("Báo cáo")
         composeRule.onNodeWithText("Báo cáo").performClick()
+        // The cash flow card comes after the period, the gain and the cost cards, so it is off screen: scroll to it
+        // once the list has loaded, wherever an earlier visit left it.
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runCatching {
+                composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Dòng tiền nạp và rút"))
+            }.isSuccess
+        }
         waitFor("Dòng tiền nạp và rút")
         if (composeRule.onAllNodesWithText("Ẩn từng tháng").fetchSemanticsNodes().isEmpty()) {
             composeRule.onNodeWithText("Xem từng tháng").performScrollTo().performClick()

@@ -813,6 +813,19 @@
     <string name="analysis_period_custom">Tuỳ chọn</string>
     <string name="analysis_period_range">Từ lần cập nhật %1$s đến %2$s · %3$d lần cập nhật</string>
     <string name="analysis_period_truncated">Dữ liệu chỉ có từ %1$s (lần cập nhật nhanh đầu tiên).</string>
+    <string name="gain_title">Đầu tư kiếm được</string>
+    <string name="gain_note" formatted="false">Đã trừ tiền bạn tự bỏ thêm. Không phải %.</string>
+    <string name="gain_end">Giá trị cuối kỳ (%1$s)</string>
+    <string name="gain_start">− Giá trị đầu kỳ (%1$s)</string>
+    <string name="gain_net">− Bạn bỏ thêm (nạp ròng)</string>
+    <string name="gain_flows">Nạp vào %1$s · Rút ra %2$s</string>
+    <string name="gain_result">= Kiếm được</string>
+    <string name="gain_see_calculation">Xem cách tính</string>
+    <string name="gain_unavailable">Chưa tính được</string>
+    <string name="gain_gap_no_updates">Chưa có lần cập nhật nhanh nào. Làm cập nhật nhanh ở tab Tài sản; từ lần thứ hai, bạn sẽ thấy phần đầu tư kiếm được bao nhiêu.</string>
+    <string name="gain_gap_single_update">Kỳ này chỉ có 1 lần cập nhật nhanh (%1$s). Cần một lần cập nhật ở đầu kỳ và một lần ở cuối kỳ. Chọn kỳ dài hơn, hoặc chờ lần cập nhật tới.</string>
+    <string name="gain_gap_empty_portfolio">Danh mục chưa có tài sản nào trong kỳ này. Kiểm tra công tắc \"Tính vào phần đầu tư\" ở Cài đặt › Nhóm tài sản.</string>
+    <string name="gain_gap_before_first_update">Chưa có lần cập nhật nhanh nào tại hoặc trước %1$s.</string>
     <!-- F-021: the update reminder notification (R8) -->
     <string name="reminder_channel_name">Nhắc cập nhật</string>
     <string name="reminder_channel_description">Nhắc khi đã lâu chưa cập nhật giá trị tài sản</string>

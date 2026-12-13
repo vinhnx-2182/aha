@@ -6,12 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.presentation.history.report.ReportsRoute
+import java.time.LocalDate
 
-/** The history tab: H-S1 and H-S2, whose cost table opens S7 through [onOpenAsset]. [showAssetId] comes from S7's "Xem tất cả" and is handed back through [onAssetShown] once applied. */
+/** The history tab: H-S1 and H-S2, whose cost table opens S7 through [onOpenAsset] and whose gain opens S-203 through [onOpenCalculation]. [showAssetId] comes from S7's "Xem tất cả" and is handed back through [onAssetShown] once applied. */
 @Composable
 fun HistoryRoute(
     onEditTransaction: (transactionId: String) -> Unit,
     onOpenAsset: (assetId: String) -> Unit,
+    onOpenCalculation: (start: LocalDate, end: LocalDate) -> Unit = { _, _ -> },
     showAssetId: String? = null,
     onAssetShown: () -> Unit = {},
     viewModel: HistoryViewModel = hiltViewModel(),
@@ -30,7 +32,7 @@ fun HistoryRoute(
         section = section,
         onSectionChange = viewModel::onSectionChange,
         transactions = { Transactions(viewModel, state, search, canceled, onEditTransaction) },
-        reports = { ReportsRoute(onOpenAsset) },
+        reports = { ReportsRoute(onOpenAsset, onOpenCalculation) },
     )
 }
 
