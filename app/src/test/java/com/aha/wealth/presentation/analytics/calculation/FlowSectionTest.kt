@@ -71,12 +71,12 @@ class FlowSectionTest {
         choice: PeriodChoice,
         visible: Boolean = true,
     ) {
-        val gain = GainBreakdown.of(fixture.ledger(), choice) as GainResult.Available
+        val gain = GainBreakdown.of(fixture.ledger(), choice, fixture.today) as GainResult.Available
         show(linesOf(choice), visible, gain.deposits, gain.withdrawals)
     }
 
     private fun linesOf(choice: PeriodChoice): List<FlowLine> =
-        (GainBreakdown.of(fixture.ledger(), choice) as GainResult.Available)
+        (GainBreakdown.of(fixture.ledger(), choice, fixture.today) as GainResult.Available)
             .flows
             .map { flow ->
                 FlowLine(flow, fixture.assets.first { it.id == flow.assetId }.name, null)

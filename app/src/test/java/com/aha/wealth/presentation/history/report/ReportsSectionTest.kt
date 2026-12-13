@@ -32,7 +32,7 @@ class ReportsSectionTest {
 
     @Test
     fun thePeriodComesFirstThenTheGainThenTheNotice() {
-        val gain = GainBreakdown.of(PortfolioFixtureA.ledger(), PeriodChoice.LastUpdate)
+        val gain = GainBreakdown.of(PortfolioFixtureA.ledger(), PeriodChoice.LastUpdate, PortfolioFixtureA.today)
 
         show(ReportsUiState(gain = gain))
 

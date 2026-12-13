@@ -15,6 +15,7 @@ import com.aha.wealth.domain.analytics.GainBreakdown
 import com.aha.wealth.domain.analytics.GainResult
 import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.analytics.PeriodGap
+import com.aha.wealth.domain.analytics.noDataStatus
 import com.aha.wealth.domain.portfolio.PortfolioFixtureA
 import com.aha.wealth.testing.AmountsVisible
 import com.aha.wealth.testing.assertNoAmountShown
@@ -51,7 +52,7 @@ class CalculationScreenTest {
         }
     }
 
-    private fun lastUpdate() = GainBreakdown.of(fixture.ledger(), PeriodChoice.LastUpdate)
+    private fun lastUpdate() = GainBreakdown.of(fixture.ledger(), PeriodChoice.LastUpdate, fixture.today)
 
     private fun assetRows() = composeRule.onAllNodesWithTag(ASSET_ROW_TAG)
 
@@ -126,7 +127,7 @@ class CalculationScreenTest {
 
     @Test
     fun withoutAFigureItGivesTheTitleAndTheReasonOnly() {
-        show(GainResult.Unavailable(PeriodGap.NoUpdates, null))
+        show(GainResult.Unavailable(PeriodGap.NoUpdates, null, noDataStatus))
 
         composeRule.onNodeWithText("Cách tính").assertIsDisplayed()
         composeRule.onNodeWithText("Chưa tính được").assertIsDisplayed()

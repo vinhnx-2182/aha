@@ -74,7 +74,7 @@ class GainPerformanceTest {
             PortfolioLedger.of(DefaultAssetCategories.all, assets, valuations, transactions, days, ZoneId.of("UTC"))
 
         val startedAt = System.nanoTime()
-        val result = GainBreakdown.of(ledger, PeriodChoice.All)
+        val result = GainBreakdown.of(ledger, PeriodChoice.All, days.last())
         val tookMillis = (System.nanoTime() - startedAt) / 1_000_000
 
         assertTrue(result is GainResult.Available)

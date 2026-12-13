@@ -25,7 +25,7 @@ class ObserveFlowLinesUseCaseTest {
         ObserveFlowLinesUseCase(seeded.assets, transactions, StandardTestDispatcher(testScheduler))
 
     private fun lastUpdateFlows() =
-        (GainBreakdown.of(fixture.ledger(), PeriodChoice.LastUpdate) as GainResult.Available).flows
+        (GainBreakdown.of(fixture.ledger(), PeriodChoice.LastUpdate, fixture.today) as GainResult.Available).flows
 
     @Test
     fun linesAreOrderedByDayThenByAssetName() =

@@ -10,6 +10,7 @@ import com.aha.wealth.domain.analytics.GainBreakdown
 import com.aha.wealth.domain.analytics.GainResult
 import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.analytics.PeriodGap
+import com.aha.wealth.domain.analytics.noDataStatus
 import com.aha.wealth.domain.portfolio.PortfolioFixtureA
 import com.aha.wealth.domain.portfolio.PortfolioLedger
 import com.aha.wealth.testing.AmountsVisible
@@ -30,7 +31,8 @@ class InvestmentCardTest {
 
     private var opened = 0
 
-    private fun lastUpdate() = GainBreakdown.of(PortfolioFixtureA.ledger(), PeriodChoice.LastUpdate)
+    private fun lastUpdate() =
+        GainBreakdown.of(PortfolioFixtureA.ledger(), PeriodChoice.LastUpdate, PortfolioFixtureA.today)
 
     private fun show(
         gain: GainResult,
@@ -76,7 +78,7 @@ class InvestmentCardTest {
         val single =
             PortfolioLedger(ledger.categories, ledger.assets, ledger.transactions, listOf(PortfolioFixtureA.q3))
 
-        show(GainBreakdown.of(single, PeriodChoice.LastUpdate))
+        show(GainBreakdown.of(single, PeriodChoice.LastUpdate, PortfolioFixtureA.today))
 
         text("Phần đầu tư").assertIsDisplayed()
         text("Chưa tính được").assertIsDisplayed()
@@ -88,7 +90,7 @@ class InvestmentCardTest {
 
     @Test
     fun withoutAnyQuickUpdateItSaysTheSame() {
-        show(GainResult.Unavailable(PeriodGap.NoUpdates, null))
+        show(GainResult.Unavailable(PeriodGap.NoUpdates, null, noDataStatus))
 
         text("Chưa tính được").assertIsDisplayed()
         text("Cần ít nhất 2 lần cập nhật nhanh. Sau lần cập nhật tới, bạn sẽ thấy phần đầu tư kiếm được bao nhiêu.")

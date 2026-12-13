@@ -72,7 +72,7 @@ class ReportsViewModelTest {
             )
         return ReportsViewModel(
             SavedStateHandle(),
-            ObserveGainUseCase(ledger, dispatcher),
+            ObserveGainUseCase(ledger, fixedAssetClock, testZone, dispatcher),
             ObserveUpdateDaysUseCase(quickUpdates),
             ObserveCashFlowReportUseCase(ledger, fixedAssetClock, testZone, dispatcher),
             ObserveCostValueReportUseCase(observeAssets, dispatcher),

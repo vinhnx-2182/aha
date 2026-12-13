@@ -78,11 +78,11 @@ Critical path: T1 → T3 → T5
 - `GainResult` thêm `dataStatus`; `ObserveGainUseCase` tính cùng lượt.
 
 **Acceptance criteria:**
-- [ ] Bộ A, "Lần trước" (hôm nay 15/12/2026): cũ tại e: Vàng miếng 69 ngày, 14,7%; tại s: 39 ngày, 15,4%; 1 mới (Sổ D), 1 ngừng (Sổ B); 3 chưa có giá vốn (Vàng miếng, Sổ D, Tiền chờ đầu tư); không tính: Tiền mặt (1), Bất động sản (1), 2.540.000.000.
-- [ ] "Toàn bộ": tại 10/10 Vàng miếng 8 ngày, không cũ ở đầu kỳ.
-- [ ] Biên: tuổi đúng bằng ngưỡng (không cũ), hơn một ngày (cũ); ngưỡng 365 của `bond` / `real_estate`; PS3(x) = 0; nhóm tắt mà không có tài sản tính tại e thì không có trong DS5; GS2 chỉ còn DS4, DS5.
-- [ ] Thêm mốc Vàng miếng 10/12 → `staleAtEnd = null` (Turbine trên `ObserveGainUseCase`).
-- [ ] Độ phủ `domain/analytics` ≥ 90% / 80%.
+- [x] Bộ A, "Lần trước" (hôm nay 15/12/2026): cũ tại e: Vàng miếng 69 ngày, 14,7%; tại s: 39 ngày, 15,4%; 1 mới (Sổ D), 1 ngừng (Sổ B); 3 chưa có giá vốn (Vàng miếng, Sổ D, Tiền chờ đầu tư); không tính: Tiền mặt (1), Bất động sản (1), 2.540.000.000.
+- [x] "Toàn bộ": tại 10/10 Vàng miếng 8 ngày, không cũ ở đầu kỳ.
+- [x] Biên: tuổi đúng bằng ngưỡng (không cũ), hơn một ngày (cũ); ngưỡng 365 của `bond` / `real_estate`; PS3(x) = 0; nhóm tắt mà không có tài sản tính tại e thì không có trong DS5; GS2 chỉ còn DS4, DS5.
+- [x] Thêm mốc Vàng miếng 10/12 → `staleAtEnd = null` (Turbine trên `ObserveGainUseCase`).
+- [x] Độ phủ `domain/analytics` ≥ 90% / 80%.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.analytics.*"`; Kover; cổng đầy đủ.
 
@@ -99,7 +99,7 @@ Critical path: T1 → T3 → T5
 **Estimated scope:** M.
 
 ### Checkpoint: Domain
-- [ ] Cổng xanh; số tính tay của spec khớp.
+- [x] Cổng xanh; số tính tay của spec khớp.
 
 ### Phase 2: Màn hình
 

@@ -12,6 +12,7 @@ import com.aha.wealth.domain.analytics.GainBreakdown
 import com.aha.wealth.domain.analytics.GainResult
 import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.analytics.PeriodGap
+import com.aha.wealth.domain.analytics.noDataStatus
 import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.portfolio.PortfolioFixtureA
 import com.aha.wealth.domain.portfolio.PortfolioLedger
@@ -48,7 +49,7 @@ class GainCardTest {
         }
     }
 
-    private fun lastUpdate() = GainBreakdown.of(fixture.ledger(), PeriodChoice.LastUpdate)
+    private fun lastUpdate() = GainBreakdown.of(fixture.ledger(), PeriodChoice.LastUpdate, fixture.today)
 
     private fun amountsOf(
         start: String,
@@ -62,6 +63,7 @@ class GainCardTest {
             emptyList(),
             BigDecimal.ZERO,
             BigDecimal.ZERO,
+            noDataStatus,
         )
     }
 
@@ -114,7 +116,7 @@ class GainCardTest {
 
     @Test
     fun withoutAnyQuickUpdateItSaysSoAndShowsNoFigure() {
-        show(GainResult.Unavailable(PeriodGap.NoUpdates, null))
+        show(GainResult.Unavailable(PeriodGap.NoUpdates, null, noDataStatus))
 
         composeRule.onNodeWithText("Chưa tính được").assertIsDisplayed()
         composeRule
@@ -130,7 +132,7 @@ class GainCardTest {
         val ledger = fixture.ledger()
         val single = PortfolioLedger(ledger.categories, ledger.assets, ledger.transactions, listOf(fixture.q3))
 
-        show(GainBreakdown.of(single, PeriodChoice.All))
+        show(GainBreakdown.of(single, PeriodChoice.All, fixture.today))
 
         composeRule
             .onNodeWithText(
@@ -144,7 +146,7 @@ class GainCardTest {
     fun withNoPortfolioAssetItPointsAtTheGroupSwitch() {
         val none = DefaultAssetCategories.all.map { it.copy(countsAsInvestment = false) }
 
-        show(GainBreakdown.of(fixture.ledger(categories = none), PeriodChoice.LastUpdate))
+        show(GainBreakdown.of(fixture.ledger(categories = none), PeriodChoice.LastUpdate, fixture.today))
 
         composeRule
             .onNodeWithText(
@@ -156,7 +158,7 @@ class GainCardTest {
 
     @Test
     fun aCustomPeriodEndingBeforeTheFirstUpdateNamesItsLastDay() {
-        show(GainResult.Unavailable(PeriodGap.BeforeFirstUpdate(LocalDate.of(2026, 10, 5)), null))
+        show(GainResult.Unavailable(PeriodGap.BeforeFirstUpdate(LocalDate.of(2026, 10, 5)), null, noDataStatus))
 
         composeRule
             .onNodeWithText("Chưa có lần cập nhật nhanh nào tại hoặc trước 05/10/2026.")
