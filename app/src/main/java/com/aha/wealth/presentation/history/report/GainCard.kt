@@ -26,16 +26,12 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
-import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.AmountHero
-import com.aha.wealth.core.designsystem.AmountVisibility
-import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.analytics.GainGap
 import com.aha.wealth.domain.analytics.GainResult
 import com.aha.wealth.domain.analytics.PeriodGap
 import com.aha.wealth.presentation.asset.AssetFormat
-import java.math.BigDecimal
 import java.time.LocalDate
 
 /**
