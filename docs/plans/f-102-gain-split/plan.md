@@ -298,7 +298,7 @@ Critical path: T1 → T3 → T4 → T5 → T9
 **Estimated scope:** M.
 
 ### Checkpoint: Cách tính
-- [ ] Cổng xanh; mọi số của S-201 / S-202 tra lại được ở S-203.
+- [x] Cổng xanh; mọi số của S-201 / S-202 tra lại được ở S-203.
 
 ### Phase 5: Nghiệm thu
 
