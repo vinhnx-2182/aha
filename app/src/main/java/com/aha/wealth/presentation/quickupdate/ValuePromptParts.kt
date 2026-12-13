@@ -20,7 +20,8 @@ import com.aha.wealth.domain.transaction.TransactionType
 import java.math.BigDecimal
 import java.time.format.DateTimeFormatter
 
-private val dayMonth = DateTimeFormatter.ofPattern("dd/MM")
+/** "15/11" in the "Đã trừ …" lines. */
+internal val dayMonth: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
 
 /** QP3 on S-205: "Đã trừ … Phần còn lại: …" when transactions already explain part of the change. */
 @Composable

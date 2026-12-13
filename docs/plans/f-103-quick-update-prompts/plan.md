@@ -236,9 +236,9 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - `PromptForm.kt` (mới) nếu cần tách phần ô nhập dùng chung.
 
 **Acceptance criteria:**
-- [ ] ABC: form điền sẵn 50 · 95.000 · 0 · 10/12/2026, "Thành tiền 4.750.000 ₫ · tính là nạp"; chọn "Tiền có sẵn trong danh mục" → "… · mua bên trong danh mục, không tính là nạp"; "Ghi lệnh mua" → "✓ Đã ghi mua 50 cp".
-- [ ] Bán: lựa chọn mặc định "Giữ trong danh mục", câu gợi ý "Không phải bán". Bán quá số lượng trước chỉ cảnh báo.
-- [ ] "Hoàn tác" → dòng về câu hỏi với số điền sẵn ban đầu.
+- [x] ABC: form điền sẵn 50 · 95.000 · 0 · 10/12/2026, "Thành tiền 4.750.000 ₫ · tính là nạp"; chọn "Tiền có sẵn trong danh mục" → "… · mua bên trong danh mục, không tính là nạp"; "Ghi lệnh mua" → "✓ Đã ghi mua 50 cp".
+- [x] Bán: lựa chọn mặc định "Giữ trong danh mục", câu gợi ý "Không phải bán". Bán quá số lượng trước chỉ cảnh báo.
+- [x] "Hoàn tác" → dòng về câu hỏi với số điền sẵn ban đầu.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*"`; cổng đầy đủ.
 
@@ -345,3 +345,4 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 
 **Đã chốt với chủ sản phẩm (2026-12-11):**
 1. **Lưu kết quả lượt qua process death:** `QuickUpdateViewModel` lưu `QuickUpdateSummary` (kèm câu hỏi) vào `SavedStateHandle` qua một codec, như draft S8; trạng thái từng dòng cũng ở `SavedStateHandle` (QP13).
+2. **Đơn vị ở dòng số lượng × giá (2026-12-13):** `{đơn vị}` dùng nhãn đơn vị sẵn có của tài sản (`asset_unit_*`), nên cổ phiếu hiện "cổ phiếu" chứ không phải "cp" như ví dụ trong spec và bản mẫu ("Bạn mua thêm 50 cổ phiếu?", "✓ Đã ghi mua 50 cổ phiếu").

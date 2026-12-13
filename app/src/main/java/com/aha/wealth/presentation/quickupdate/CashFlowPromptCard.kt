@@ -66,7 +66,7 @@ internal fun CashFlowPromptCard(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 when (prompt) {
                     is ValuePrompt -> ValuePromptRow(prompt, state, date, actions)
-                    is QuantityPrompt -> Unit
+                    is QuantityPrompt -> QuantityPromptRow(prompt, state, date, actions)
                 }
             }
         }
