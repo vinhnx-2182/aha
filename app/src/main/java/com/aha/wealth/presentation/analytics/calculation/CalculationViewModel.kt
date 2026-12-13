@@ -43,12 +43,12 @@ class CalculationViewModel @Inject constructor(
         observeGain(flowOf(PeriodChoice.Custom(start, end)))
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
-    /** The flows of the period with the names of their assets; empty while the gain is loading or unavailable. */
-    val flowLines: StateFlow<List<FlowLine>> =
+    /** The flows of the period with the names of their assets; null until they are read, so "empty" never shows early. */
+    val flowLines: StateFlow<List<FlowLine>?> =
         gain
             .flatMapLatest { result ->
-                (result as? GainResult.Available)?.let { observeFlowLines(it.flows) } ?: flowOf(emptyList())
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+                (result as? GainResult.Available)?.let { observeFlowLines(it.flows) } ?: flowOf(null)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
     /** The transaction whose sheet is open, kept current; null while none is. */
     val openTransaction: StateFlow<TransactionRow?> =

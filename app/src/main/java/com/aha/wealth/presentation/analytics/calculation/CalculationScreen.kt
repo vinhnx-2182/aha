@@ -71,11 +71,11 @@ fun CalculationRoute(
     }
 }
 
-/** S-203: how S-201 and S-202 got their figure. A null [gain] is still loading. */
+/** S-203: how S-201 and S-202 got their figure. A null [gain] or [lines] is still loading. */
 @Composable
 fun CalculationScreen(
     gain: GainResult?,
-    lines: List<FlowLine>,
+    lines: List<FlowLine>?,
     actions: CalculationActions,
     modifier: Modifier = Modifier,
 ) {
@@ -113,8 +113,8 @@ fun CalculationScreen(
                     )
                     FormulaCard(gain)
                     PortfolioValueSection(gain)
-                    FlowSection(CashFlow.IN, lines, actions.flows)
-                    FlowSection(CashFlow.OUT, lines, actions.flows)
+                    FlowSection(CashFlow.IN, gain.deposits, lines, actions.flows)
+                    FlowSection(CashFlow.OUT, gain.withdrawals, lines, actions.flows)
                 }
             }
         }

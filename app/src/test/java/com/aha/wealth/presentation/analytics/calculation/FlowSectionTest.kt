@@ -42,17 +42,37 @@ class FlowSectionTest {
     private val actions =
         FlowActions(onOpenTransaction = { transactionsOpened += it }, onOpenAsset = { assetsOpened += it })
 
+    private fun sumOf(
+        lines: List<FlowLine>?,
+        direction: CashFlow,
+    ) = lines.orEmpty().filter { it.flow.direction == direction }.fold(BigDecimal.ZERO) { sum, it ->
+        sum +
+            it.flow.amount
+    }
+
+    /** [lines] null is "still loading"; the totals default to what the lines add up to. */
     private fun show(
-        lines: List<FlowLine>,
+        lines: List<FlowLine>?,
         visible: Boolean = true,
+        deposits: BigDecimal = sumOf(lines, CashFlow.IN),
+        withdrawals: BigDecimal = sumOf(lines, CashFlow.OUT),
     ) = composeRule.setContent {
         val content: @Composable () -> Unit = {
             Column {
-                FlowSection(CashFlow.IN, lines, actions)
-                FlowSection(CashFlow.OUT, lines, actions)
+                FlowSection(CashFlow.IN, deposits, lines, actions)
+                FlowSection(CashFlow.OUT, withdrawals, lines, actions)
             }
         }
         if (visible) AmountsVisible(content) else AhaTheme { content() }
+    }
+
+    /** The totals come from the gain, as on the screen, and the lines from the flows behind it. */
+    private fun showGain(
+        choice: PeriodChoice,
+        visible: Boolean = true,
+    ) {
+        val gain = GainBreakdown.of(fixture.ledger(), choice) as GainResult.Available
+        show(linesOf(choice), visible, gain.deposits, gain.withdrawals)
     }
 
     private fun linesOf(choice: PeriodChoice): List<FlowLine> =
@@ -76,7 +96,7 @@ class FlowSectionTest {
 
     @Test
     fun theLastUpdateListsWhatWentIn() {
-        show(linesOf(PeriodChoice.LastUpdate))
+        showGain(PeriodChoice.LastUpdate)
 
         composeRule.onNodeWithText("Nạp vào").assertIsDisplayed()
         composeRule.onNodeWithText("+63.000.000 ₫").assertIsDisplayed()
@@ -93,7 +113,7 @@ class FlowSectionTest {
 
     @Test
     fun theLastUpdateListsWhatCameOutAndWhyTheMoveCancels() {
-        show(linesOf(PeriodChoice.LastUpdate))
+        showGain(PeriodChoice.LastUpdate)
 
         composeRule.onNodeWithText("Rút ra").assertIsDisplayed()
         // The card's total and the line of the stopped asset.
@@ -109,11 +129,21 @@ class FlowSectionTest {
 
     @Test
     fun anEmptyPeriodSaysSoForBothCards() {
-        show(linesOf(PeriodChoice.Custom(fixture.q1, fixture.q2)))
+        showGain(PeriodChoice.Custom(fixture.q1, fixture.q2))
 
         composeRule.onNodeWithText("Không có khoản nạp nào trong kỳ.").assertIsDisplayed()
         composeRule.onNodeWithText("Không có khoản rút nào trong kỳ.").assertIsDisplayed()
         composeRule.onNodeWithText("Tiền chuyển từ", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun whileTheLinesLoadTheTotalsShowAndNothingSaysTheListIsEmpty() {
+        show(null, deposits = BigDecimal("63000000"), withdrawals = BigDecimal("50000000"))
+
+        composeRule.onNodeWithText("+63.000.000\u00A0₫").assertIsDisplayed()
+        composeRule.onNodeWithText("−50.000.000\u00A0₫").assertIsDisplayed()
+        composeRule.onNodeWithText("Không có khoản nạp nào trong kỳ.").assertDoesNotExist()
+        composeRule.onNodeWithText("Không có khoản rút nào trong kỳ.").assertDoesNotExist()
     }
 
     @Test
@@ -181,7 +211,7 @@ class FlowSectionTest {
 
     @Test
     fun touchingATransactionOpensItAndTouchingAnAssetOpensTheAsset() {
-        show(linesOf(PeriodChoice.LastUpdate))
+        showGain(PeriodChoice.LastUpdate)
 
         composeRule.onNodeWithText("Quỹ mở C · Nạp").performClick()
         composeRule.onNodeWithText("Sổ tiết kiệm D · Tài sản mới").performClick()
@@ -193,7 +223,7 @@ class FlowSectionTest {
 
     @Test
     fun hiddenAmountsShowNoNumberButStillShowTheNames() {
-        show(linesOf(PeriodChoice.LastUpdate), visible = false)
+        showGain(PeriodChoice.LastUpdate, visible = false)
 
         composeRule.assertNoAmountShown()
         composeRule.onNodeWithText("Quỹ mở C · Nạp").assertIsDisplayed()

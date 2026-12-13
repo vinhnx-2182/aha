@@ -33,19 +33,20 @@ data class FlowActions(
 )
 
 /**
- * S-203's "Nạp vào" ([direction] IN) or "Rút ra" (OUT): the total, then each of [lines] that went that way. [lines] is
- * every flow of the period, since the note on the cancelling out of a rollover needs both sides.
+ * S-203's "Nạp vào" ([direction] IN) or "Rút ra" (OUT): the [total], read from the gain so it always agrees with the
+ * sum above, then each of [lines] that went that way. [lines] is every flow of the period, since the note on the
+ * cancelling out of a rollover needs both sides; null while they are still loading, when only the total shows.
  */
 @Composable
 internal fun FlowSection(
     direction: CashFlow,
-    lines: List<FlowLine>,
+    total: BigDecimal,
+    lines: List<FlowLine>?,
     actions: FlowActions,
 ) {
     val money = rememberMoneyFormatter()
     val signed = rememberSignedMoney()
-    val mine = lines.filter { it.flow.direction == direction }
-    val total = mine.fold(BigDecimal.ZERO) { sum, line -> sum + line.flow.amount }
+    val mine = lines.orEmpty().filter { it.flow.direction == direction }
     val incoming = direction == CashFlow.IN
     CalculationCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -56,12 +57,12 @@ internal fun FlowSection(
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
             Text(
-                if (mine.isEmpty()) money(total) else signed(if (incoming) total else total.negate()),
+                if (total.signum() == 0) money(total) else signed(if (incoming) total else total.negate()),
                 style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                 fontWeight = FontWeight.Bold,
             )
         }
-        if (mine.isEmpty()) {
+        if (lines != null && mine.isEmpty()) {
             Text(
                 stringResource(if (incoming) R.string.calc_in_empty else R.string.calc_out_empty),
                 style = MaterialTheme.typography.bodyMedium,
@@ -72,7 +73,7 @@ internal fun FlowSection(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             FlowRow(line, signed, actions)
         }
-        if (!incoming && rollsOver(lines)) {
+        if (!incoming && lines != null && rollsOver(lines)) {
             Text(
                 stringResource(R.string.calc_cancelling),
                 style = MaterialTheme.typography.bodySmall,

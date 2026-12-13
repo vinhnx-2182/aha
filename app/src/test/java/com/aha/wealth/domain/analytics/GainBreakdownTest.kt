@@ -88,6 +88,24 @@ class GainBreakdownTest {
     }
 
     @Test
+    fun aPortfolioThatOnlyStartsInsideThePeriodStillHasAGain() {
+        val onlyNewAsset =
+            PortfolioLedger(
+                ledger.categories,
+                ledger.assets.filter { it.id == fixture.savingsD.id },
+                emptyList(),
+                ledger.updateDays,
+            )
+
+        val result = GainBreakdown.of(onlyNewAsset, PeriodChoice.LastUpdate) as GainResult.Available
+
+        assertEquals(BigDecimal.ZERO, result.start.total)
+        assertEquals(BigDecimal("50000000"), result.end.total)
+        assertEquals(BigDecimal("50000000"), result.net)
+        assertEquals(BigDecimal.ZERO, result.gain)
+    }
+
+    @Test
     fun withoutAnyQuickUpdateTheGainIsUnavailable() {
         val empty = PortfolioLedger(ledger.categories, ledger.assets, ledger.transactions, emptyList())
 

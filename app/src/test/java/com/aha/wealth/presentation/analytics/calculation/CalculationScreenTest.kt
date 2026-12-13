@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.analytics.FlowLine
 import com.aha.wealth.domain.analytics.GainBreakdown
 import com.aha.wealth.domain.analytics.GainResult
 import com.aha.wealth.domain.analytics.PeriodChoice
@@ -38,11 +39,12 @@ class CalculationScreenTest {
     private fun show(
         gain: GainResult?,
         visible: Boolean = true,
+        lines: List<FlowLine>? = emptyList(),
     ) = composeRule.setContent {
         if (visible) {
-            AmountsVisible { CalculationScreen(gain, emptyList(), CalculationActions(onBack = { backs++ })) }
+            AmountsVisible { CalculationScreen(gain, lines, CalculationActions(onBack = { backs++ })) }
         } else {
-            AhaTheme { CalculationScreen(gain, emptyList(), CalculationActions(onBack = { backs++ })) }
+            AhaTheme { CalculationScreen(gain, lines, CalculationActions(onBack = { backs++ })) }
         }
     }
 
@@ -131,6 +133,16 @@ class CalculationScreenTest {
             ).assertIsDisplayed()
         composeRule.onNodeWithText("Kiếm được = cuối kỳ − đầu kỳ − bỏ thêm").assertDoesNotExist()
         composeRule.onNodeWithText("Giá trị danh mục").assertDoesNotExist()
+    }
+
+    @Test
+    fun theFlowTotalsFollowTheGainWhileTheLinesAreStillLoading() {
+        show(lastUpdate(), lines = null)
+
+        composeRule.onNodeWithText("Nạp vào").assertIsDisplayed()
+        composeRule.onNodeWithText("+63.000.000\u00A0₫").assertIsDisplayed()
+        composeRule.onNodeWithText("−50.000.000\u00A0₫").assertIsDisplayed()
+        composeRule.onNodeWithText("Không có khoản nạp nào trong kỳ.").assertDoesNotExist()
     }
 
     @Test

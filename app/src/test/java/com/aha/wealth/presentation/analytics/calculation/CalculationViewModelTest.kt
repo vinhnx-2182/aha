@@ -114,10 +114,10 @@ class CalculationViewModelTest {
             seeded.saveQuickUpdates()
 
             viewModel(fixture.q2, fixture.q3).flowLines.test {
-                assertEquals(emptyList<String>(), awaitItem().map { it.assetName })
+                assertEquals(null, awaitItem())
                 assertEquals(
                     listOf("Quỹ mở C", "Sổ tiết kiệm B", "Sổ tiết kiệm D", "Sổ tiết kiệm A"),
-                    awaitItem().map { it.assetName },
+                    awaitItem()?.map { it.assetName },
                 )
                 cancelAndIgnoreRemainingEvents()
             }
