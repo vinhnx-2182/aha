@@ -347,6 +347,15 @@
     <string name="category_new">Nhóm mới</string>
     <string name="category_manage">Quản lý nhóm</string>
     <string name="category_list_title">Nhóm tài sản</string>
+    <string name="cash_flow_prompt_title">Hỏi tiền vào, ra</string>
+    <string name="cash_flow_prompt_value">%1$s%%</string>
+    <string name="cash_flow_prompt_intro">Sau mỗi lần cập nhật nhanh, Aha hỏi bạn có nạp, rút, mua hay bán không, để số \"Đầu tư kiếm được\" không tính nhầm tiền bạn bỏ thêm.</string>
+    <string name="cash_flow_prompt_field">Hỏi khi giá trị thay đổi quá</string>
+    <string name="cash_flow_prompt_suffix" formatted="false">%</string>
+    <string name="cash_flow_prompt_error">Nhập một số từ 0,5 đến 50.</string>
+    <string name="cash_flow_prompt_hint_value" formatted="false">Áp dụng cho tài sản nhập tổng giá trị trong danh mục (tiền gửi, quỹ, tiền chờ đầu tư). So với lần trước, sau khi trừ các giao dịch đã ghi. Mặc định 2%.</string>
+    <string name="cash_flow_prompt_hint_quantity">Tài sản nhập số lượng × giá (cổ phiếu, ETF, vàng, trái phiếu) luôn được hỏi khi số lượng đổi.</string>
+    <string name="cash_flow_prompt_saved">Đã lưu</string>
     <string name="category_list_intro">Nhóm có sẵn chỉ đổi được công tắc \"Tính vào phần đầu tư\". Nhóm bạn tạo sửa được cả tên và cách định giá.</string>
     <string name="category_list_defaults_title">Nhóm có sẵn</string>
     <string name="category_list_own_title">Nhóm của bạn</string>

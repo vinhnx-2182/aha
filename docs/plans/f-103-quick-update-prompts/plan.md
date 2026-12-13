@@ -266,8 +266,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - `presentation/settings/cashflowprompt/CashFlowPromptScreen.kt`, `CashFlowPromptViewModel` → đặt tên `CashFlowPromptSettingsViewModel` để khác ViewModel của S-205: đoạn mở đầu, ô "Hỏi khi giá trị thay đổi quá" hậu tố "%", lỗi "Nhập một số từ 0,5 đến 50." (kiểm khi Lưu, sau đó kiểm ngay khi sửa), hai dòng phụ, "Lưu" → về S-S1, snackbar "Đã lưu"; "Bỏ thay đổi?" khi thoát lúc đã sửa.
 
 **Acceptance criteria:**
-- [ ] S-S1 hiện "Hỏi tiền vào, ra · 2%"; sau khi lưu "5" hiện "5%".
-- [ ] S-206: ô hiện "2"; "0,4" → lỗi; "Bỏ thay đổi?" khi thoát; snackbar "Đã lưu".
+- [x] S-S1 hiện "Hỏi tiền vào, ra · 2%"; sau khi lưu "5" hiện "5%".
+- [x] S-206: ô hiện "2"; "0,4" → lỗi; "Bỏ thay đổi?" khi thoát; snackbar "Đã lưu".
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.*"`; cổng đầy đủ.
 
