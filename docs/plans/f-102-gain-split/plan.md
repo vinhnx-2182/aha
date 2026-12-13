@@ -227,9 +227,9 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - Điều hướng: `AhaNavHost` thêm `historyShowsReports`; `HistoryRoute(showReports, onReportsShown)` chuyển sang "Báo cáo" và đặt kỳ "Lần trước".
 
 **Acceptance criteria:**
-- [ ] UI bộ A: "Phần đầu tư" · "Từ lần cập nhật 10/11 đến 10/12/2026", "Đầu tư kiếm được ▲ +5.500.000 ₫", "Thay đổi phần đầu tư +18.500.000 ₫", "Bạn bỏ thêm +13.000.000 ₫".
-- [ ] Một lượt cập nhật: "Chưa tính được" + câu. Không có tài sản danh mục: không có thẻ. Ẩn số tiền: "Đầu tư kiếm được •••", ngày vẫn hiện.
-- [ ] Chạm thẻ gọi `onOpenInvestment`; luồng đầy đủ kiểm ở T9.
+- [x] UI bộ A: "Phần đầu tư" · "Từ lần cập nhật 10/11 đến 10/12/2026", "Đầu tư kiếm được ▲ +5.500.000 ₫", "Thay đổi phần đầu tư +18.500.000 ₫", "Bạn bỏ thêm +13.000.000 ₫".
+- [x] Một lượt cập nhật: "Chưa tính được" + câu. Không có tài sản danh mục: không có thẻ. Ẩn số tiền: "Đầu tư kiếm được •••", ngày vẫn hiện.
+- [x] Chạm thẻ gọi `onOpenInvestment`; luồng đầy đủ kiểm ở T9.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.dashboard.*" --tests "com.aha.wealth.presentation.history.*"`; cổng đầy đủ.
 

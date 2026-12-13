@@ -6,9 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.presentation.history.report.ReportsRoute
+import com.aha.wealth.presentation.history.report.ReportsViewModel
 import java.time.LocalDate
 
-/** The history tab: H-S1 and H-S2, whose cost table opens S7 through [onOpenAsset] and whose gain opens S-203 through [onOpenCalculation]. [showAssetId] comes from S7's "Xem tất cả" and is handed back through [onAssetShown] once applied. */
+/**
+ * The history tab: H-S1 and H-S2. H-S2's cost table opens S7 through [onOpenAsset] and its gain opens S-203 through
+ * [onOpenCalculation]. [showAssetId] comes from S7's "Xem tất cả" and [showReports] from S-201's card; each is handed
+ * back through [onAssetShown] or [onReportsShown] once applied.
+ */
 @Composable
 fun HistoryRoute(
     onEditTransaction: (transactionId: String) -> Unit,
@@ -16,12 +21,23 @@ fun HistoryRoute(
     onOpenCalculation: (start: LocalDate, end: LocalDate) -> Unit = { _, _ -> },
     showAssetId: String? = null,
     onAssetShown: () -> Unit = {},
+    showReports: Boolean = false,
+    onReportsShown: () -> Unit = {},
     viewModel: HistoryViewModel = hiltViewModel(),
+    reportsViewModel: ReportsViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(showAssetId) {
         showAssetId?.let {
             viewModel.showAsset(it)
             onAssetShown()
+        }
+    }
+    LaunchedEffect(showReports) {
+        if (showReports) {
+            // PD7: S-201 always lands on "Lần trước", whatever period S-202 was left on.
+            reportsViewModel.resetToLastUpdate()
+            viewModel.onSectionChange(HistorySection.REPORTS)
+            onReportsShown()
         }
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -32,7 +48,7 @@ fun HistoryRoute(
         section = section,
         onSectionChange = viewModel::onSectionChange,
         transactions = { Transactions(viewModel, state, search, canceled, onEditTransaction) },
-        reports = { ReportsRoute(onOpenAsset, onOpenCalculation) },
+        reports = { ReportsRoute(onOpenAsset, onOpenCalculation, reportsViewModel) },
     )
 }
 

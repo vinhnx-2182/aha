@@ -47,11 +47,16 @@ internal fun NavGraphBuilder.transactionGraph(navController: NavHostController) 
     }
 }
 
-/** F-013: H-S1, the history tab; [showAssetId] is S7's "Xem tất cả", cleared through [onAssetShown]. */
+/**
+ * F-013: H-S1, the history tab; [showAssetId] is S7's "Xem tất cả", cleared through [onAssetShown]. F-102: [showReports]
+ * is S-201's card, cleared through [onReportsShown].
+ */
 internal fun NavGraphBuilder.historyGraph(
     navController: NavHostController,
     showAssetId: () -> String?,
     onAssetShown: () -> Unit,
+    showReports: () -> Boolean,
+    onReportsShown: () -> Unit,
 ) {
     composable(TopLevelDestination.HISTORY.route) {
         HistoryRoute(
@@ -59,6 +64,8 @@ internal fun NavGraphBuilder.historyGraph(
             onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
             showAssetId = showAssetId(),
             onAssetShown = onAssetShown,
+            showReports = showReports(),
+            onReportsShown = onReportsShown,
         )
     }
 }
