@@ -4,13 +4,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.MainActivity
 import com.aha.wealth.domain.asset.AssetRepository
 import com.aha.wealth.domain.platform.PlatformRepository
@@ -140,5 +143,34 @@ class GainAcceptanceFlowTest {
 
         waitFor(lastUpdateRange)
         composeRule.onNodeWithText("Lần trước").assertIsSelected()
+    }
+
+    @Test
+    fun cancelingTheNovemberDepositFromTheCalculationMovesEveryScreen() {
+        openReportFromTheCard()
+        waitFor("= Kiếm được")
+        composeRule.onNodeWithText("Xem cách tính").performClick()
+        waitFor("Kiếm được = cuối kỳ − đầu kỳ − bỏ thêm")
+
+        waitFor("Quỹ mở C · Nạp")
+        composeRule.onNodeWithText("Quỹ mở C · Nạp").performScrollTo().performClick()
+        waitFor("Huỷ giao dịch")
+        composeRule.onNodeWithText("Huỷ giao dịch").performClick()
+        waitFor("Huỷ giao dịch này?")
+        composeRule.onAllNodes(hasText("Huỷ giao dịch") and hasClickAction()).onLast().performClick()
+
+        waitFor("407.500.000 − 389.000.000 − 8.000.000 = +10.500.000\u00A0₫")
+        composeRule.onNodeWithContentDescription("Quay lại").performClick()
+        waitFor("▲ +10.500.000\u00A0₫")
+        tab("Tổng quan").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule
+                .onAllNodes(hasContentDescription("bạn bỏ thêm +8.000.000", substring = true))
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        composeRule
+            .onNodeWithContentDescription("đầu tư kiếm được +10.500.000", substring = true)
+            .assertExists()
     }
 }

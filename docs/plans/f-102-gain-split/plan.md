@@ -314,9 +314,9 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - Kiểm trên máy thật, sáng và tối: S-201, S-202 (chip cuộn, dòng ngày, kỳ bị cắt), S-203 (mở / thu, sheet), S-204 (date picker, lỗi). Bật `stay awake` khi test, tắt khi xong; sao lưu DB trước, khôi phục sau.
 
 **Acceptance criteria:**
-- [ ] Luồng xanh; không thêm `Log.`.
-- [ ] Số đo hiệu năng ≤ 2 s, ghi trong plan.
-- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy.
+- [x] Luồng xanh (`GainAcceptanceFlowTest`, `GainFirstUpdateFlowTest`); không thêm `Log.`.
+- [ ] Số đo hiệu năng ≤ 2 s, ghi trong plan. Chưa đo trên máy: trên JVM `GainPerformanceTest` tính kỳ "Toàn bộ" ở quy mô GS6 trong khoảng 0,03 s (ngưỡng 500 ms). Cần nạp 100 tài sản, 120 lần cập nhật, 5.000 giao dịch vào máy thật, nên chờ chủ sản phẩm (sao lưu DB trước, khôi phục sau).
+- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy. Mọi tiêu chí có test; kiểm sáng / tối S-201 … S-204 trên máy thật còn chờ (bản mẫu là HTML).
 
 **Verification:** cổng đầy đủ; đo và kiểm tay trên máy.
 
