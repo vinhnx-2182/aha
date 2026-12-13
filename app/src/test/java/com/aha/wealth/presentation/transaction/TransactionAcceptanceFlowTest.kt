@@ -324,7 +324,7 @@ class TransactionAcceptanceFlowTest {
     }
 
     @Test
-    fun aBigRiseOfTheFundInAQuickUpdateIsRecordedAsADeposit() {
+    fun aRiseOfTheFundInAQuickUpdateIsRecordedAsADeposit() {
         tab("Tài sản").performClick()
         waitFor("FPT")
         composeRule.onNode(hasText("Cập nhật nhanh") and hasClickAction()).performClick()
@@ -332,10 +332,10 @@ class TransactionAcceptanceFlowTest {
         field("Giá trị hiện tại").performTextReplacement("70000000")
         composeRule.onNode(hasText("Lưu", substring = true) and hasClickAction()).performClick()
 
-        waitFor("Giá trị thay đổi lớn")
+        waitFor("Có tiền vào hoặc ra không?")
         composeRule.onNodeWithText("50.000.000 ₫ → 70.000.000 ₫ (+40,0%)").assertExists()
         composeRule.onNodeWithText("Ghi nạp 20.000.000 ₫").performScrollTo().performClick()
-        waitFor("Đã ghi nạp 20.000.000 ₫")
+        waitFor("✓ Đã ghi nạp 20.000.000 ₫")
         composeRule.onNodeWithText("Xong").performScrollTo().performClick()
 
         tab("Lịch sử").performClick()

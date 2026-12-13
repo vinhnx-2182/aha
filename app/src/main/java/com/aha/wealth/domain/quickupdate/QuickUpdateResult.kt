@@ -12,8 +12,6 @@ data class QuickUpdateSummary(
     val unchangedCount: Int,
     val totalBefore: BigDecimal,
     val totalAfter: BigDecimal,
-    /** F-022: the rows S9 asks to record as a deposit or a withdrawal. */
-    val swings: List<BigSwing> = emptyList(),
     /** F-103: the rows S-205 asks about, in the order of S8. */
     val prompts: List<CashFlowPrompt> = emptyList(),
 ) {

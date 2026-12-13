@@ -211,9 +211,9 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - Gỡ `BigSwing.kt`, `BigSwingCard.kt`, `BigSwingViewModel.kt`, `RecordSwingAsCashFlowUseCase.kt`, `QuickUpdateSummary.swings`, chuỗi `big_swing_*` và năm file test của chúng (chuyển các ca còn đúng sang test mới).
 
 **Acceptance criteria:**
-- [ ] UI bộ A: dòng Sổ A, Quỹ C ("Đã trừ 5.000.000 ₫ bạn ghi nạp ngày 15/11. Phần còn lại: +3.000.000 ₫."), Tiền chờ đầu tư ("Có phải bạn rút tiền ra ngoài?"); không có dòng Vietcombank, Sổ D, Vàng, Căn hộ.
-- [ ] Form Sổ A: gõ 8.000.000 → "Phần còn lại +2.000.000 ₫ sẽ tính là kiếm được."; "Ghi nạp" → "✓ Đã ghi nạp 8.000.000 ₫"; ngày 10/11 → "Chọn ngày sau 10/11/2026 (lần định giá trước) và không sau ngày cập nhật."
-- [ ] "Không phải" làm dòng biến mất. `grep -rn "BigSwing" app/src` trả rỗng.
+- [x] UI bộ A: dòng Sổ A, Quỹ C ("Đã trừ 5.000.000 ₫ bạn ghi nạp ngày 15/11. Phần còn lại: +3.000.000 ₫."), Tiền chờ đầu tư ("Có phải bạn rút tiền ra ngoài?"); không có dòng Vietcombank, Sổ D, Vàng, Căn hộ.
+- [x] Form Sổ A: gõ 8.000.000 → "Phần còn lại +2.000.000 ₫ sẽ tính là kiếm được."; "Ghi nạp" → "✓ Đã ghi nạp 8.000.000 ₫"; ngày 10/11 → "Chọn ngày sau 10/11/2026 (lần định giá trước) và không sau ngày cập nhật."
+- [x] "Không phải" làm dòng biến mất. `grep -rn "BigSwing" app/src` trả rỗng.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*" --tests "com.aha.wealth.domain.quickupdate.*"`; cổng đầy đủ.
 

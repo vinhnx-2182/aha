@@ -172,41 +172,6 @@ class QuickUpdateUseCaseTest {
             assertTrue(quickUpdates.saved.isEmpty())
         }
 
-    @Test
-    fun onlyAnEditedInvestedTotalValueRowOverTwentyPercentIsABigSwing() =
-        runTest {
-            val fund = QuickUpdateRow(sampleFund, sampleValuations[1])
-            val fpt = QuickUpdateRow(sampleFpt, sampleValuations[0])
-            val cash = QuickUpdateRow(sampleCash, sampleValuations[2])
-            val savings = depositRow("sav", value = "100000000")
-            val save = saveUseCase(listOf(fund, fpt, cash, savings))
-            val draft =
-                QuickUpdateDraft(testToday)
-                    .type(fund, "70000000")
-                    .type(fpt, "1000", "106250")
-                    .type(cash, "45000000")
-                    .type(savings, "120000000")
-
-            val summary = (save(draft) as QuickUpdateResult.Saved).summary
-
-            val swing = summary.swings.single()
-            assertEquals("fund-b" to "Quỹ mở B", swing.assetId to swing.assetName)
-            assertEquals(BigDecimal("50000000") to BigDecimal("70000000"), swing.before to swing.after)
-            assertEquals(0, BigDecimal("20000000").compareTo(swing.change))
-            assertEquals(0, BigDecimal("40.0").compareTo(swing.percent))
-        }
-
-    @Test
-    fun anUnchangedRowIsNeverABigSwing() =
-        runTest {
-            val fund = QuickUpdateRow(sampleFund, sampleValuation("fund-b", "50000000"))
-            val save = saveUseCase(listOf(fund))
-
-            val summary = (save(QuickUpdateDraft(testToday).toggleUnchanged(fund)) as QuickUpdateResult.Saved).summary
-
-            assertEquals(emptyList<BigSwing>(), summary.swings)
-        }
-
     private val previous = LocalDate.of(2026, 11, 1)
 
     /** F-101 sample A before Q3, on two platforms; only 15/11's deposit into Quỹ mở C is recorded since. */

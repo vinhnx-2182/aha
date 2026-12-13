@@ -25,6 +25,7 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.AmountKeypadHost
 import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
 import com.aha.wealth.domain.quickupdate.RowChange
@@ -37,14 +38,30 @@ class BackupReminder(
     val onBackupNow: () -> Unit,
 )
 
-/** S9: what the quick update wrote, how the total of tracked assets moved (U12), and its big swings (F-022). */
+/**
+ * S9 / S-205: what the quick update wrote, how the total of tracked assets moved (U12), and the cash-flow questions
+ * (F-103), whose forms type money on the amount keypad (F-027).
+ */
 @Composable
 internal fun SavedSummary(
     summary: QuickUpdateSummary,
     onDone: () -> Unit,
-    swingStatuses: Map<String, SwingStatus> = emptyMap(),
-    swingActions: BigSwingActions = BigSwingActions(),
+    promptStates: Map<String, PromptState> = emptyMap(),
+    promptActions: PromptActions = PromptActions(),
     backupReminder: BackupReminder? = null,
+) {
+    AmountKeypadHost(
+        Modifier.fillMaxSize(),
+    ) { SavedContent(summary, onDone, promptStates, promptActions, backupReminder) }
+}
+
+@Composable
+private fun SavedContent(
+    summary: QuickUpdateSummary,
+    onDone: () -> Unit,
+    promptStates: Map<String, PromptState>,
+    promptActions: PromptActions,
+    backupReminder: BackupReminder?,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(AhaSpace.screenPadding),
@@ -69,7 +86,7 @@ internal fun SavedSummary(
             )
         }
         TotalCard(summary)
-        BigSwingCard(summary.swings, swingStatuses, swingActions)
+        CashFlowPromptCard(summary.prompts, summary.date, promptStates, promptActions)
         backupReminder?.let { BackupReminderRow(it) }
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(AhaSize.buttonHeight)) {
             Text(stringResource(R.string.quick_update_done))

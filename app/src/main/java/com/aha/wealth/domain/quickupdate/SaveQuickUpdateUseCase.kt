@@ -65,7 +65,6 @@ class SaveQuickUpdateUseCase @Inject constructor(
         val replacedIds = worked.map { (row, _) -> row.current }.filter { it.valuationDate == draft.date }.map { it.id }
 
         val totalBefore = rows.total()
-        val swings = worked.mapNotNull { (row, entry) -> swingOf(row, entry) }
         val prompts = promptsOf(draft)
         quickUpdates.save(quickUpdate, valuations, replacedIds)
         return QuickUpdateResult.Saved(
@@ -75,28 +74,8 @@ class SaveQuickUpdateUseCase @Inject constructor(
                 unchangedCount = quickUpdate.unchangedCount,
                 totalBefore = totalBefore,
                 totalAfter = trackedRows().total(),
-                swings = swings,
                 prompts = prompts,
             ),
-        )
-    }
-
-    /** T10: an edited total-value row of an invested group that U11 calls a big jump. */
-    private suspend fun swingOf(
-        row: QuickUpdateRow,
-        entry: RowEntry,
-    ): BigSwing? {
-        if (entry !is RowEntry.Edited || row.asset.valuationMethod != ValuationMethod.TOTAL_VALUE) return null
-        val change = QuickUpdateRules.change(row, entry)?.takeIf { it.isBigJump } ?: return null
-        if (categories.get(row.asset.categoryId)?.countsAsInvestment == false) return null
-        return BigSwing(
-            assetId = row.asset.id,
-            assetName = row.asset.name,
-            before = row.current.value,
-            after = row.current.value + change.amount,
-            change = change.amount,
-            // A big jump has a non-zero current value, so it always has a percent.
-            percent = checkNotNull(change.percent),
         )
     }
 
