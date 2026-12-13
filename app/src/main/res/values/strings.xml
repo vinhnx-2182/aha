@@ -778,7 +778,6 @@
     <string name="lock_turn_off_title">Tắt khoá ứng dụng</string>
     <string name="history_section_transactions">Giao dịch</string>
     <string name="history_section_reports">Báo cáo</string>
-    <string name="report_notice">Đây là số liệu quản lý để bạn tự theo dõi, không phải báo cáo hiệu suất đầu tư. Số liệu chỉ đúng khi bạn ghi đủ các lần nạp và rút.</string>
     <string name="report_cash_flow_title">Dòng tiền nạp và rút</string>
     <string name="report_period_six_months">6 tháng</string>
     <string name="report_period_twelve_months">12 tháng</string>
@@ -845,6 +844,23 @@
     <string name="gain_gap_single_update">Kỳ này chỉ có 1 lần cập nhật nhanh (%1$s). Cần một lần cập nhật ở đầu kỳ và một lần ở cuối kỳ. Chọn kỳ dài hơn, hoặc chờ lần cập nhật tới.</string>
     <string name="gain_gap_empty_portfolio">Danh mục chưa có tài sản nào trong kỳ này. Kiểm tra công tắc \"Tính vào phần đầu tư\" ở Cài đặt › Nhóm tài sản.</string>
     <string name="gain_gap_before_first_update">Chưa có lần cập nhật nhanh nào tại hoặc trước %1$s.</string>
+    <string name="data_status_title">Độ tin cậy của số liệu</string>
+    <string name="data_status_empty">Không thấy vấn đề nào với số liệu của kỳ này.</string>
+    <string name="data_status_metric_gain">Kiếm được</string>
+    <string name="data_status_metric_cost_table">bảng giá vốn bên dưới</string>
+    <string name="data_status_stale_end">%1$s%% giá trị đang là số liệu cũ</string>
+    <string name="data_status_stale_start">%1$s%% giá trị đầu kỳ là số liệu cũ</string>
+    <string name="data_status_stale_end_detail">%1$d tài sản quá ngưỡng của nhóm. Số cuối kỳ có thể lệch giá thật. Ảnh hưởng: %2$s.</string>
+    <string name="data_status_stale_start_detail">%1$d tài sản quá ngưỡng của nhóm. Số đầu kỳ có thể lệch giá thật. Ảnh hưởng: %2$s.</string>
+    <string name="data_status_stale_start_clause">Đầu kỳ: %1$s%% (%2$d tài sản).</string>
+    <string name="data_status_started">%1$d tài sản mới</string>
+    <string name="data_status_stopped">%1$d tài sản ngừng theo dõi</string>
+    <string name="data_status_in_period">%1$s trong kỳ</string>
+    <string name="data_status_started_detail">Giá trị ban đầu tính là nạp, giá trị lúc ngừng tính là rút. Xem trong \"Xem cách tính\".</string>
+    <string name="data_status_no_cost">%1$d tài sản chưa có giá vốn</string>
+    <string name="data_status_no_cost_detail">Không ảnh hưởng Kiếm được. Ảnh hưởng: %1$s.</string>
+    <string name="data_status_excluded">Không tính: %1$s</string>
+    <string name="data_status_excluded_detail">Nhóm tắt \"Tính vào phần đầu tư\". %1$s nằm ngoài danh mục.</string>
     <string name="calc_title">Cách tính</string>
     <string name="calc_period">Kỳ từ lần cập nhật %1$s đến %2$s</string>
     <string name="calc_formula_title">Kiếm được = cuối kỳ − đầu kỳ − bỏ thêm</string>

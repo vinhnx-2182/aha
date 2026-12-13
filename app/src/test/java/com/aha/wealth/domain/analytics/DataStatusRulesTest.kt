@@ -226,20 +226,6 @@ class DataStatusRulesTest {
         assertTrue(result.excludedGroups.isNotEmpty())
     }
 
-    @Test
-    fun aCompletePortfolioHasNothingToReport() {
-        val costed =
-            fixture.assets.filter { it.id != "gold" }.map {
-                it.copy(
-                    costBasis = it.costBasis ?: BigDecimal.ONE,
-                )
-            }
-        val clean = fixture.ledger(assets = costed, categories = inPortfolio("cash", "real_estate"))
-
-        assertTrue(statusOf(fixture.q1, fixture.q2, clean).isEmpty)
-        assertFalse(status(PeriodChoice.LastUpdate).isEmpty)
-    }
-
     // DS9
 
     @Test

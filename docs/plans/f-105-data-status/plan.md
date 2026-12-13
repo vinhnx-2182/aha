@@ -131,9 +131,9 @@ Critical path: T1 → T3 → T5
 - Bỏ `ManagementNotice` và chuỗi `report_notice` khỏi `ReportsSection` (và test của nó).
 
 **Acceptance criteria:**
-- [ ] Bộ A: đúng bốn mục, đúng thứ tự và câu chữ của spec, gồm "Ảnh hưởng: Kiếm được. Đầu kỳ: 15,4% (1 tài sản)." và "2.540.000.000 ₫ nằm ngoài danh mục."
-- [ ] Không còn câu "không phải báo cáo hiệu suất đầu tư" trên S-202.
-- [ ] GS2: chỉ còn mục giá vốn và nhóm không tính. Ẩn số tiền: "14,7%" vẫn hiện, "2.540.000.000 ₫" thành "•••".
+- [x] Bộ A: đúng bốn mục, đúng thứ tự và câu chữ của spec, gồm "Ảnh hưởng: Kiếm được. Đầu kỳ: 15,4% (1 tài sản)." và "2.540.000.000 ₫ nằm ngoài danh mục."
+- [x] Không còn câu "không phải báo cáo hiệu suất đầu tư" trên S-202.
+- [x] GS2: chỉ còn mục giá vốn và nhóm không tính. Ẩn số tiền: "14,7%" vẫn hiện, "2.540.000.000 ₫" thành "•••".
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.*"`; cổng đầy đủ.
 
