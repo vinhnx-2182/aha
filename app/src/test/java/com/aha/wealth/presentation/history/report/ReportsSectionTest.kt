@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** S-202's order of blocks: the period first, then the notice, then what the period earned. */
+/** S-202's order of blocks (spec): the period first, then what the period earned, then the older cards and their notice. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
 class ReportsSectionTest {
@@ -31,7 +31,7 @@ class ReportsSectionTest {
     ) = composeRule.onNodeWithText(text, substring = substring).getBoundsInRoot().top
 
     @Test
-    fun thePeriodComesFirstThenTheNoticeThenTheGain() {
+    fun thePeriodComesFirstThenTheGainThenTheNotice() {
         val gain = GainBreakdown.of(PortfolioFixtureA.ledger(), PeriodChoice.LastUpdate)
 
         show(ReportsUiState(gain = gain))
@@ -39,8 +39,8 @@ class ReportsSectionTest {
         val period = top("Kỳ")
         val notice = top("Đây là số liệu quản lý", substring = true)
         val earned = top("Đầu tư kiếm được")
-        assertTrue("$period < $notice", period < notice)
-        assertTrue("$notice < $earned", notice < earned)
+        assertTrue("$period < $earned", period < earned)
+        assertTrue("$earned < $notice", earned < notice)
     }
 
     @Test

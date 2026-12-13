@@ -59,7 +59,7 @@ fun ReportsRoute(
     )
 }
 
-/** S-202: the "Báo cáo" section of the history tab, the period block first, then the management notice. */
+/** S-202: the "Báo cáo" section of the history tab, the period block, the gain card, then the management notice above the older cards. */
 @Composable
 fun ReportsSection(
     state: ReportsUiState,
@@ -74,8 +74,8 @@ fun ReportsSection(
         item(key = "period") {
             PeriodSelector(state.analysisPeriod, state.gain, actions.onAnalysisPeriodChange, actions.onOpenCustomPeriod)
         }
-        item(key = "notice") { ManagementNotice() }
         state.gain?.let { gain -> item(key = "gain") { GainCard(gain, actions.onOpenCalculation) } }
+        item(key = "notice") { ManagementNotice() }
         state.costValue?.let { report -> item(key = "costValue") { CostValueCard(report, actions.onOpenAsset) } }
         state.cashFlow?.let { report -> item(key = "cashFlow") { CashFlowCard(report, actions.onPeriodChange) } }
     }
