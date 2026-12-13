@@ -11,11 +11,14 @@ import com.aha.wealth.domain.analytics.ObserveGainUseCase
 import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.transaction.CancelTransactionUseCase
 import com.aha.wealth.domain.transaction.ObserveTransactionRowUseCase
+import com.aha.wealth.domain.transaction.TransactionResult
 import com.aha.wealth.domain.transaction.TransactionRow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -65,10 +68,19 @@ class CalculationViewModel @Inject constructor(
         savedStateHandle[OPEN_TRANSACTION_KEY] = null
     }
 
+    private val _canceled = MutableStateFlow(false)
+
+    /** True once a cancel went through, until the message "Đã huỷ giao dịch" was shown. */
+    val canceled: StateFlow<Boolean> = _canceled.asStateFlow()
+
     /** The sheet closes first; the figures follow on their own once the cancel is stored (GS5). */
     fun onCancelTransaction(id: String) {
         onCloseTransaction()
-        viewModelScope.launch { cancelTransaction(id) }
+        viewModelScope.launch { if (cancelTransaction(id) is TransactionResult.Saved) _canceled.value = true }
+    }
+
+    fun onCanceledShown() {
+        _canceled.value = false
     }
 
     private companion object {

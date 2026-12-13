@@ -11,10 +11,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -41,6 +45,7 @@ import com.aha.wealth.presentation.history.report.rememberSignedMoney
 data class CalculationActions(
     val onBack: () -> Unit = {},
     val flows: FlowActions = FlowActions(),
+    val onCanceledShown: () -> Unit = {},
 )
 
 @Composable
@@ -53,10 +58,12 @@ fun CalculationRoute(
     val gain by viewModel.gain.collectAsStateWithLifecycle()
     val lines by viewModel.flowLines.collectAsStateWithLifecycle()
     val open by viewModel.openTransaction.collectAsStateWithLifecycle()
+    val canceled by viewModel.canceled.collectAsStateWithLifecycle()
     CalculationScreen(
         gain,
         lines,
-        CalculationActions(onBack, FlowActions(viewModel::onOpenTransaction, onOpenAsset)),
+        CalculationActions(onBack, FlowActions(viewModel::onOpenTransaction, onOpenAsset), viewModel::onCanceledShown),
+        canceled = canceled,
     )
     open?.let { row ->
         TransactionDetailSheet(
@@ -78,11 +85,21 @@ fun CalculationScreen(
     lines: List<FlowLine>?,
     actions: CalculationActions,
     modifier: Modifier = Modifier,
+    canceled: Boolean = false,
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    val canceledText = stringResource(R.string.transaction_canceled_message)
+    LaunchedEffect(canceled) {
+        if (canceled) {
+            snackbar.showSnackbar(canceledText)
+            actions.onCanceledShown()
+        }
+    }
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         topBar = { AhaTopAppBar(title = stringResource(R.string.calc_title), onBack = actions.onBack) },
+        snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(
             Modifier
@@ -124,61 +141,13 @@ fun CalculationScreen(
 @Composable
 private fun Reason(gain: GainResult.Unavailable) {
     Text(
+        stringResource(R.string.gain_unavailable),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+    )
+    Text(
         gain.gap.reasonText(),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-}
-
-/** "{cuối kỳ} − {đầu kỳ} − {nạp ròng} = {kiếm được}" with the real figures; a negative net reads "− (−x)". */
-@Composable
-private fun FormulaCard(gain: GainResult.Available) {
-    val money = rememberMoneyFormatter()
-    val signed = rememberSignedMoney()
-    val net =
-        if (gain.net.signum() < 0) {
-            stringResource(R.string.calc_negative_net, bare(money(gain.net.abs())))
-        } else {
-            bare(money(gain.net))
-        }
-    val result = signed(gain.gain)
-    val sum =
-        stringResource(R.string.calc_equation, bare(money(gain.end.total)), bare(money(gain.start.total)), net, result)
-    val color = gainColor(gain.gain)
-    CalculationCard {
-        Text(
-            stringResource(R.string.calc_formula_title),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            // The result closes the sum, so it is the last `result.length` characters.
-            buildAnnotatedString {
-                append(sum)
-                addStyle(
-                    SpanStyle(fontWeight = FontWeight.Bold, color = color),
-                    sum.length - result.length,
-                    sum.length,
-                )
-            },
-            style = MaterialTheme.typography.titleSmall,
-        )
-    }
-}
-
-/** The money without its closing "₫", for the operands of the sum. */
-private fun bare(formatted: String): String = formatted.substringBeforeLast(' ')
-
-@Composable
-internal fun CalculationCard(content: @Composable () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(AhaRadius.card),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(AhaSpace.cardPadding), verticalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
-            content()
-        }
-    }
 }

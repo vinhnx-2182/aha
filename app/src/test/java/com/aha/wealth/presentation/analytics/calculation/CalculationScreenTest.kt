@@ -35,16 +35,19 @@ class CalculationScreenTest {
 
     private val fixture = PortfolioFixtureA
     private var backs = 0
+    private var canceledShown = 0
 
     private fun show(
         gain: GainResult?,
         visible: Boolean = true,
         lines: List<FlowLine>? = emptyList(),
+        canceled: Boolean = false,
     ) = composeRule.setContent {
+        val actions = CalculationActions(onBack = { backs++ }, onCanceledShown = { canceledShown++ })
         if (visible) {
-            AmountsVisible { CalculationScreen(gain, lines, CalculationActions(onBack = { backs++ })) }
+            AmountsVisible { CalculationScreen(gain, lines, actions, canceled = canceled) }
         } else {
-            AhaTheme { CalculationScreen(gain, lines, CalculationActions(onBack = { backs++ })) }
+            AhaTheme { CalculationScreen(gain, lines, actions, canceled = canceled) }
         }
     }
 
@@ -122,10 +125,11 @@ class CalculationScreenTest {
     }
 
     @Test
-    fun withoutAFigureItGivesOnlyTheReason() {
+    fun withoutAFigureItGivesTheTitleAndTheReasonOnly() {
         show(GainResult.Unavailable(PeriodGap.NoUpdates, null))
 
         composeRule.onNodeWithText("Cách tính").assertIsDisplayed()
+        composeRule.onNodeWithText("Chưa tính được").assertIsDisplayed()
         composeRule
             .onNodeWithText(
                 "Chưa có lần cập nhật nhanh nào. Làm cập nhật nhanh ở tab Tài sản; " +
@@ -163,6 +167,22 @@ class CalculationScreenTest {
         composeRule.onNodeWithText("Kỳ từ lần cập nhật 10/11/2026 đến 10/12/2026").assertIsDisplayed()
         composeRule.onNodeWithText("Đầu kỳ · 10/11/2026").assertIsDisplayed()
         composeRule.onNodeWithText("Sổ tiết kiệm A", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun aCanceledTransactionIsConfirmedOnceThenForgotten() {
+        show(lastUpdate(), canceled = true)
+
+        composeRule.onNodeWithText("Đã huỷ giao dịch").assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 10_000) { canceledShown == 1 }
+    }
+
+    @Test
+    fun withoutACancelThereIsNoConfirmation() {
+        show(lastUpdate())
+
+        composeRule.onNodeWithText("Đã huỷ giao dịch").assertDoesNotExist()
+        assertEquals(0, canceledShown)
     }
 
     @Test

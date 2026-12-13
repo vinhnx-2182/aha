@@ -178,4 +178,38 @@ class CalculationViewModelTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    @Test
+    fun aCancelIsFlaggedUntilTheMessageWasShown() =
+        runTest {
+            seeded.saveQuickUpdates()
+            val viewModel = viewModel(fixture.q2, fixture.q3)
+
+            viewModel.canceled.test {
+                assertEquals(false, awaitItem())
+
+                viewModel.onCancelTransaction("tx-fund")
+                assertEquals(true, awaitItem())
+
+                viewModel.onCanceledShown()
+                assertEquals(false, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun aCancelThatDoesNotGoThroughIsNotFlagged() =
+        runTest {
+            seeded.saveQuickUpdates()
+            val viewModel = viewModel(fixture.q2, fixture.q3)
+
+            viewModel.canceled.test {
+                assertEquals(false, awaitItem())
+
+                viewModel.onCancelTransaction("no-such-transaction")
+
+                expectNoEvents()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 }
