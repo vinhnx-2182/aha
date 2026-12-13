@@ -53,6 +53,7 @@ fun DashboardRoute(
     onOpenSettings: () -> Unit = {},
     onOpenGoal: (String) -> Unit = {},
     onRecordTransaction: () -> Unit = {},
+    onOpenInvestment: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,5 +71,6 @@ fun DashboardRoute(
         onSelectPeriod = viewModel::selectPeriod,
         onHideAmounts = viewModel::setHideAmounts,
         onOpenGoal = onOpenGoal,
+        onOpenInvestment = onOpenInvestment,
     )
 }

@@ -2,6 +2,9 @@ package com.aha.wealth.presentation.dashboard
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.aha.wealth.domain.analytics.GainResult
+import com.aha.wealth.domain.analytics.ObserveInvestmentSummaryUseCase
+import com.aha.wealth.domain.analytics.PeriodGap
 import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
@@ -19,8 +22,10 @@ import com.aha.wealth.domain.history.HistoryPeriod
 import com.aha.wealth.domain.history.MonthlyPoint
 import com.aha.wealth.domain.history.ObserveWealthHistoryUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.portfolio.ObservePortfolioLedgerUseCase
 import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
 import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
+import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -42,20 +47,33 @@ class DashboardViewModelTest {
         goals: InMemoryGoalRepository = InMemoryGoalRepository(),
     ): DashboardViewModel {
         val platforms = InMemoryPlatformRepository(DashboardSample.platforms)
+        val categories = InMemoryAssetCategoryRepository(DefaultAssetCategories.all)
         val observeAssets =
             ObserveAssetsUseCase(
                 assets,
                 platforms,
-                InMemoryAssetCategoryRepository(DefaultAssetCategories.all),
+                categories,
                 fixedAssetClock,
                 testZone,
             )
-        val baseline = ObserveChangeBaselineUseCase(InMemoryQuickUpdateRepository(assets), assets, testZone)
+        val quickUpdates = InMemoryQuickUpdateRepository(assets)
+        val baseline = ObserveChangeBaselineUseCase(quickUpdates, assets, testZone)
         return DashboardViewModel(
             handle,
             ObserveDashboardUseCase(observeAssets, platforms, baseline, mainDispatcherRule.dispatcher),
             ObserveWealthHistoryUseCase(assets, fixedAssetClock, testZone, mainDispatcherRule.dispatcher),
             ObserveGoalSharesUseCase(goals, observeAssets, mainDispatcherRule.dispatcher),
+            ObserveInvestmentSummaryUseCase(
+                ObservePortfolioLedgerUseCase(
+                    categories,
+                    assets,
+                    InMemoryTransactionRepository(assets),
+                    quickUpdates,
+                    testZone,
+                    mainDispatcherRule.dispatcher,
+                ),
+                mainDispatcherRule.dispatcher,
+            ),
             settings,
         )
     }
@@ -206,6 +224,18 @@ class DashboardViewModelTest {
                         .single()
                         .progress.held,
                 )
+            }
+        }
+
+    @Test
+    fun theInvestmentCardHasNoFigureWhileThereIsNoQuickUpdate() =
+        runTest {
+            val viewModel = viewModelOver(InMemoryAssetRepository(DashboardSample.assets, DashboardSample.valuations))
+
+            viewModel.uiState.test {
+                val content = awaitUntilLoaded() as DashboardUiState.Content
+
+                assertEquals(PeriodGap.NoUpdates, (content.investment as GainResult.Unavailable).gap)
             }
         }
 }

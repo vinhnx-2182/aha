@@ -60,6 +60,7 @@ fun DashboardScreen(
     onSelectPeriod: (HistoryPeriod) -> Unit = {},
     onOpenGoal: (String) -> Unit = {},
     onRecordTransaction: () -> Unit = {},
+    onOpenInvestment: () -> Unit = {},
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     var adding by rememberSaveable { mutableStateOf(false) }
@@ -85,6 +86,7 @@ fun DashboardScreen(
                         onOpenQuickUpdate,
                         onSelectPeriod,
                         onOpenGoal,
+                        onOpenInvestment,
                     )
                 }
             }

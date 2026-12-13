@@ -822,6 +822,13 @@
     <string name="custom_period_preview_note">Mỗi đầu mút lấy lần cập nhật gần nhất tại hoặc trước ngày bạn chọn. App không đoán giá trị giữa hai lần cập nhật.</string>
     <string name="custom_period_preview_truncated">Dữ liệu chỉ có từ %1$s.</string>
     <string name="custom_period_error_same_update">Hai ngày này rơi vào cùng một lần cập nhật (%1$s). Chọn khoảng rộng hơn để có đầu kỳ và cuối kỳ khác nhau.</string>
+    <string name="investment_title">Phần đầu tư</string>
+    <string name="investment_since">Từ lần cập nhật %1$s đến %2$s</string>
+    <string name="investment_change">Thay đổi phần đầu tư</string>
+    <string name="investment_net">Bạn bỏ thêm</string>
+    <string name="investment_unavailable_reason">Cần ít nhất 2 lần cập nhật nhanh. Sau lần cập nhật tới, bạn sẽ thấy phần đầu tư kiếm được bao nhiêu.</string>
+    <string name="investment_description">Phần đầu tư, từ %1$s đến %2$s: đầu tư kiếm được %3$s, thay đổi %4$s, bạn bỏ thêm %5$s</string>
+    <string name="investment_description_hidden">Phần đầu tư, từ %1$s đến %2$s</string>
     <string name="gain_title">Đầu tư kiếm được</string>
     <string name="gain_note" formatted="false">Đã trừ tiền bạn tự bỏ thêm. Không phải %.</string>
     <string name="gain_end">Giá trị cuối kỳ (%1$s)</string>

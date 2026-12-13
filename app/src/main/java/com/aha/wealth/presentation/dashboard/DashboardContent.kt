@@ -15,7 +15,7 @@ import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.domain.history.HistoryPeriod
 import com.aha.wealth.presentation.stale.StaleSummaryBanner
 
-/** S0 with numbers: the total, the stale banner, the history card and the allocation card. */
+/** S0 with numbers: the total, the stale banner, the investment card (F-102), the history and the allocation cards. */
 @Composable
 internal fun DashboardContent(
     state: DashboardUiState.Content,
@@ -26,6 +26,7 @@ internal fun DashboardContent(
     onOpenQuickUpdate: () -> Unit,
     onSelectPeriod: (HistoryPeriod) -> Unit,
     onOpenGoal: (String) -> Unit,
+    onOpenInvestment: () -> Unit,
 ) {
     Column(
         modifier =
@@ -37,6 +38,7 @@ internal fun DashboardContent(
     ) {
         TotalCard(state.dashboard, onClick = onOpenAssets)
         state.dashboard.stale?.let { StaleSummaryBanner(it, onClick = onOpenQuickUpdate) }
+        state.investment?.let { InvestmentCard(it, onClick = onOpenInvestment) }
         WealthHistoryCard(state.history, state.period, onSelectPeriod)
         AllocationCard(
             state.dashboard,

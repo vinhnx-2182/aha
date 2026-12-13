@@ -165,7 +165,7 @@ private fun Reason(gap: GainGap) {
 }
 
 @Composable
-private fun GainGap.reasonText(): String =
+internal fun GainGap.reasonText(): String =
     when (this) {
         PeriodGap.NoUpdates -> stringResource(R.string.gain_gap_no_updates)
         is PeriodGap.SingleUpdate -> stringResource(R.string.gain_gap_single_update, AssetFormat.date(day))
