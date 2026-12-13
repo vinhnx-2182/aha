@@ -175,7 +175,7 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 **Estimated scope:** S.
 
 ### Checkpoint: Domain
-- [ ] Cổng xanh; độ phủ `domain/quickupdate` ≥ 90% / 80%.
+- [x] Cổng xanh; độ phủ `domain/quickupdate` ≥ 90% / 80%.
 
 ### Phase 2: S-205
 
@@ -254,7 +254,7 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 **Estimated scope:** M.
 
 ### Checkpoint: S-205
-- [ ] Cổng xanh; không còn `BigSwing`; S-205 đủ hai loại dòng.
+- [x] Cổng xanh; không còn `BigSwing`; S-205 đủ hai loại dòng.
 
 ### Phase 3: Cài đặt
 
@@ -299,8 +299,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - Kiểm trên máy thật, sáng và tối: S-205 (hai loại dòng, form, lỗi, "Hoàn tác"), S-206. Bật `stay awake` khi test, tắt khi xong; sao lưu DB trước, khôi phục sau.
 
 **Acceptance criteria:**
-- [ ] Luồng xanh; không thêm `Log.`; `grep -rn "BigSwing" app/src` rỗng.
-- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy.
+- [x] Luồng xanh; không thêm `Log.`; `grep -rn "BigSwing" app/src` rỗng.
+- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy. Còn thiếu: kiểm S-205, S-206 trên máy thật, sáng và tối.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy.
 
