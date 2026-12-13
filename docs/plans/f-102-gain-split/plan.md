@@ -92,9 +92,9 @@ Critical path: T1 → T3 → T4 → T5 → T9
 - PD5 kiểm "Từ ngày" ≤ "Đến ngày" ≤ hôm nay; trả lỗi E1 / E2.
 
 **Acceptance criteria:**
-- [ ] Bộ A (hôm nay 15/12/2026): "Lần trước" = 10/11 → 10/12, 2 lần cập nhật; "Toàn bộ" = 10/10 → 10/12, 3 lần; "3 tháng", "Từ đầu năm", "1 năm" = 10/10 → 10/12, `truncated`.
-- [ ] Tuỳ chọn 15/11 → 05/12: lỗi E2 (10/11/2026); 01/10 → 05/12: 10/10 → 10/11 · 2 lần cập nhật. "Đến ngày" < Q0: lỗi E1.
-- [ ] Biên: hai lượt cùng ngày là một ngày; "1 năm" qua năm nhuận; 31/03 lùi 1 tháng; chưa có ngày cập nhật; một ngày cập nhật (s = e).
+- [x] Bộ A (hôm nay 15/12/2026): "Lần trước" = 10/11 → 10/12, 2 lần cập nhật; "Toàn bộ" = 10/10 → 10/12, 3 lần; "3 tháng", "Từ đầu năm", "1 năm" = 10/10 → 10/12, `truncated`.
+- [x] Tuỳ chọn 15/11 → 05/12: lỗi E2 (10/11/2026); 01/10 → 05/12: 10/10 → 10/11 · 2 lần cập nhật. "Đến ngày" < Q0: lỗi E1.
+- [x] Biên: hai lượt cùng ngày là một ngày; "1 năm" qua năm nhuận; 31/03 lùi 1 tháng; chưa có ngày cập nhật; một ngày cập nhật (s = e).
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.analytics.*"`; cổng đầy đủ.
 
