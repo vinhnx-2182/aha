@@ -159,9 +159,9 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - `QuickUpdateSummary.prompts: List<CashFlowPrompt>`; thứ tự như S8 (QP13: nền tảng, rồi giá trị). `swings` giữ tới T6.
 
 **Acceptance criteria:**
-- [ ] Bộ A ở Q3: đúng bốn câu hỏi của spec, đúng thứ tự S8.
-- [ ] Mốc trước cùng ngày với lượt và bị thay (U10): câu hỏi vẫn tính từ mốc bị thay.
-- [ ] Ngưỡng 5%: Sổ A (5,0%) không hỏi, Quỹ C (6,0%) vẫn hỏi.
+- [x] Bộ A ở Q3: đúng bốn câu hỏi của spec, đúng thứ tự S8.
+- [x] Mốc trước cùng ngày với lượt và bị thay (U10): câu hỏi vẫn tính từ mốc bị thay.
+- [x] Ngưỡng 5%: Sổ A (5,0%) không hỏi, Quỹ C (6,0%) vẫn hỏi.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.quickupdate.*"`; cổng đầy đủ.
 
