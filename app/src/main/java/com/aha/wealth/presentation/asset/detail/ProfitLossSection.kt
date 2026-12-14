@@ -15,6 +15,7 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.AmountLarge
+import com.aha.wealth.core.designsystem.AmountSentence
 import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.analytics.holding.HoldingProfitLoss
@@ -53,7 +54,7 @@ internal fun ProfitLossSection(
                 if (average != null && unit != null) {
                     val money = rememberMoneyFormatter()
                     ProfitLossLine(R.string.profit_loss_average_cost) {
-                        Text(
+                        AmountSentence(
                             stringResource(R.string.profit_loss_average_cost_value, money(average), unit),
                             style = profitLossValueStyle(),
                         )
@@ -95,7 +96,7 @@ private fun Unrealized(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
-            Text(rememberGainHeadline()(amount), style = AmountLarge, color = color)
+            AmountSentence(rememberGainHeadline()(amount), style = AmountLarge, color = color)
             percent?.let {
                 Text(
                     stringResource(R.string.profit_loss_percent, signedPercent(it)),
@@ -123,7 +124,7 @@ private fun RealizedLines(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            Text(headline(amount), style = profitLossValueStyle(), color = gainColor(amount))
+            AmountSentence(headline(amount), style = profitLossValueStyle(), color = gainColor(amount))
         }
     }
     val sale = realized.latestSale ?: return

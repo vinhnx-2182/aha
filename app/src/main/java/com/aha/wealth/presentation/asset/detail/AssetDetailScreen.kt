@@ -142,8 +142,9 @@ private fun AssetDetailContent(
         if (detail.asset.status == AssetStatus.TRACKED) {
             ValuationActions(detail.asset.valuationMethod, actions.onUpdateValue, actions.onRecordTransaction)
         }
-        // S-208: a portfolio asset shows its costs in "Lãi / lỗ", not in the tiles.
-        AssetStats(detail, withCosts = profitLoss == null)
+        // S-208: a tracked portfolio asset shows its costs in "Lãi / lỗ", not in the tiles; a stopped one keeps them,
+        // since its part shows only what its sales locked in.
+        AssetStats(detail, withCosts = profitLoss == null || detail.asset.status == AssetStatus.STOPPED)
         profitLoss?.let { ProfitLossSection(it, detail.asset) { actions.onEdit(detail.asset.id) } }
         ValuationHistory(detail, actions.onOpenValuation)
         transactionsCard()

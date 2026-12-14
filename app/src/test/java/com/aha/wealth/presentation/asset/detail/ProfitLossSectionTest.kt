@@ -2,7 +2,9 @@ package com.aha.wealth.presentation.asset.detail
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -20,6 +22,7 @@ import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
 import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.testing.AmountsVisible
+import com.aha.wealth.testing.assertNoAmountShown
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -263,7 +266,26 @@ class ProfitLossSectionTest {
         assertEquals(0, count("12.000.000", substring = true))
         text("Giá vốn còn lại").performScrollTo().assertIsDisplayed()
         assertEquals(true, count(MaskedAmount.TEXT, substring = true) > 0)
+        composeRule.assertNoAmountShown()
+        // Screen readers hear "Số tiền đã ẩn" in place of each masked amount, as MoneyText says it.
+        spoken("Số tiền đã ẩn / cổ phiếu").assertExists()
+        assertEquals(
+            true,
+            composeRule.onAllNodesWithContentDescription("Số tiền đã ẩn").fetchSemanticsNodes().size >= 3,
+        )
     }
+
+    @Test
+    fun aStoppedAssetKeepsItsCostTilesSinceThePartDoesNotShowThem() {
+        val stopped = detail.copy(asset = xyz.copy(status = AssetStatus.STOPPED, stoppedAt = 2L))
+        show(figures.copy(unrealized = null, percent = null, averageCost = null, realized = noSale), stopped)
+
+        assertEquals(0, count("Lãi / lỗ"))
+        text("Giá vốn trung bình").assertIsDisplayed()
+        text("Tổng giá vốn").assertIsDisplayed()
+    }
+
+    private fun spoken(value: String) = composeRule.onNodeWithContentDescription(value, useUnmergedTree = true)
 
     private fun text(
         value: String,

@@ -3,7 +3,9 @@ package com.aha.wealth.presentation.history.report
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aha.wealth.core.designsystem.AhaTheme
@@ -163,5 +165,15 @@ class HoldingsProfitLossCardTest {
 
         assertEquals(1, count("(+11,8%)"))
         composeRule.assertNoAmountShown()
+        // Screen readers hear "Số tiền đã ẩn" in place of each masked amount, as MoneyText says it.
+        spoken("Số tiền đã ẩn (+11,8%)").assertExists()
+        // One subline per group, each masked the same way.
+        composeRule
+            .onAllNodesWithContentDescription("Vốn Số tiền đã ẩn · Giá trị Số tiền đã ẩn", useUnmergedTree = true)
+            .assertCountEquals(3)
+        spoken("Đã TH —").assertDoesNotExist()
+        assertEquals(1, composeRule.onAllNodesWithContentDescription("Số tiền đã ẩn").fetchSemanticsNodes().size)
     }
+
+    private fun spoken(value: String) = composeRule.onNodeWithContentDescription(value, useUnmergedTree = true)
 }

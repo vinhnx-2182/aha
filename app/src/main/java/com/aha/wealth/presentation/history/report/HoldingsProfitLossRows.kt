@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.AmountSentence
 import java.math.BigDecimal
 
 /** S-209's two totals (HP8): "Chưa thực hiện {±x}" and "Đã thực hiện {±y}", or "—" without any. */
@@ -51,7 +52,7 @@ private fun Total(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
+        AmountSentence(
             amount?.let { rememberSignedMoney()(it) } ?: stringResource(R.string.profit_loss_none),
             style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
             color = amount?.let { gainColor(it) } ?: MaterialTheme.colorScheme.onSurfaceVariant,
@@ -88,9 +89,9 @@ internal fun HoldingLine(
     ) {
         dot?.let { Box(Modifier.size(AhaSize.iconSm / 2).background(it, CircleShape)) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AhaSpace.xxs)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+            AmountSentence(title, style = MaterialTheme.typography.bodyLarge)
             subline?.let {
-                Text(
+                AmountSentence(
                     it,
                     style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                     color = sublineColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
@@ -100,7 +101,7 @@ internal fun HoldingLine(
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(AhaSpace.xxs)) {
             gain?.let {
                 val amount = signed(it)
-                Text(
+                AmountSentence(
                     percent?.let { p -> stringResource(R.string.holdings_gain_percent, amount, signedPercent(p)) }
                         ?: amount,
                     style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
@@ -111,7 +112,7 @@ internal fun HoldingLine(
             }
             if (showRealized) {
                 val text = realized?.let { signed(it) } ?: stringResource(R.string.profit_loss_none)
-                Text(
+                AmountSentence(
                     stringResource(R.string.holdings_realized_short, text),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
