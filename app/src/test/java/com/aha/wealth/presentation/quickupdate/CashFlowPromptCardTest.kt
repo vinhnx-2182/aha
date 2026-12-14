@@ -222,4 +222,23 @@ class CashFlowPromptCardTest {
         composeRule.onNodeWithText("(+5,0%)", substring = true).assertIsDisplayed()
         composeRule.assertNoAmountShown()
     }
+
+    @Test
+    fun hiddenAmountsAreMaskedOnARecordedRowToo() {
+        composeRule.setContent {
+            AhaTheme {
+                AmountKeypadHost {
+                    CashFlowPromptCard(
+                        listOf(bookAPrompt),
+                        promptUpdateDate,
+                        mapOf("so-a" to PromptState.Recorded("tx-1", PromptAnswer.Value("8000000", promptUpdateDate))),
+                        actions,
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("✓ Đã ghi nạp", substring = true).assertIsDisplayed()
+        composeRule.assertNoAmountShown()
+    }
 }

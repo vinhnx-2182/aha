@@ -12,7 +12,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
-import com.aha.wealth.core.designsystem.rememberEnteredMoneyFormatter
+import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.asset.DecimalInput
 import com.aha.wealth.domain.quickupdate.PromptAnswer
 import com.aha.wealth.domain.quickupdate.ValuePrompt
@@ -71,8 +71,9 @@ internal fun ValueRecorded(
     answer: PromptAnswer,
     actions: PromptActions,
 ) {
-    val entered = rememberEnteredMoneyFormatter()
-    val amount = DecimalInput.parse((answer as PromptAnswer.Value).amount)?.let(entered).orEmpty()
+    // A recorded answer is a read-only result, so it follows "Ẩn số tiền" (F-009 H4).
+    val money = rememberMoneyFormatter()
+    val amount = DecimalInput.parse((answer as PromptAnswer.Value).amount)?.let(money).orEmpty()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(
