@@ -189,7 +189,7 @@ Critical path: T1 → T2 → T4 → T5
 - Kiểm trên máy thật, sáng và tối: S-208 (ba trạng thái, tài sản đã ngừng), S-209 (mở / thu, dòng "đã ngừng"). Bật `stay awake` khi test, tắt khi xong; sao lưu DB trước, khôi phục sau.
 
 **Acceptance criteria:**
-- [ ] Luồng xanh; không thêm `Log.`.
+- [x] Luồng xanh; không thêm `Log.`.
 - [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy.
