@@ -72,9 +72,9 @@ Critical path: T1 → T2 → T4 → T5
 - `ObserveHoldingProfitLossUseCase(assetId): Flow<HoldingProfitLoss?>` (`null` khi ngoài danh mục).
 
 **Acceptance criteria:**
-- [ ] Ví dụ XYZ của spec: +12.000.000 (+14,0%), bình quân 43.000, đã thực hiện +3.500.000, 1 lệnh bán 500 cp ngày 15/08/2026. Huỷ lệnh bán → đã thực hiện `null`.
-- [ ] Bộ A: ABC +1.500.000 (+11,8%), bình quân 85.000, đã thực hiện `null`; Quỹ C +8.000.000 (+16,0%); Sổ A +2.000.000 (+1,0%); Vàng / Sổ D / Tiền chờ: chưa có giá vốn; Vietcombank / Căn hộ: `null`.
-- [ ] Biên: giá vốn 0 (không %); % half-up ở biên ,x5; số lượng thập phân; nhiều lệnh bán; lệnh đã huỷ; phí bán; `WITHDRAW` không tính; lệnh `cost_delta = null` đếm vào `unknownSales`; chuyển đã huỷ không gắn nhãn.
+- [x] Ví dụ XYZ của spec: +12.000.000 (+14,0%), bình quân 43.000, đã thực hiện +3.500.000, 1 lệnh bán 500 cp ngày 15/08/2026. Huỷ lệnh bán → đã thực hiện `null`.
+- [x] Bộ A: ABC +1.500.000 (+11,8%), bình quân 85.000, đã thực hiện `null`; Quỹ C +8.000.000 (+16,0%); Sổ A +2.000.000 (+1,0%); Vàng / Sổ D / Tiền chờ: chưa có giá vốn; Vietcombank / Căn hộ: `null`.
+- [x] Biên: giá vốn 0 (không %); % half-up ở biên ,x5; số lượng thập phân; nhiều lệnh bán; lệnh đã huỷ; phí bán; `WITHDRAW` không tính; lệnh `cost_delta = null` đếm vào `unknownSales`; chuyển đã huỷ không gắn nhãn.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.analytics.holding.*" --tests "com.aha.wealth.domain.asset.*"`; cổng đầy đủ.
 

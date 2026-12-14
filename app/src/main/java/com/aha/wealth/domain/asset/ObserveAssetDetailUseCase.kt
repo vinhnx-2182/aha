@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.math.BigDecimal
-import java.math.RoundingMode
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
@@ -56,22 +55,12 @@ class ObserveAssetDetailUseCase @Inject constructor(
                     current = it.current,
                     platformName = platformList.firstOrNull { p -> p.id == it.asset.platformId }?.name.orEmpty(),
                     valuations = valuations,
-                    averageCost = averageCost(it.asset.costBasis, it.current.quantity),
+                    averageCost = AverageCost.of(it.asset.costBasis, it.current.quantity),
                     category = category,
                     staleDays =
                         StaleRule.staleDays(it.asset.status, it.current.valuationDate, category.staleAfterDays, today),
                     hasTransactions = hasTransactions,
                 )
             }
-        }
-
-    private fun averageCost(
-        costBasis: BigDecimal?,
-        quantity: BigDecimal?,
-    ): BigDecimal? =
-        if (costBasis == null || quantity == null || quantity.signum() == 0) {
-            null
-        } else {
-            costBasis.divide(quantity, 0, RoundingMode.HALF_UP)
         }
 }
