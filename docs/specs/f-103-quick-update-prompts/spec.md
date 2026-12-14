@@ -3,6 +3,7 @@
 | Revision | Date | Change |
 |----------|------|--------|
 | 1 | 2026-12-11 | Bản đầu. Nguồn: brief `docs/requirements/aha-portfolio-analytics/brief.md` (rev 1; F-103, D-201, luồng §4.1, §10 về ngưỡng 2% và tiền chờ đầu tư); PRD Phase 2.0 (FR-03, §7.3–§7.6, §7.11); spec F-101 (PS1, PS4, PS9); T6, T9, T10 của F-013; S9, U10, U11 của F-005; bản mẫu S-205, S-206 trên canvas. Chủ sản phẩm đã duyệt 2026-12-11, kèm các điểm tự điền |
+| 2 | 2026-12-14 | QP9: khi mốc trước cùng ngày với lượt và bị thay, ngày của lượt được nhận (trước đây không ngày nào hợp lệ). Chủ sản phẩm chốt 2026-12-14 khi review. |
 
 ## Objective
 
@@ -63,7 +64,7 @@ Giao dịch do F-103 tạo là giao dịch F-013 bình thường (`asset_transac
 | | • Lựa chọn nguồn tiền khi mua: "Tiền mới từ ngoài vào" (`external_money = true`, mặc định) hoặc "Tiền có sẵn trong danh mục". |
 | | • Lựa chọn khi bán: "Rút tiền ra ngoài" (`external_money = true`) hoặc "Giữ trong danh mục" (mặc định). |
 | | • "Ghi lệnh mua" / "Ghi lệnh bán" tạo `BUY` / `SELL` với `amount` tính như T4 (q × p + phí, hoặc q × p − phí). |
-| QP9 | **Kiểm form** như T4 của F-013: số lượng > 0, tối đa 6 chữ số thập phân; giá là số nguyên > 0; phí là số nguyên ≥ 0; bán thì q × p − phí ≥ 0; số tiền là số nguyên > 0. Ngày phải **sau** ngày của mốc trước và **không sau** ngày của lượt. Nhờ vậy giao dịch rơi vào cùng kỳ với phần thay đổi nó giải thích (PS8). Bán nhiều hơn số lượng của mốc trước chỉ cảnh báo, như T4. |
+| QP9 | **Kiểm form** như T4 của F-013: số lượng > 0, tối đa 6 chữ số thập phân; giá là số nguyên > 0; phí là số nguyên ≥ 0; bán thì q × p − phí ≥ 0; số tiền là số nguyên > 0. Ngày phải **sau** ngày của mốc trước và **không sau** ngày của lượt. Riêng khi mốc trước cùng ngày với lượt và bị thay (QP2), khoảng đó rỗng, nên ngày của lượt được nhận. QP3 giữ nguyên: giao dịch ghi ở lượt trước cùng ngày không được trừ thêm lần nữa. Nhờ vậy giao dịch rơi vào cùng kỳ với phần thay đổi nó giải thích (PS8). Bán nhiều hơn số lượng của mốc trước chỉ cảnh báo, như T4. |
 | QP10 | **Giá vốn** theo T6, tính trên **ảnh chụp trước lượt**: giá vốn hiện tại của tài sản, cùng số lượng và giá trị của mốc trước. Cách này giống `RecordSwingAsCashFlowUseCase`. Ghi giao dịch và đổi giá vốn trong một transaction. Không hỏi T7, vì mốc đã có từ lượt. |
 | QP11 | **Bỏ qua** ("Không phải" / "Không phải mua" / "Không phải bán") không ghi gì; dòng biến mất khỏi thẻ. |
 | QP12 | **Hoàn tác** tại dòng đã ghi: huỷ giao dịch đó theo T9, không hỏi xác nhận, trả lại `cost_delta`. Dòng quay về trạng thái câu hỏi, với số điền sẵn như lúc đầu. Giao dịch đã huỷ vẫn nằm trong lịch sử với nhãn "Đã huỷ" (T9). |
@@ -158,7 +159,7 @@ fun valuePrompt(before: Valuation, after: BigDecimal, recorded: List<AssetTransa
 
 | Mức | Công cụ | Kiểm cái gì |
 |---|---|---|
-| Unit (domain) | JUnit4, repository giả, đồng hồ giả | QP1 dòng không đổi, tài sản ngoài danh mục, dòng khoá · QP2 mốc trước cùng ngày bị thay · QP3 giao dịch đúng ngày mốc trước (không tính), đúng ngày lượt (tính), đã huỷ (không tính), `TRANSFER` hai chiều, `INTEREST` không tính · QP4 giải thích hết (không hỏi), một phần, quá tay (Δ đổi dấu) · QP5 2,0% không hỏi, 2,01% hỏi, giá trị trước 0, `QUANTITY_PRICE` chỉ đổi giá · QP6 biên 0,5 / 50 / 0,4 / 50,1 / hai chữ số thập phân / mặc định khi không có dòng · QP7–QP8 loại, `external_money`, `amount` · QP9 ngày ngoài khoảng · QP10 giá vốn `DEPOSIT`, `WITHDRAW` tỉ lệ trên giá trị trước, `SELL` bình quân trên số lượng trước, tài sản chưa có giá vốn · QP12 hoàn tác trả lại giá vốn |
+| Unit (domain) | JUnit4, repository giả, đồng hồ giả | QP1 dòng không đổi, tài sản ngoài danh mục, dòng khoá · QP2 mốc trước cùng ngày bị thay · QP3 giao dịch đúng ngày mốc trước (không tính), đúng ngày lượt (tính), đã huỷ (không tính), `TRANSFER` hai chiều, `INTEREST` không tính · QP4 giải thích hết (không hỏi), một phần, quá tay (Δ đổi dấu) · QP5 2,0% không hỏi, 2,01% hỏi, giá trị trước 0, `QUANTITY_PRICE` chỉ đổi giá · QP6 biên 0,5 / 50 / 0,4 / 50,1 / hai chữ số thập phân / mặc định khi không có dòng · QP7–QP8 loại, `external_money`, `amount` · QP9 ngày ngoài khoảng, mốc trước cùng ngày bị thay nhận ngày của lượt · QP10 giá vốn `DEPOSIT`, `WITHDRAW` tỉ lệ trên giá trị trước, `SELL` bình quân trên số lượng trước, tài sản chưa có giá vốn · QP12 hoàn tác trả lại giá vốn |
 | ViewModel | coroutines-test, Turbine | S-205 chuyển trạng thái từng dòng (hỏi → form → đã ghi → hoàn tác → hỏi; hỏi → bỏ qua), số điền sẵn, dòng "Phần còn lại" khi gõ, giữ qua `SavedStateHandle` · S-206 lưu, lỗi, "Bỏ thay đổi?" |
 | UI | Compose UI Test trên Robolectric | S-205 dòng `TOTAL_VALUE` tăng / giảm, dòng có "Đã trừ…", dòng `QUANTITY_PRICE` mua / bán, đổi lựa chọn nguồn tiền đổi dòng tính, lỗi ngày, "✓ Đã ghi…" và "Hoàn tác", không có thẻ khi không có câu hỏi · S-S1 có dòng "Hỏi tiền vào, ra · 2%" · S-206 câu chữ, lỗi |
 | Luồng (Hilt) | `@HiltAndroidTest` + `createAndroidComposeRule<MainActivity>` | Theo Success Criteria: cập nhật nhanh bộ A ngày 10/12 → trả lời các câu hỏi → "Xong" → S-201 hiện "Đầu tư kiếm được ▲ +5.500.000 ₫" |

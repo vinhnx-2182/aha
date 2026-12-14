@@ -27,10 +27,12 @@ class RecordPromptAnswerUseCase @Inject constructor(
         answer: PromptAnswer,
     ): PromptAnswerResult {
         val input = transactionInput(prompt, answer)
-        // QP9: the date window (previous valuation, update] replaces T4's "not in the future".
+        // QP9: the date window (previous valuation, update] replaces T4's "not in the future". A valuation replaced on
+        // the update day (QP2, U10) leaves that window empty, so the update day itself is allowed then.
         val errors = TransactionRules.validate(input, quickUpdateDate) - TransactionError.DateInFuture
         val previousDate = prompt.before.valuationDate
-        val dateOutside = !input.date.isAfter(previousDate) || input.date.isAfter(quickUpdateDate)
+        val sameDay = previousDate == quickUpdateDate && input.date == quickUpdateDate
+        val dateOutside = !sameDay && (!input.date.isAfter(previousDate) || input.date.isAfter(quickUpdateDate))
         if (errors.isNotEmpty() || dateOutside) {
             return PromptAnswerResult.Invalid(errors, previousDate.takeIf { dateOutside })
         }

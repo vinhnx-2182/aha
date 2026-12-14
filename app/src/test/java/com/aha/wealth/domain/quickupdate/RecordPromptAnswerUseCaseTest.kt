@@ -198,6 +198,22 @@ class RecordPromptAnswerUseCaseTest {
         }
 
     @Test
+    fun aValuationReplacedOnTheUpdateDayLetsTheAnswerFallOnThatDay() =
+        runTest {
+            val record = record()
+            val prompt = valuePrompt("10000000").copy(before = bookBefore.copy(valuationDate = updateDate))
+
+            assertEquals(
+                PromptAnswerResult.Invalid(emptySet(), dateOutsideUpdate = updateDate),
+                record(updateDate, prompt, PromptAnswer.Value("8000000", updateDate.minusDays(1))),
+            )
+            assertNothingWritten("200000000")
+
+            val tx = saved(record(updateDate, prompt, PromptAnswer.Value("8000000", updateDate)))
+            assertEquals(updateDate, tx.date)
+        }
+
+    @Test
     fun invalidNumbersGiveTheTransactionRulesErrorsAndWriteNothing() =
         runTest {
             val record = record()
