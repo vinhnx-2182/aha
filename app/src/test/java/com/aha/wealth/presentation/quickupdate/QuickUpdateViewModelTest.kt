@@ -23,6 +23,8 @@ import com.aha.wealth.domain.quickupdate.SaveQuickUpdateUseCase
 import com.aha.wealth.domain.quickupdate.depositRow
 import com.aha.wealth.domain.quickupdate.stockRow
 import com.aha.wealth.domain.reminder.FakeReminderNotifier
+import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
+import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -50,20 +52,25 @@ class QuickUpdateViewModelTest {
         return viewModelOn(assets)
     }
 
-    private fun viewModelOn(assets: InMemoryAssetRepository) =
-        QuickUpdateViewModel(
-            handle,
+    private fun viewModelOn(assets: InMemoryAssetRepository): QuickUpdateViewModel {
+        val rows =
             ObserveQuickUpdateRowsUseCase(
                 assets,
                 platforms,
                 InMemoryAssetCategoryRepository(DefaultAssetCategories.all),
                 fixedAssetClock,
                 testZone,
-            ),
+            )
+        return QuickUpdateViewModel(
+            handle,
+            rows,
             SaveQuickUpdateUseCase(
                 assets,
                 InMemoryQuickUpdateRepository(assets),
                 InMemoryAssetCategoryRepository(),
+                InMemoryTransactionRepository(assets),
+                InMemoryAppSettingsRepository(),
+                rows,
                 sequentialIds(),
                 fixedAssetClock,
                 testZone,
@@ -72,6 +79,7 @@ class QuickUpdateViewModelTest {
             fixedAssetClock,
             testZone,
         )
+    }
 
     private suspend fun QuickUpdateViewModel.loaded() = uiState.first { it != QuickUpdateUiState.Loading }
 
@@ -289,5 +297,21 @@ class QuickUpdateViewModelTest {
             assertEquals(true, viewModel.editing().askDiscard)
             viewModel.onDismissDiscard()
             assertEquals(false, viewModel.editing().askDiscard)
+        }
+
+    @Test
+    fun theSavedResultAndItsQuestionsSurviveTheProcessBeingStopped() =
+        runTest {
+            val sav = depositRow("sav", platformId = "vcb", value = "200000000")
+            val viewModel = viewModel(sav)
+            viewModel.loaded()
+            viewModel.onAmountChange("sav", "210000000")
+            viewModel.save()
+            val saved = viewModel.uiState.first { it is QuickUpdateUiState.Saved } as QuickUpdateUiState.Saved
+            assertEquals(listOf("sav"), saved.summary.prompts.map { it.assetId })
+
+            val again = viewModelOn(assets).uiState.first { it is QuickUpdateUiState.Saved }
+
+            assertEquals(saved, again)
         }
 }

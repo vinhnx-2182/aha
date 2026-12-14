@@ -55,7 +55,9 @@ class QuickUpdateViewModel @Inject constructor(
     )
 
     private val flags = MutableStateFlow(Flags())
-    private val saved = MutableStateFlow<QuickUpdateSummary?>(null)
+
+    /** S-205's result, kept in [savedStateHandle] with its questions until the screen is left (F-103 QP13). */
+    private val saved = MutableStateFlow(QuickUpdateSummaryCodec.restore(savedStateHandle))
     private var saving = false
 
     val uiState: StateFlow<QuickUpdateUiState> =
@@ -139,6 +141,7 @@ class QuickUpdateViewModel @Inject constructor(
             when (val result = saveQuickUpdate(draft.value)) {
                 is QuickUpdateResult.Saved -> {
                     QuickUpdateDraftCodec.clear(savedStateHandle)
+                    QuickUpdateSummaryCodec.save(savedStateHandle, result.summary)
                     // R5 of F-019: the update the reminder asked for is done; the next count starts from now.
                     reminder.cancel()
                     saved.value = result.summary

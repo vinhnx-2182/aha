@@ -51,6 +51,7 @@ import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.domain.backup.AutoBackupPeriod
 import com.aha.wealth.domain.lock.AutoLock
+import com.aha.wealth.domain.settings.CashFlowPromptPercent
 import com.aha.wealth.domain.settings.ThemeMode
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.lock.findActivity
@@ -59,6 +60,7 @@ import com.aha.wealth.presentation.settings.backup.periodLabel
 import com.aha.wealth.presentation.settings.csvexport.ExportCsvFlow
 import com.aha.wealth.presentation.settings.csvexport.ExportCsvViewModel
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
 import java.time.LocalDate
 
 @Composable
@@ -71,8 +73,11 @@ fun SettingsRoute(
     onOpenBackup: () -> Unit,
     onOpenAutoBackup: () -> Unit,
     onOpenImportCsv: () -> Unit,
+    onOpenCashFlowPrompt: () -> Unit,
     pinChanged: Boolean,
     onPinChangedShown: () -> Unit,
+    promptSaved: Boolean,
+    onPromptSavedShown: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
     exportViewModel: ExportCsvViewModel = hiltViewModel(),
 ) {
@@ -82,6 +87,7 @@ fun SettingsRoute(
     val autoBackupPeriod by viewModel.autoBackupPeriod.collectAsStateWithLifecycle()
     val reminder by viewModel.reminder.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val cashFlowPromptPercent by viewModel.cashFlowPromptPercent.collectAsStateWithLifecycle()
     val notificationPrompt by viewModel.notificationPrompt.collectAsStateWithLifecycle()
     val activity = LocalContext.current.findActivity() as? FragmentActivity
     // The sensor may have changed while another screen was in front (a fingerprint enrolled in Android).
@@ -124,6 +130,10 @@ fun SettingsRoute(
         },
         pinChanged = pinChanged,
         onPinChangedShown = onPinChangedShown,
+        cashFlowPromptPercent = cashFlowPromptPercent,
+        onOpenCashFlowPrompt = onOpenCashFlowPrompt,
+        promptSaved = promptSaved,
+        onPromptSavedShown = onPromptSavedShown,
         onHideAmounts = viewModel::setHideAmounts,
         themeMode = themeMode,
         onThemeModeChange = viewModel::setThemeMode,
@@ -148,7 +158,8 @@ fun SettingsRoute(
 
 /**
  * S-S1 of F-019: only the rows of features already built. The data group follows the spec's order: backup, automatic
- * backup (F-017), the CSV import and export (F-016, F-020), then stale thresholds (F-008) and asset groups (F-004).
+ * backup (F-017), the CSV import and export (F-016, F-020), then stale thresholds (F-008), asset groups (F-004) and
+ * the cash-flow question threshold (F-103).
  * The "Ẩn số tiền" switch shows the one hide setting the app provides (F-009 H1).
  */
 @Composable
@@ -170,6 +181,10 @@ fun SettingsScreen(
     onOpenNotificationSettings: () -> Unit,
     pinChanged: Boolean,
     onPinChangedShown: () -> Unit,
+    cashFlowPromptPercent: BigDecimal,
+    onOpenCashFlowPrompt: () -> Unit,
+    promptSaved: Boolean,
+    onPromptSavedShown: () -> Unit,
     onHideAmounts: (Boolean) -> Unit,
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
@@ -184,6 +199,7 @@ fun SettingsScreen(
     var themeDialog by rememberSaveable { mutableStateOf(false) }
     var reminderDialog by rememberSaveable { mutableStateOf(false) }
     val pinChangedText = stringResource(R.string.lock_pin_changed)
+    val promptSavedText = stringResource(R.string.cash_flow_prompt_saved)
     val scope = rememberCoroutineScope()
     LaunchedEffect(pinChanged) {
         if (pinChanged) {
@@ -191,6 +207,12 @@ fun SettingsScreen(
             // meantime must not bring the message back.
             scope.launch { snackbar.showSnackbar(pinChangedText) }
             onPinChangedShown()
+        }
+    }
+    LaunchedEffect(promptSaved) {
+        if (promptSaved) {
+            scope.launch { snackbar.showSnackbar(promptSavedText) }
+            onPromptSavedShown()
         }
     }
     Scaffold(
@@ -229,20 +251,31 @@ fun SettingsScreen(
             SecuritySection(security, onLockChange, onOpenChangePin, onFingerprintChange) { autoLockDialog = true }
             ReminderSection(reminder) { reminderDialog = true }
             Section(stringResource(R.string.settings_section_data)) {
-                GroupedRow(0, 6) {
+                GroupedRow(0, 7) {
                     NavRow(
                         label = stringResource(R.string.backup_title),
                         onClick = onOpenBackup,
                         supporting = backupSupporting(lastBackupDate),
                     )
                 }
-                GroupedRow(1, 6) {
+                GroupedRow(1, 7) {
                     ValueRow(stringResource(R.string.auto_row), periodLabel(autoBackupPeriod), onOpenAutoBackup)
                 }
-                GroupedRow(2, 6) { NavRow(stringResource(R.string.settings_import_csv), onOpenImportCsv) }
-                GroupedRow(3, 6) { NavRow(stringResource(R.string.settings_export_csv), onExportCsv) }
-                GroupedRow(4, 6) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
-                GroupedRow(5, 6) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
+                GroupedRow(2, 7) { NavRow(stringResource(R.string.settings_import_csv), onOpenImportCsv) }
+                GroupedRow(3, 7) { NavRow(stringResource(R.string.settings_export_csv), onExportCsv) }
+                GroupedRow(4, 7) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
+                GroupedRow(5, 7) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
+                GroupedRow(6, 7) {
+                    NavRow(
+                        label = stringResource(R.string.cash_flow_prompt_title),
+                        onClick = onOpenCashFlowPrompt,
+                        value =
+                            stringResource(
+                                R.string.cash_flow_prompt_value,
+                                CashFlowPromptPercent.format(cashFlowPromptPercent),
+                            ),
+                    )
+                }
             }
             Section(stringResource(R.string.settings_section_about)) {
                 GroupedRow(0, 2) { InfoRow(stringResource(R.string.settings_version), versionName) }

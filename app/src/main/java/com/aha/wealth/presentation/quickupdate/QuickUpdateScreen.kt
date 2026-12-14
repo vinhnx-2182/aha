@@ -58,11 +58,12 @@ fun QuickUpdateRoute(
     onClose: () -> Unit,
     onAddAsset: () -> Unit,
     viewModel: QuickUpdateViewModel = hiltViewModel(),
-    swingViewModel: BigSwingViewModel = hiltViewModel(),
+    promptViewModel: CashFlowPromptViewModel = hiltViewModel(),
     reminderViewModel: BackupReminderViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val swingStatuses by swingViewModel.statuses.collectAsStateWithLifecycle()
+    val promptStates by promptViewModel.states.collectAsStateWithLifecycle()
+    val updateDate = (state as? QuickUpdateUiState.Saved)?.summary?.date
     val lastBackupDate by reminderViewModel.lastBackupDate.collectAsStateWithLifecycle()
     var backingUp by rememberSaveable { mutableStateOf(false) }
     QuickUpdateScreen(
@@ -81,14 +82,15 @@ fun QuickUpdateRoute(
             onDismissDiscard = viewModel::onDismissDiscard,
             onDiscard = viewModel::onDiscard,
         ),
-        swingStatuses = swingStatuses,
-        swingActions =
-            BigSwingActions(
-                onRecord = { swing ->
-                    (state as? QuickUpdateUiState.Saved)?.let { swingViewModel.record(it.summary.date, swing) }
-                },
-                onUndo = swingViewModel::undo,
-                onDismiss = swingViewModel::dismiss,
+        promptStates = promptStates,
+        promptActions =
+            PromptActions(
+                onRecord = { prompt -> updateDate?.let { promptViewModel.record(it, prompt) } },
+                onOpenForm = { prompt -> updateDate?.let { promptViewModel.openForm(prompt, it) } },
+                onFormChange = promptViewModel::onFormChange,
+                onCancelForm = promptViewModel::cancelForm,
+                onDismiss = promptViewModel::dismiss,
+                onUndo = promptViewModel::undo,
             ),
         backupReminder = BackupReminder(lastBackupDate) { backingUp = true },
     )
@@ -108,8 +110,8 @@ fun QuickUpdateScreen(
     state: QuickUpdateUiState,
     actions: QuickUpdateActions,
     modifier: Modifier = Modifier,
-    swingStatuses: Map<String, SwingStatus> = emptyMap(),
-    swingActions: BigSwingActions = BigSwingActions(),
+    promptStates: Map<String, PromptState> = emptyMap(),
+    promptActions: PromptActions = PromptActions(),
     backupReminder: BackupReminder? = null,
 ) {
     val editing = state as? QuickUpdateUiState.Editing
@@ -141,8 +143,8 @@ fun QuickUpdateScreen(
                 SavedSummary(
                     state.summary,
                     actions.onClose,
-                    swingStatuses,
-                    swingActions,
+                    promptStates,
+                    promptActions,
                     backupReminder,
                 )
             }

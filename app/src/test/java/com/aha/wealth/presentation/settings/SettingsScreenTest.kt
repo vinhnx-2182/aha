@@ -31,6 +31,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.math.BigDecimal
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
@@ -44,6 +45,8 @@ class SettingsScreenTest {
     private fun show(
         visibility: AmountVisibility = AmountVisibility.VISIBLE,
         pinChanged: Boolean = false,
+        promptSaved: Boolean = false,
+        promptPercent: BigDecimal = BigDecimal("2"),
         lastBackupDate: LocalDate? = null,
         autoBackupPeriod: AutoBackupPeriod = AutoBackupPeriod.OFF,
         themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -72,6 +75,10 @@ class SettingsScreenTest {
                         onOpenNotificationSettings = { calls += "notification-settings" },
                         pinChanged = pinChanged,
                         onPinChangedShown = { calls += "pin-changed-shown" },
+                        cashFlowPromptPercent = promptPercent,
+                        onOpenCashFlowPrompt = { calls += "cash-flow-prompt" },
+                        promptSaved = promptSaved,
+                        onPromptSavedShown = { calls += "prompt-saved-shown" },
                         security = security,
                         onFingerprintChange = { calls += "fingerprint:$it" },
                         onAutoLockChange = { calls += "auto-lock:${it.name}" },
@@ -114,6 +121,7 @@ class SettingsScreenTest {
                 "Xuất dữ liệu ra CSV",
                 "Ngưỡng số liệu cũ",
                 "Nhóm tài sản",
+                "Hỏi tiền vào, ra",
                 "Giới thiệu",
                 "Phiên bản",
                 "Cấu trúc dữ liệu",
@@ -453,5 +461,25 @@ class SettingsScreenTest {
 
         assertEquals(listOf("auto-lock:FIVE_MINUTES"), calls)
         composeRule.onNodeWithText("Ngay khi rời ứng dụng").assertDoesNotExist()
+    }
+
+    @Test
+    fun theCashFlowPromptRowShowsTheThresholdAndOpensItsScreen() {
+        show(promptPercent = BigDecimal("2.5"))
+
+        composeRule
+            .onNode(hasClickAction() and hasText("Hỏi tiền vào, ra") and hasText("2,5%"))
+            .performScrollTo()
+            .performClick()
+
+        assertEquals(listOf("cash-flow-prompt"), calls)
+    }
+
+    @Test
+    fun aSavedThresholdShowsDaLuuOnce() {
+        show(promptSaved = true)
+
+        composeRule.onNodeWithText("Đã lưu").assertIsDisplayed()
+        assertEquals(listOf("prompt-saved-shown"), calls)
     }
 }

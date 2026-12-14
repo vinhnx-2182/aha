@@ -85,8 +85,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - `AppSettingsRepository` + `RoomAppSettingsRepository`: `observeCashFlowPromptPercent(): Flow<BigDecimal>` (thiếu / hỏng → 2), `setCashFlowPromptPercent(value)`.
 
 **Acceptance criteria:**
-- [ ] Biên QP6: 0,5 / 50 hợp lệ; 0,4 / 50,1 / "2,55" / chữ không hợp lệ; dòng không có → 2.
-- [ ] Lưu "2.5" rồi đọc lại ra 2,5; giá trị nằm trong backup như mọi `app_setting` (không cần sửa backup).
+- [x] Biên QP6: 0,5 / 50 hợp lệ; 0,4 / 50,1 / "2,55" / chữ không hợp lệ; dòng không có → 2.
+- [x] Lưu "2.5" rồi đọc lại ra 2,5; giá trị nằm trong backup như mọi `app_setting` (không cần sửa backup).
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.settings.*" --tests "com.aha.wealth.data.settings.*"`; cổng đầy đủ.
 
@@ -110,8 +110,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
   - QP4, QP5: Δ hoặc Δq; ngưỡng so bằng `BigDecimal` chưa làm tròn; giá trị trước 0 thì hỏi khi Δ ≠ 0 và không có %.
 
 **Acceptance criteria:**
-- [ ] Bộ A ở Q3: Sổ A Δ +10.000.000; Quỹ C đã trừ 5.000.000, Δ +3.000.000; ABC Δq +50; Tiền chờ đầu tư Δ −4.750.000; Vietcombank không hỏi.
-- [ ] Biên: 200.000.000 → 204.000.000 (đúng 2,0%) không hỏi, → 204.000.001 hỏi; giao dịch đúng ngày mốc trước (không tính), đúng ngày lượt (tính), đã huỷ (không tính); `INTEREST` không tính; giải thích hết / một phần / quá tay (đổi dấu); `QUANTITY_PRICE` chỉ đổi giá không hỏi; dòng khoá, dòng không đổi, tài sản ngoài danh mục không hỏi.
+- [x] Bộ A ở Q3: Sổ A Δ +10.000.000; Quỹ C đã trừ 5.000.000, Δ +3.000.000; ABC Δq +50; Tiền chờ đầu tư Δ −4.750.000; Vietcombank không hỏi.
+- [x] Biên: 200.000.000 → 204.000.000 (đúng 2,0%) không hỏi, → 204.000.001 hỏi; giao dịch đúng ngày mốc trước (không tính), đúng ngày lượt (tính), đã huỷ (không tính); `INTEREST` không tính; giải thích hết / một phần / quá tay (đổi dấu); `QUANTITY_PRICE` chỉ đổi giá không hỏi; dòng khoá, dòng không đổi, tài sản ngoài danh mục không hỏi.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.quickupdate.*"`; cổng đầy đủ.
 
@@ -135,10 +135,10 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - Hoàn tác dùng `CancelTransactionUseCase` có sẵn (QP12), không cần use case mới.
 
 **Acceptance criteria:**
-- [ ] Sổ A ghi nạp 8.000.000 ngày 10/12 → giá vốn 200.000.000 → 208.000.000.
-- [ ] ABC mua 50 × 95.000, phí 0, tiền có sẵn → `BUY` `amount` 4.750.000, `external_money = false`; giá vốn 8.000.000 → 12.750.000.
-- [ ] `WITHDRAW` trừ giá vốn theo tỉ lệ trên giá trị trước; `SELL` trừ theo bình quân trên số lượng trước; tài sản chưa có giá vốn vẫn ghi được.
-- [ ] Ngày 10/11/2026 cho Sổ A → lỗi ngày, không ghi. Huỷ lệnh mua → giá vốn về 8.000.000.
+- [x] Sổ A ghi nạp 8.000.000 ngày 10/12 → giá vốn 200.000.000 → 208.000.000.
+- [x] ABC mua 50 × 95.000, phí 0, tiền có sẵn → `BUY` `amount` 4.750.000, `external_money = false`; giá vốn 8.000.000 → 12.750.000.
+- [x] `WITHDRAW` trừ giá vốn theo tỉ lệ trên giá trị trước; `SELL` trừ theo bình quân trên số lượng trước; tài sản chưa có giá vốn vẫn ghi được.
+- [x] Ngày 10/11/2026 cho Sổ A → lỗi ngày, không ghi. Huỷ lệnh mua → giá vốn về 8.000.000.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.quickupdate.*"`; cổng đầy đủ.
 
@@ -159,9 +159,9 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - `QuickUpdateSummary.prompts: List<CashFlowPrompt>`; thứ tự như S8 (QP13: nền tảng, rồi giá trị). `swings` giữ tới T6.
 
 **Acceptance criteria:**
-- [ ] Bộ A ở Q3: đúng bốn câu hỏi của spec, đúng thứ tự S8.
-- [ ] Mốc trước cùng ngày với lượt và bị thay (U10): câu hỏi vẫn tính từ mốc bị thay.
-- [ ] Ngưỡng 5%: Sổ A (5,0%) không hỏi, Quỹ C (6,0%) vẫn hỏi.
+- [x] Bộ A ở Q3: đúng bốn câu hỏi của spec, đúng thứ tự S8.
+- [x] Mốc trước cùng ngày với lượt và bị thay (U10): câu hỏi vẫn tính từ mốc bị thay.
+- [x] Ngưỡng 5%: Sổ A (5,0%) không hỏi, Quỹ C (6,0%) vẫn hỏi.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.quickupdate.*"`; cổng đầy đủ.
 
@@ -175,7 +175,7 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 **Estimated scope:** S.
 
 ### Checkpoint: Domain
-- [ ] Cổng xanh; độ phủ `domain/quickupdate` ≥ 90% / 80%.
+- [x] Cổng xanh; độ phủ `domain/quickupdate` ≥ 90% / 80%.
 
 ### Phase 2: S-205
 
@@ -186,9 +186,9 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - `QuickUpdateViewModel` lưu `QuickUpdateSummary` (kèm `prompts`) vào `SavedStateHandle` (đã chốt).
 
 **Acceptance criteria:**
-- [ ] Chuyển trạng thái: hỏi → form → đã ghi → hoàn tác → hỏi; hỏi → bỏ qua; số điền sẵn đúng (Sổ A 10.000.000, ngày 10/12/2026; ABC 50 · 95.000 · 0, "Tiền mới từ ngoài vào").
-- [ ] Gõ 8.000.000 → "Phần còn lại +2.000.000"; đổi sang "Tiền có sẵn trong danh mục" → dòng tính đổi.
-- [ ] Tạo lại ViewModel với cùng `SavedStateHandle` → câu hỏi và trạng thái giữ nguyên.
+- [x] Chuyển trạng thái: hỏi → form → đã ghi → hoàn tác → hỏi; hỏi → bỏ qua; số điền sẵn đúng (Sổ A 10.000.000, ngày 10/12/2026; ABC 50 · 95.000 · 0, "Tiền mới từ ngoài vào").
+- [x] Gõ 8.000.000 → "Phần còn lại +2.000.000"; đổi sang "Tiền có sẵn trong danh mục" → dòng tính đổi.
+- [x] Tạo lại ViewModel với cùng `SavedStateHandle` → câu hỏi và trạng thái giữ nguyên.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*"`; cổng đầy đủ.
 
@@ -211,9 +211,9 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - Gỡ `BigSwing.kt`, `BigSwingCard.kt`, `BigSwingViewModel.kt`, `RecordSwingAsCashFlowUseCase.kt`, `QuickUpdateSummary.swings`, chuỗi `big_swing_*` và năm file test của chúng (chuyển các ca còn đúng sang test mới).
 
 **Acceptance criteria:**
-- [ ] UI bộ A: dòng Sổ A, Quỹ C ("Đã trừ 5.000.000 ₫ bạn ghi nạp ngày 15/11. Phần còn lại: +3.000.000 ₫."), Tiền chờ đầu tư ("Có phải bạn rút tiền ra ngoài?"); không có dòng Vietcombank, Sổ D, Vàng, Căn hộ.
-- [ ] Form Sổ A: gõ 8.000.000 → "Phần còn lại +2.000.000 ₫ sẽ tính là kiếm được."; "Ghi nạp" → "✓ Đã ghi nạp 8.000.000 ₫"; ngày 10/11 → "Chọn ngày sau 10/11/2026 (lần định giá trước) và không sau ngày cập nhật."
-- [ ] "Không phải" làm dòng biến mất. `grep -rn "BigSwing" app/src` trả rỗng.
+- [x] UI bộ A: dòng Sổ A, Quỹ C ("Đã trừ 5.000.000 ₫ bạn ghi nạp ngày 15/11. Phần còn lại: +3.000.000 ₫."), Tiền chờ đầu tư ("Có phải bạn rút tiền ra ngoài?"); không có dòng Vietcombank, Sổ D, Vàng, Căn hộ.
+- [x] Form Sổ A: gõ 8.000.000 → "Phần còn lại +2.000.000 ₫ sẽ tính là kiếm được."; "Ghi nạp" → "✓ Đã ghi nạp 8.000.000 ₫"; ngày 10/11 → "Chọn ngày sau 10/11/2026 (lần định giá trước) và không sau ngày cập nhật."
+- [x] "Không phải" làm dòng biến mất. `grep -rn "BigSwing" app/src` trả rỗng.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*" --tests "com.aha.wealth.domain.quickupdate.*"`; cổng đầy đủ.
 
@@ -236,9 +236,9 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - `PromptForm.kt` (mới) nếu cần tách phần ô nhập dùng chung.
 
 **Acceptance criteria:**
-- [ ] ABC: form điền sẵn 50 · 95.000 · 0 · 10/12/2026, "Thành tiền 4.750.000 ₫ · tính là nạp"; chọn "Tiền có sẵn trong danh mục" → "… · mua bên trong danh mục, không tính là nạp"; "Ghi lệnh mua" → "✓ Đã ghi mua 50 cp".
-- [ ] Bán: lựa chọn mặc định "Giữ trong danh mục", câu gợi ý "Không phải bán". Bán quá số lượng trước chỉ cảnh báo.
-- [ ] "Hoàn tác" → dòng về câu hỏi với số điền sẵn ban đầu.
+- [x] ABC: form điền sẵn 50 · 95.000 · 0 · 10/12/2026, "Thành tiền 4.750.000 ₫ · tính là nạp"; chọn "Tiền có sẵn trong danh mục" → "… · mua bên trong danh mục, không tính là nạp"; "Ghi lệnh mua" → "✓ Đã ghi mua 50 cp".
+- [x] Bán: lựa chọn mặc định "Giữ trong danh mục", câu gợi ý "Không phải bán". Bán quá số lượng trước chỉ cảnh báo.
+- [x] "Hoàn tác" → dòng về câu hỏi với số điền sẵn ban đầu.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*"`; cổng đầy đủ.
 
@@ -254,7 +254,7 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 **Estimated scope:** M.
 
 ### Checkpoint: S-205
-- [ ] Cổng xanh; không còn `BigSwing`; S-205 đủ hai loại dòng.
+- [x] Cổng xanh; không còn `BigSwing`; S-205 đủ hai loại dòng.
 
 ### Phase 3: Cài đặt
 
@@ -266,8 +266,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - `presentation/settings/cashflowprompt/CashFlowPromptScreen.kt`, `CashFlowPromptViewModel` → đặt tên `CashFlowPromptSettingsViewModel` để khác ViewModel của S-205: đoạn mở đầu, ô "Hỏi khi giá trị thay đổi quá" hậu tố "%", lỗi "Nhập một số từ 0,5 đến 50." (kiểm khi Lưu, sau đó kiểm ngay khi sửa), hai dòng phụ, "Lưu" → về S-S1, snackbar "Đã lưu"; "Bỏ thay đổi?" khi thoát lúc đã sửa.
 
 **Acceptance criteria:**
-- [ ] S-S1 hiện "Hỏi tiền vào, ra · 2%"; sau khi lưu "5" hiện "5%".
-- [ ] S-206: ô hiện "2"; "0,4" → lỗi; "Bỏ thay đổi?" khi thoát; snackbar "Đã lưu".
+- [x] S-S1 hiện "Hỏi tiền vào, ra · 2%"; sau khi lưu "5" hiện "5%".
+- [x] S-206: ô hiện "2"; "0,4" → lỗi; "Bỏ thay đổi?" khi thoát; snackbar "Đã lưu".
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.*"`; cổng đầy đủ.
 
@@ -299,8 +299,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 - Kiểm trên máy thật, sáng và tối: S-205 (hai loại dòng, form, lỗi, "Hoàn tác"), S-206. Bật `stay awake` khi test, tắt khi xong; sao lưu DB trước, khôi phục sau.
 
 **Acceptance criteria:**
-- [ ] Luồng xanh; không thêm `Log.`; `grep -rn "BigSwing" app/src` rỗng.
-- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy.
+- [x] Luồng xanh; không thêm `Log.`; `grep -rn "BigSwing" app/src` rỗng.
+- [ ] Mọi Success Criteria có test hoặc đã kiểm trên máy. Còn thiếu: kiểm S-205, S-206 trên máy thật, sáng và tối.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy.
 
@@ -345,3 +345,4 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T9
 
 **Đã chốt với chủ sản phẩm (2026-12-11):**
 1. **Lưu kết quả lượt qua process death:** `QuickUpdateViewModel` lưu `QuickUpdateSummary` (kèm câu hỏi) vào `SavedStateHandle` qua một codec, như draft S8; trạng thái từng dòng cũng ở `SavedStateHandle` (QP13).
+2. **Đơn vị ở dòng số lượng × giá (2026-12-13):** `{đơn vị}` dùng nhãn đơn vị sẵn có của tài sản (`asset_unit_*`), nên cổ phiếu hiện "cổ phiếu" chứ không phải "cp" như ví dụ trong spec và bản mẫu ("Bạn mua thêm 50 cổ phiếu?", "✓ Đã ghi mua 50 cổ phiếu").

@@ -16,6 +16,7 @@ import com.aha.wealth.domain.reminder.NotificationAccess
 import com.aha.wealth.domain.reminder.NotificationPrompt
 import com.aha.wealth.domain.reminder.ReminderScheduler
 import com.aha.wealth.domain.settings.AppSettingsRepository
+import com.aha.wealth.domain.settings.CashFlowPromptPercent
 import com.aha.wealth.domain.settings.ThemeMode
 import com.aha.wealth.domain.settings.ThemeSettings
 import com.aha.wealth.domain.settings.UpdateReminderDays
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -71,6 +73,12 @@ class SettingsViewModel @Inject constructor(
                 SharingStarted.Eagerly,
                 ReminderRow(UpdateReminderDays.DEFAULT, notificationsAllowed.value),
             )
+
+    /** F-103: the threshold on the right of the "Hỏi tiền vào, ra" row; it changes in S-206, behind Settings. */
+    val cashFlowPromptPercent: StateFlow<BigDecimal> =
+        settings
+            .observeCashFlowPromptPercent()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, CashFlowPromptPercent.DEFAULT)
 
     /** R10: the "Giao diện" row; the same state the app's theme reads, so a save shows at once. */
     val themeMode: StateFlow<ThemeMode> = theme.themeMode

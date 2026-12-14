@@ -16,6 +16,7 @@ import com.aha.wealth.presentation.lock.BiometricPromptLauncher
 import com.aha.wealth.presentation.lock.FakeBiometricAvailability
 import com.aha.wealth.presentation.lock.FakeSystemBiometricPrompt
 import com.aha.wealth.testing.MainDispatcherRule
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,6 +24,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -240,4 +242,15 @@ class SettingsViewModelTest {
 
         assertEquals(ThemeMode.DARK, theme.themeMode.value)
     }
+
+    @Test
+    fun theCashFlowPromptRowFollowsTheSavedThreshold() =
+        runTest {
+            val settings = InMemoryAppSettingsRepository()
+            val viewModel = newViewModel(settings = settings)
+
+            assertEquals(BigDecimal("2"), viewModel.cashFlowPromptPercent.first())
+            settings.setCashFlowPromptPercent(BigDecimal("5"))
+            assertEquals(BigDecimal("5"), viewModel.cashFlowPromptPercent.first { it == BigDecimal("5") })
+        }
 }

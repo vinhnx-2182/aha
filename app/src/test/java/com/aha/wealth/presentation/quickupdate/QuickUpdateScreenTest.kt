@@ -24,7 +24,6 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.input.ImeAction
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.testToday
-import com.aha.wealth.domain.quickupdate.BigSwing
 import com.aha.wealth.domain.quickupdate.Progress
 import com.aha.wealth.domain.quickupdate.QuickUpdateRow
 import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
@@ -394,7 +393,7 @@ class QuickUpdateScreenTest {
     }
 
     @Test
-    fun theBackupLineSitsBetweenTheSwingsAndDone() {
+    fun theBackupLineSitsBetweenTheTotalAndDone() {
         show(saved(), BackupReminder(null) {})
 
         val backup =
@@ -424,24 +423,22 @@ class QuickUpdateScreenTest {
     }
 
     @Test
-    fun aBigSwingIsAskedBelowTheTotal() {
-        val swing =
-            BigSwing(
-                "fund-b",
-                "Quỹ mở B",
-                BigDecimal("50000000"),
-                BigDecimal("70000000"),
-                BigDecimal("20000000"),
-                BigDecimal("40.0"),
-            )
-        show(
-            QuickUpdateUiState.Saved(
-                QuickUpdateSummary(testToday, 1, 0, BigDecimal("50000000"), BigDecimal("70000000"), listOf(swing)),
-            ),
-        )
+    fun theCashFlowQuestionsAreAskedBelowTheTotal() {
+        show(QuickUpdateUiState.Saved(promptSummary))
 
-        composeRule.onNodeWithText("Giá trị thay đổi lớn").assertExists()
-        composeRule.onNodeWithText("Ghi nạp 20.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("Có tiền vào hoặc ra không?").assertExists()
+        composeRule.onNodeWithText("Ghi nạp 10.000.000\u00A0₫").assertExists()
+        val total =
+            composeRule
+                .onNodeWithText("Tổng tài sản")
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        val question =
+            composeRule
+                .onNodeWithText("Có tiền vào hoặc ra không?")
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        assertTrue(total < question)
     }
 
     @Test
