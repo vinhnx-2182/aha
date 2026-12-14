@@ -4,9 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.aha.wealth.domain.analytics.ObserveGainUseCase
 import com.aha.wealth.domain.analytics.ObserveUpdateDaysUseCase
+import com.aha.wealth.domain.analytics.holding.ObserveHoldingsReportUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
-import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
@@ -15,7 +15,6 @@ import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.portfolio.ObservePortfolioLedgerUseCase
 import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
 import com.aha.wealth.domain.report.ObserveCashFlowReportUseCase
-import com.aha.wealth.domain.report.ObserveCostValueReportUseCase
 import com.aha.wealth.domain.report.ReportPeriod
 import com.aha.wealth.domain.report.ReportSampleTransactions
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
@@ -53,14 +52,6 @@ class ReportsViewModelTest {
                 testZone,
                 dispatcher,
             )
-        val observeAssets =
-            ObserveAssetsUseCase(
-                assets,
-                InMemoryPlatformRepository(listOf(testPlatform("tcbs", "TCBS"), testPlatform())),
-                InMemoryAssetCategoryRepository(),
-                fixedAssetClock,
-                testZone,
-            )
         val ledger =
             ObservePortfolioLedgerUseCase(
                 InMemoryAssetCategoryRepository(),
@@ -75,7 +66,7 @@ class ReportsViewModelTest {
             ObserveGainUseCase(ledger, fixedAssetClock, testZone, dispatcher),
             ObserveUpdateDaysUseCase(quickUpdates),
             ObserveCashFlowReportUseCase(ledger, fixedAssetClock, testZone, dispatcher),
-            ObserveCostValueReportUseCase(observeAssets, dispatcher),
+            ObserveHoldingsReportUseCase(ledger, fixedAssetClock, testZone, dispatcher),
             fixedAssetClock,
             testZone,
         )
@@ -87,7 +78,7 @@ class ReportsViewModelTest {
             viewModel().uiState.test {
                 assertNull(awaitItem().cashFlow)
                 val state = awaitItem()
-                assertEquals(BigDecimal("10000000"), state.costValue!!.total!!.gain)
+                assertEquals(BigDecimal("10000000"), state.holdings!!.unrealized)
                 val report = state.cashFlow!!
                 assertEquals(ReportPeriod.SIX_MONTHS, report.period)
                 assertEquals(6, report.months.size)
@@ -118,7 +109,7 @@ class ReportsViewModelTest {
 
                 assets.addValuation(sampleValuation("fund-b", "40000000", date = testToday).copy(id = "v-new"), null)
 
-                assertEquals(BigDecimal("0"), awaitItem().costValue!!.total!!.gain)
+                assertEquals(BigDecimal("0"), awaitItem().holdings!!.unrealized)
             }
         }
 

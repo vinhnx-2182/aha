@@ -10,10 +10,10 @@ import com.aha.wealth.domain.analytics.ObserveUpdateDaysUseCase
 import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.analytics.PeriodResolution
 import com.aha.wealth.domain.analytics.PeriodResolver
+import com.aha.wealth.domain.analytics.holding.HoldingsReport
+import com.aha.wealth.domain.analytics.holding.ObserveHoldingsReportUseCase
 import com.aha.wealth.domain.report.CashFlowReport
-import com.aha.wealth.domain.report.CostValueReport
 import com.aha.wealth.domain.report.ObserveCashFlowReportUseCase
-import com.aha.wealth.domain.report.ObserveCostValueReportUseCase
 import com.aha.wealth.domain.report.ReportPeriod
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,13 +35,13 @@ private const val ANALYSIS_PERIOD_KEY = "analysisPeriod"
 /** H-S2; a null report or [gain] is still loading, and a null [customPeriod] means S-204 is closed. */
 data class ReportsUiState(
     val cashFlow: CashFlowReport? = null,
-    val costValue: CostValueReport? = null,
+    val holdings: HoldingsReport? = null,
     val analysisPeriod: PeriodChoice = PeriodChoice.LastUpdate,
     val gain: GainResult? = null,
     val customPeriod: CustomPeriodDraft? = null,
 )
 
-/** S-202 and S-204: the analysis period and what it earned, the cash flow of 6 or 12 months, and cost against value. */
+/** S-202 and S-204: the analysis period and what it earned, the cash flow of 6 or 12 months, and S-209 (F-106). */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ReportsViewModel @Inject constructor(
@@ -49,7 +49,7 @@ class ReportsViewModel @Inject constructor(
     observeGain: ObserveGainUseCase,
     observeUpdateDays: ObserveUpdateDaysUseCase,
     private val observeCashFlow: ObserveCashFlowReportUseCase,
-    private val observeCostValue: ObserveCostValueReportUseCase,
+    private val observeHoldings: ObserveHoldingsReportUseCase,
     private val clock: Clock,
     private val zoneId: ZoneId,
 ) : ViewModel() {
@@ -72,10 +72,10 @@ class ReportsViewModel @Inject constructor(
 
     val uiState: StateFlow<ReportsUiState> =
         combine(
-            combine(period.flatMapLatest { observeCashFlow(it) }, observeCostValue(), ::Pair),
+            combine(period.flatMapLatest { observeCashFlow(it) }, observeHoldings(), ::Pair),
             combine(analysisPeriod, observeGain(analysisPeriod), customPeriod, ::Triple),
-        ) { (cashFlow, costValue), (choice, gain, custom) ->
-            ReportsUiState(cashFlow, costValue, choice, gain, custom)
+        ) { (cashFlow, holdings), (choice, gain, custom) ->
+            ReportsUiState(cashFlow, holdings, choice, gain, custom)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReportsUiState())
 
     fun onPeriodChange(period: ReportPeriod) {

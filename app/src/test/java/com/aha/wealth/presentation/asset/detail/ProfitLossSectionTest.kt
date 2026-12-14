@@ -123,17 +123,17 @@ class ProfitLossSectionTest {
     fun theXyzExampleShowsEveryLineOfTheSpec() {
         show(figures)
 
-        text("2.000 cổ phiếu × 49.000 ₫ · định giá 10/12/2026 · nhập tay").assertIsDisplayed()
+        text("2.000 cổ phiếu × 49.000\u00A0₫ · định giá 10/12/2026 · nhập tay").assertIsDisplayed()
         text("Lãi / lỗ").performScrollTo().assertIsDisplayed()
         text("Chưa thực hiện (đang giữ)").performScrollTo().assertIsDisplayed()
-        text("▲ +12.000.000 ₫").performScrollTo().assertIsDisplayed()
+        text("▲ +12.000.000\u00A0₫").performScrollTo().assertIsDisplayed()
         text("(+14,0%)").performScrollTo().assertIsDisplayed()
         text("Giá vốn còn lại").performScrollTo().assertIsDisplayed()
-        text("86.000.000 ₫").performScrollTo().assertIsDisplayed()
+        text("86.000.000\u00A0₫").performScrollTo().assertIsDisplayed()
         text("Giá vốn bình quân").performScrollTo().assertIsDisplayed()
-        text("43.000 ₫ / cổ phiếu").performScrollTo().assertIsDisplayed()
+        text("43.000\u00A0₫ / cổ phiếu").performScrollTo().assertIsDisplayed()
         text("Đã thực hiện (từ lệnh bán)").performScrollTo().assertIsDisplayed()
-        text("▲ +3.500.000 ₫").performScrollTo().assertIsDisplayed()
+        text("▲ +3.500.000\u00A0₫").performScrollTo().assertIsDisplayed()
         text(
             "Đã thực hiện = tiền bán thực nhận − giá vốn của số cổ phiếu đã bán. 1 lệnh bán: 500 cổ phiếu ngày " +
                 "15/08/2026.",
@@ -163,7 +163,7 @@ class ProfitLossSectionTest {
     fun aLossIsWrittenWithItsArrowAndSignAndNoSaleGivesADash() {
         show(figures.copy(unrealized = BigDecimal("-1000000"), percent = BigDecimal("-2.0"), realized = noSale))
 
-        text("▼ −1.000.000 ₫").performScrollTo().assertIsDisplayed()
+        text("▼ −1.000.000\u00A0₫").performScrollTo().assertIsDisplayed()
         text("(−2,0%)").performScrollTo().assertIsDisplayed()
         text("—").performScrollTo().assertIsDisplayed()
         assertEquals(0, count("Đã thực hiện = ", substring = true))
@@ -209,7 +209,7 @@ class ProfitLossSectionTest {
 
         text("Chưa có giá vốn. Thêm giá vốn để thấy lãi / lỗ của tài sản này.").performScrollTo().assertIsDisplayed()
         text("Đã thực hiện (từ lệnh bán)").performScrollTo().assertIsDisplayed()
-        text("▲ +3.500.000 ₫").performScrollTo().assertIsDisplayed()
+        text("▲ +3.500.000\u00A0₫").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -218,7 +218,7 @@ class ProfitLossSectionTest {
         show(figures.copy(unrealized = null, percent = null, averageCost = null), stopped)
 
         text("Đã thực hiện (từ lệnh bán)").performScrollTo().assertIsDisplayed()
-        text("▲ +3.500.000 ₫").performScrollTo().assertIsDisplayed()
+        text("▲ +3.500.000\u00A0₫").performScrollTo().assertIsDisplayed()
         assertEquals(0, count("Chưa thực hiện (đang giữ)"))
         assertEquals(0, count("Giá vốn còn lại"))
         assertEquals(0, count("Thêm giá vốn"))

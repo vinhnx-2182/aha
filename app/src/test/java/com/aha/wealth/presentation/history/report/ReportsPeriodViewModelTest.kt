@@ -7,16 +7,13 @@ import com.aha.wealth.domain.analytics.ObserveUpdateDaysUseCase
 import com.aha.wealth.domain.analytics.PeriodChoice
 import com.aha.wealth.domain.analytics.PeriodGap
 import com.aha.wealth.domain.analytics.PeriodResolution
-import com.aha.wealth.domain.asset.ObserveAssetsUseCase
+import com.aha.wealth.domain.analytics.holding.ObserveHoldingsReportUseCase
 import com.aha.wealth.domain.asset.fixedAssetClock
-import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
-import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.portfolio.ObservePortfolioLedgerUseCase
 import com.aha.wealth.domain.portfolio.PortfolioFixtureA
 import com.aha.wealth.domain.report.ObserveCashFlowReportUseCase
-import com.aha.wealth.domain.report.ObserveCostValueReportUseCase
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -45,20 +42,12 @@ class ReportsPeriodViewModelTest {
                 PortfolioFixtureA.zone,
                 dispatcher,
             )
-        val observeAssets =
-            ObserveAssetsUseCase(
-                seeded.assets,
-                InMemoryPlatformRepository(listOf(testPlatform())),
-                seeded.categories,
-                fixedAssetClock,
-                testZone,
-            )
         return ReportsViewModel(
             savedState,
             ObserveGainUseCase(ledger, fixedAssetClock, testZone, dispatcher),
             ObserveUpdateDaysUseCase(seeded.quickUpdates),
             ObserveCashFlowReportUseCase(ledger, fixedAssetClock, testZone, dispatcher),
-            ObserveCostValueReportUseCase(observeAssets, dispatcher),
+            ObserveHoldingsReportUseCase(ledger, fixedAssetClock, testZone, dispatcher),
             fixedAssetClock,
             testZone,
         )

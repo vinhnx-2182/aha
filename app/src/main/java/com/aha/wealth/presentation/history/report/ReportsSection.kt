@@ -72,7 +72,7 @@ fun ReportsSection(
             item(key = "gain") { GainCard(gain, actions.onOpenCalculation) }
             item(key = "dataStatus") { DataStatusCard(gain, actions.onOpenCalculation, actions.onOpenCategories) }
         }
-        state.costValue?.let { report -> item(key = "costValue") { CostValueCard(report, actions.onOpenAsset) } }
+        state.holdings?.let { report -> item(key = "holdings") { HoldingsProfitLossCard(report, actions.onOpenAsset) } }
         state.cashFlow?.let { report -> item(key = "cashFlow") { CashFlowCard(report, actions.onPeriodChange) } }
     }
     state.customPeriod?.let { draft ->

@@ -157,9 +157,9 @@ Critical path: T1 → T2 → T4 → T5
 - Gỡ `CostValueReport`, `ObserveCostValueReportUseCase`, `CostValueCard`, `CostValueRows` và test; chuyển phần dùng lại được.
 
 **Acceptance criteria:**
-- [ ] Bộ A: đúng dòng phụ, hai tổng, ba nhóm và số như Success Criteria; không có dòng "đã ngừng".
-- [ ] Thẻ "Giá vốn và giá trị hiện tại" không còn; `grep -rn "CostValue" app/src` rỗng.
-- [ ] Ẩn số tiền: "+11,8%" vẫn hiện, số tiền "•••". DS4 của thẻ trạng thái ghi "Ảnh hưởng: Lãi / lỗ theo tài sản."
+- [x] Bộ A: đúng dòng phụ, hai tổng, ba nhóm và số như Success Criteria; không có dòng "đã ngừng".
+- [x] Thẻ "Giá vốn và giá trị hiện tại" không còn; `grep -rn "CostValue" app/src` rỗng.
+- [x] Ẩn số tiền: "+11,8%" vẫn hiện, số tiền "•••". DS4 của thẻ trạng thái ghi "Ảnh hưởng: Lãi / lỗ theo tài sản."
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.*" --tests "com.aha.wealth.domain.*"`; cổng đầy đủ.
 
@@ -175,7 +175,7 @@ Critical path: T1 → T2 → T4 → T5
 **Estimated scope:** L (vì phần gỡ). Phần thêm mới là M.
 
 ### Checkpoint: Màn hình
-- [ ] Cổng xanh; không còn `CostValue`.
+- [x] Cổng xanh; không còn `CostValue`.
 
 ### Phase 3: Nghiệm thu
 

@@ -10,7 +10,7 @@ import com.aha.wealth.presentation.history.report.ReportsViewModel
 import java.time.LocalDate
 
 /**
- * The history tab: H-S1 and H-S2. H-S2's cost table opens S7 through [onOpenAsset] and its gain opens S-203 through
+ * The history tab: H-S1 and H-S2. H-S2's S-209 card opens S7 through [onOpenAsset] and its gain opens S-203 through
  * [onOpenCalculation]; its data status opens S8 through [onOpenCategories]. [showAssetId] comes from S7's "Xem tất cả" and [showReports] from S-201's card; each is handed
  * back through [onAssetShown] or [onReportsShown] once applied.
  */

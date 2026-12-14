@@ -91,10 +91,10 @@ class ReportsAcceptanceFlowTest {
         waitFor("Dòng tiền nạp và rút")
     }
 
-    /** The cost card sits below the cash-flow card; scrolled to so the lazy list composes it. */
-    private fun showCostTable() {
-        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Giá vốn và giá trị hiện tại"))
-        waitFor("Tổng")
+    /** S-209 (F-106) sits below the gain card; scrolled to so the lazy list composes it. */
+    private fun showHoldings() {
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Lãi / lỗ theo tài sản"))
+        waitFor("Chưa thực hiện")
     }
 
     private fun openAsset(name: String) {
@@ -105,7 +105,7 @@ class ReportsAcceptanceFlowTest {
     }
 
     @Test
-    fun theSixMonthsAndTheCostTableShowTheSpecTotals() {
+    fun theSixMonthsAndTheHoldingsShowTheSpecTotals() {
         openReports()
 
         waitFor("+59.013.500\u00A0₫")
@@ -114,11 +114,10 @@ class ReportsAcceptanceFlowTest {
         val since = YearMonth.now().minusMonths(2).format(month)
         composeRule.onNodeWithText("Có dữ liệu từ $since, khi bắt đầu ghi giao dịch").assertExists()
 
-        showCostTable()
-        composeRule.onNodeWithText("+6,3%").assertExists()
-        composeRule.onNodeWithText("+11,1%").assertExists()
+        showHoldings()
+        composeRule.onNodeWithText("+5.000.000\u00A0₫ (+6,3%)").assertExists()
+        composeRule.onNodeWithText("+5.000.000\u00A0₫ (+11,1%)").assertExists()
         composeRule.onNodeWithText("+10.000.000\u00A0₫").assertExists()
-        composeRule.onNodeWithText("+8,0%").assertExists()
     }
 
     @Test
@@ -161,7 +160,7 @@ class ReportsAcceptanceFlowTest {
     }
 
     @Test
-    fun stoppingFptTakesItOutOfTheCostTable() {
+    fun stoppingFptTakesItOutOfTheHoldings() {
         openAsset("FPT")
         composeRule.onNodeWithContentDescription("Thêm lựa chọn").performClick()
         composeRule.onNodeWithText("Ngừng theo dõi").performClick()
@@ -170,18 +169,17 @@ class ReportsAcceptanceFlowTest {
         pressBack()
 
         openReports()
-        showCostTable()
-        waitFor("1 / 2 tài sản đang theo dõi có giá vốn")
+        showHoldings()
+        waitFor("1 / 1 tài sản trong danh mục có giá vốn.", substring = true)
         composeRule.onNodeWithText("Cổ phiếu").assertDoesNotExist()
-        composeRule.onNodeWithText("+8,0%").assertDoesNotExist()
-        // "Quỹ mở" and "Tổng" now read the same.
-        composeRule.onAllNodesWithText("+11,1%").assertCountEquals(2)
+        composeRule.onNodeWithText("(+6,3%)", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("+5.000.000\u00A0₫ (+11,1%)").assertExists()
     }
 
     @Test
-    fun anAssetOpenedFromTheTableReturnsToTheReports() {
+    fun anAssetOpenedFromTheHoldingsReturnsToTheReports() {
         openReports()
-        showCostTable()
+        showHoldings()
         composeRule.onNodeWithText("Quỹ mở").performClick()
         waitFor("Quỹ mở B")
         composeRule.onNodeWithText("Quỹ mở B").performClick()

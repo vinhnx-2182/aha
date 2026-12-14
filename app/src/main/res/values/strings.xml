@@ -867,12 +867,19 @@
     <string name="report_month_hide">Ẩn từng tháng</string>
     <string name="report_month_line">%1$s · Nạp %2$s · Rút %3$s · Ròng %4$s</string>
     <string name="report_month_none">%1$s · Không có nạp / rút</string>
-    <string name="report_cost_title">Giá vốn và giá trị hiện tại</string>
-    <string name="report_cost_note">Chỉ gồm tài sản đang theo dõi có giá vốn. Lãi/lỗ là ước tính, theo mốc định giá gần nhất.</string>
-    <string name="report_cost_count">%1$d / %2$d tài sản đang theo dõi có giá vốn</string>
-    <string name="report_cost_line">Vốn %1$s · Giá trị %2$s</string>
-    <string name="report_cost_total">Tổng</string>
-    <string name="report_cost_empty">Chưa có tài sản nào có giá vốn. Thêm giá vốn khi sửa tài sản để thấy lãi/lỗ ước tính.</string>
+    <!-- S-209 of F-106 -->
+    <string name="holdings_title">Lãi / lỗ theo tài sản</string>
+    <string name="holdings_note">Tính từ lúc mua, theo giá vốn bình quân. Không theo kỳ đang chọn. %1$d / %2$d tài sản trong danh mục có giá vốn.</string>
+    <string name="holdings_unrealized">Chưa thực hiện</string>
+    <string name="holdings_realized">Đã thực hiện</string>
+    <string name="holdings_cost_value">Vốn %1$s · Giá trị %2$s</string>
+    <string name="holdings_gain_percent">%1$s (%2$s)</string>
+    <string name="holdings_realized_short">Đã TH %1$s</string>
+    <string name="holdings_average_cost">Bình quân %1$s / %2$s</string>
+    <string name="holdings_cost">Vốn %1$s</string>
+    <string name="holdings_transfer">Có chuyển nội bộ, kiểm lại giá vốn</string>
+    <string name="holdings_stopped">Tài sản đã ngừng theo dõi · Đã TH %1$s</string>
+    <string name="holdings_empty">Chưa có tài sản nào trong danh mục có giá vốn. Thêm giá vốn khi sửa tài sản để thấy lãi / lỗ.</string>
     <string name="analysis_period_title">Kỳ</string>
     <string name="analysis_period_group">Chọn kỳ</string>
     <string name="analysis_period_last">Lần trước</string>
