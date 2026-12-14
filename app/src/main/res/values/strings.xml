@@ -901,7 +901,7 @@
     <string name="data_status_title">Độ tin cậy của số liệu</string>
     <string name="data_status_empty">Không thấy vấn đề nào với số liệu của kỳ này.</string>
     <string name="data_status_metric_gain">Kiếm được</string>
-    <string name="data_status_metric_cost_table">bảng giá vốn bên dưới</string>
+    <string name="data_status_metric_holdings">Lãi / lỗ theo tài sản</string>
     <string name="data_status_stale_end">%1$s%% giá trị đang là số liệu cũ</string>
     <string name="data_status_stale_start">%1$s%% giá trị đầu kỳ là số liệu cũ</string>
     <string name="data_status_stale_end_detail">%1$d tài sản quá ngưỡng của nhóm. Số cuối kỳ có thể lệch giá thật. Ảnh hưởng: %2$s.</string>

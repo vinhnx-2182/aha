@@ -74,7 +74,7 @@ class DataStatusCardTest {
             .onNodeWithText("Giá trị ban đầu tính là nạp, giá trị lúc ngừng tính là rút. Xem trong \"Xem cách tính\".")
             .assertIsDisplayed()
         composeRule.onNodeWithText(costMain).assertIsDisplayed()
-        composeRule.onNodeWithText("Không ảnh hưởng Kiếm được. Ảnh hưởng: bảng giá vốn bên dưới.").assertIsDisplayed()
+        composeRule.onNodeWithText("Không ảnh hưởng Kiếm được. Ảnh hưởng: Lãi / lỗ theo tài sản.").assertIsDisplayed()
         composeRule.onNodeWithText(excludedMain).assertIsDisplayed()
         composeRule.onNodeWithText(excludedSub).assertIsDisplayed()
         val tops = listOf(staleMain, startedMain, costMain, excludedMain).map(::top)

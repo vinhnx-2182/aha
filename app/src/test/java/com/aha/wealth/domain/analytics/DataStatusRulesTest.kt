@@ -232,6 +232,6 @@ class DataStatusRulesTest {
     fun theAffectedFiguresAreTheOnesTheAppHas() {
         assertEquals(listOf(AffectedMetric.GAIN), DataStatusRules.staleAffects)
         assertEquals(listOf(AffectedMetric.GAIN), DataStatusRules.startedOrStoppedAffects)
-        assertEquals(listOf(AffectedMetric.COST_TABLE), DataStatusRules.withoutCostAffects)
+        assertEquals(listOf(AffectedMetric.HOLDINGS), DataStatusRules.withoutCostAffects)
     }
 }

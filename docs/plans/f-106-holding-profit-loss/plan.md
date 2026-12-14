@@ -97,9 +97,9 @@ Critical path: T1 → T2 → T4 → T5
 - `AffectedMetric`: DS4 đổi sang `HOLDINGS`.
 
 **Acceptance criteria:**
-- [ ] Bộ A: "3 / 6"; tổng chưa thực hiện +11.500.000, đã thực hiện `null`; nhóm theo thứ tự Tiền gửi (208 / 210, +1,0%), Quỹ mở (50 / 58, +16,0%), Cổ phiếu (12,75 / 14,25, +11,8%); không có phần "đã ngừng".
-- [ ] Tài sản đã ngừng có lệnh bán: tổng đã thực hiện gồm nó, nằm ở phần "đã ngừng", không ở nhóm.
-- [ ] Ngừng theo dõi một tài sản → `Flow` phát lại, tài sản chuyển xuống phần "đã ngừng" (nếu có lệnh bán).
+- [x] Bộ A: "3 / 6"; tổng chưa thực hiện +11.500.000, đã thực hiện `null`; nhóm theo thứ tự Tiền gửi (208 / 210, +1,0%), Quỹ mở (50 / 58, +16,0%), Cổ phiếu (12,75 / 14,25, +11,8%); không có phần "đã ngừng".
+- [x] Tài sản đã ngừng có lệnh bán: tổng đã thực hiện gồm nó, nằm ở phần "đã ngừng", không ở nhóm.
+- [x] Ngừng theo dõi một tài sản → `Flow` phát lại, tài sản chuyển xuống phần "đã ngừng" (nếu có lệnh bán).
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.analytics.*"`; Kover; cổng đầy đủ.
 

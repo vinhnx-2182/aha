@@ -16,7 +16,7 @@ internal object DataStatusRules {
     /** DS9: the figures each kind of item touches, among the ones the app has. */
     val staleAffects = listOf(AffectedMetric.GAIN)
     val startedOrStoppedAffects = listOf(AffectedMetric.GAIN)
-    val withoutCostAffects = listOf(AffectedMetric.COST_TABLE)
+    val withoutCostAffects = listOf(AffectedMetric.HOLDINGS)
 
     fun of(
         ledger: PortfolioLedger,

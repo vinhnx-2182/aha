@@ -48,7 +48,7 @@ private fun affects(metrics: List<AffectedMetric>): String =
             stringResource(
                 when (it) {
                     AffectedMetric.GAIN -> R.string.data_status_metric_gain
-                    AffectedMetric.COST_TABLE -> R.string.data_status_metric_cost_table
+                    AffectedMetric.HOLDINGS -> R.string.data_status_metric_holdings
                 },
             )
         }.joinToString(", ")
