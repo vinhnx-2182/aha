@@ -2,18 +2,23 @@ package com.aha.wealth.presentation.quickupdate
 
 import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.sequentialIds
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.quickupdate.PromptAnswer
 import com.aha.wealth.domain.quickupdate.RecordPromptAnswerUseCase
+import com.aha.wealth.domain.transaction.AssetTransaction
 import com.aha.wealth.domain.transaction.CancelTransactionUseCase
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
+import com.aha.wealth.domain.transaction.TransactionRepository
 import com.aha.wealth.domain.transaction.TransactionStatus
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.domain.transaction.sampleValuation
 import com.aha.wealth.testing.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -231,5 +236,44 @@ class CashFlowPromptViewModelTest {
             assertEquals(PromptState.Dismissed, again.stateOf(fundCPrompt, promptUpdateDate))
             assertEquals(PromptState.Editing(typed), again.stateOf(waitingCashPrompt, promptUpdateDate))
             assertEquals(PromptState.Editing(trade), again.stateOf(abcPrompt, promptUpdateDate))
+        }
+
+    /** Holds every new transaction until [open] completes, so a second tap lands while the first is still saving. */
+    private class GatedTransactions(
+        private val real: TransactionRepository,
+    ) : TransactionRepository by real {
+        val open = CompletableDeferred<Unit>()
+
+        override suspend fun record(
+            transaction: AssetTransaction,
+            assetCostBasis: BigDecimal?,
+            valuation: Valuation?,
+            replacingValuationId: String?,
+        ) {
+            open.await()
+            real.record(transaction, assetCostBasis, valuation, replacingValuationId)
+        }
+    }
+
+    private fun viewModelOver(gated: TransactionRepository) =
+        CashFlowPromptViewModel(
+            handle,
+            RecordPromptAnswerUseCase(assets, gated, sequentialIds(), fixedAssetClock),
+            CancelTransactionUseCase(assets, gated, fixedAssetClock),
+        )
+
+    @Test
+    fun aSecondTapWhileTheFirstIsSavingRecordsNothingMore() =
+        runTest {
+            val gated = GatedTransactions(transactions)
+            val viewModel = viewModelOver(gated)
+
+            viewModel.record(promptUpdateDate, bookAPrompt)
+            viewModel.record(promptUpdateDate, bookAPrompt)
+            gated.open.complete(Unit)
+            mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(1, transactions.observeAll().first().size)
+            assertEquals(BigDecimal("210000000"), assets.get("so-a")?.costBasis)
         }
 }
