@@ -121,7 +121,9 @@ internal fun AssetHeader(detail: AssetDetail) {
 private fun valuationLine(detail: AssetDetail): String {
     val current = detail.current
     val date = AssetFormat.date(current.valuationDate)
-    val source = stringResource(current.source.labelRes).lowercase(Locale.forLanguageTag("vi-VN"))
+    // "Nhập từ CSV" → "nhập từ CSV": only the first letter, mid-sentence (S-208 of F-106).
+    val source =
+        stringResource(current.source.labelRes).replaceFirstChar { it.lowercase(Locale.forLanguageTag("vi-VN")) }
     val quantity = current.quantity
     val unitPrice = current.unitPrice
     val unit = detail.asset.unit

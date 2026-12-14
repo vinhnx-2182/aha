@@ -218,6 +218,20 @@ class AssetDetailScreenTest {
     }
 
     @Test
+    fun aCsvValuationKeepsTheCapitalsOfItsSource() {
+        val imported = fptDetail.current.copy(source = ValuationSource.CSV_IMPORT)
+        show(AssetDetailUiState.Loaded(fptDetail.copy(current = imported)))
+        text("1.000 cổ phiếu × 85.000\u00A0₫ · định giá 06/12/2026 · nhập từ CSV").assertIsDisplayed()
+    }
+
+    @Test
+    fun aCsvTotalValueKeepsTheCapitalsOfItsSource() {
+        val imported = deposit.current.copy(source = ValuationSource.CSV_IMPORT)
+        show(AssetDetailUiState.Loaded(deposit.copy(current = imported)))
+        text("Định giá 05/12/2026 · nhập từ CSV").assertIsDisplayed()
+    }
+
+    @Test
     fun aTotalValueAssetHasNoQuantityAndShowsADashForAMissingNote() {
         show(AssetDetailUiState.Loaded(deposit.copy(asset = deposit.asset.copy(note = null))))
 

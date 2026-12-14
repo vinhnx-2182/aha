@@ -225,6 +225,25 @@ class ProfitLossSectionTest {
     }
 
     @Test
+    fun aStoppedAssetHidesTheUnknownSalesAndTheTransferNotice() {
+        val stopped = detail.copy(asset = xyz.copy(status = AssetStatus.STOPPED, stoppedAt = 2L))
+        val figures =
+            figures.copy(
+                unrealized = null,
+                percent = null,
+                averageCost = null,
+                realized = sold.copy(unknownSales = 2),
+                transfer = LocalDate.of(2026, 12, 5),
+            )
+        show(figures, stopped)
+
+        text("Đã thực hiện (từ lệnh bán)").performScrollTo().assertIsDisplayed()
+        assertEquals(0, count("chưa tính được", substring = true))
+        assertEquals(0, count("Có chuyển nội bộ", substring = true))
+        assertEquals(0, count("Sửa giá vốn"))
+    }
+
+    @Test
     fun aStoppedAssetWithoutSalesHasNoPart() {
         val stopped = detail.copy(asset = xyz.copy(status = AssetStatus.STOPPED, stoppedAt = 2L))
         show(withoutCost, stopped)
