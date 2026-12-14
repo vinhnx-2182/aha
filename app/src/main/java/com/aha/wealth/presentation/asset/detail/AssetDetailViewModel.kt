@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.navigation.AssetRoutes
+import com.aha.wealth.domain.analytics.holding.HoldingProfitLoss
+import com.aha.wealth.domain.analytics.holding.ObserveHoldingProfitLossUseCase
 import com.aha.wealth.domain.asset.AssetActionResult
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.DeleteAssetUseCase
@@ -53,6 +55,7 @@ sealed interface AssetDetailDialog {
 class AssetDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     observeAssetDetail: ObserveAssetDetailUseCase,
+    observeProfitLoss: ObserveHoldingProfitLossUseCase,
     private val stopTracking: StopTrackingAssetUseCase,
     private val reopenAsset: ReopenAssetUseCase,
     private val deleteAsset: DeleteAssetUseCase,
@@ -63,6 +66,10 @@ class AssetDetailViewModel @Inject constructor(
         observeAssetDetail(assetId)
             .map { detail -> detail?.let(AssetDetailUiState::Loaded) ?: AssetDetailUiState.Missing }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AssetDetailUiState.Loading)
+
+    /** S-208's figures; null outside the portfolio (HP1) and until the first load. */
+    val profitLoss: StateFlow<HoldingProfitLoss?> =
+        observeProfitLoss(assetId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _dialog = MutableStateFlow<AssetDetailDialog?>(null)
     val dialog: StateFlow<AssetDetailDialog?> = _dialog.asStateFlow()

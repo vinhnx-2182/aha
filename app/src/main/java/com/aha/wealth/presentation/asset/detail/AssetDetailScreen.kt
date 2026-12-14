@@ -22,6 +22,7 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.core.designsystem.rememberMoneyFormatter
+import com.aha.wealth.domain.analytics.holding.HoldingProfitLoss
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.presentation.asset.AssetFormat
@@ -58,6 +59,7 @@ fun AssetDetailScreen(
     transactionsCard: @Composable () -> Unit = {},
     transactionCanceled: Boolean = false,
     onTransactionCanceledShown: () -> Unit = {},
+    profitLoss: HoldingProfitLoss? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val text = message?.let { messageText(it) }
@@ -89,7 +91,7 @@ fun AssetDetailScreen(
                 actions = { if (state is AssetDetailUiState.Loaded) AssetDetailMenu(state.detail, actions) },
             )
             if (state is AssetDetailUiState.Loaded) {
-                AssetDetailContent(state.detail, actions, allocationCard, transactionsCard)
+                AssetDetailContent(state.detail, actions, profitLoss, allocationCard, transactionsCard)
                 AssetDetailDialogHost(dialog, state.detail, actions)
             }
         }
@@ -122,6 +124,7 @@ private fun messageText(message: ValuationMessage): String =
 private fun AssetDetailContent(
     detail: AssetDetail,
     actions: AssetDetailActions,
+    profitLoss: HoldingProfitLoss?,
     allocationCard: @Composable () -> Unit,
     transactionsCard: @Composable () -> Unit,
 ) {
@@ -139,7 +142,9 @@ private fun AssetDetailContent(
         if (detail.asset.status == AssetStatus.TRACKED) {
             ValuationActions(detail.asset.valuationMethod, actions.onUpdateValue, actions.onRecordTransaction)
         }
-        AssetStats(detail)
+        // S-208: a portfolio asset shows its costs in "Lãi / lỗ", not in the tiles.
+        AssetStats(detail, withCosts = profitLoss == null)
+        profitLoss?.let { ProfitLossSection(it, detail.asset) { actions.onEdit(detail.asset.id) } }
         ValuationHistory(detail, actions.onOpenValuation)
         transactionsCard()
         allocationCard()

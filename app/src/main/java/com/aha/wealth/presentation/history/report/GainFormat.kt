@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
+import com.aha.wealth.presentation.asset.AssetFormat
 import java.math.BigDecimal
 
 /** GS4: green for a gain, red for a loss, `onSurfaceVariant` for nothing. */
@@ -32,4 +33,15 @@ internal fun rememberGainHeadline(): (BigDecimal) -> String {
             }
         arrow + signed(amount)
     }
+}
+
+/** "+14,0%", "−2,0%", "0,0%": the sign is written, so the colour is never the only cue; shown even with amounts hidden. */
+internal fun signedPercent(percent: BigDecimal): String {
+    val sign =
+        when (percent.signum()) {
+            1 -> "+"
+            -1 -> "−"
+            else -> ""
+        }
+    return "$sign${AssetFormat.percent(percent.abs())}%"
 }

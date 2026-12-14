@@ -114,7 +114,7 @@ Critical path: T1 → T2 → T4 → T5
 **Estimated scope:** M.
 
 ### Checkpoint: Domain
-- [ ] Cổng xanh; độ phủ `domain/analytics/holding` ≥ 90% / 80%.
+- [x] Cổng xanh; độ phủ `domain/analytics/holding` ≥ 90% / 80%.
 
 ### Phase 2: Màn hình
 
@@ -132,9 +132,9 @@ Critical path: T1 → T2 → T4 → T5
 - `AssetDetailStats`: tài sản trong danh mục bỏ ô "Giá vốn bình quân" và "Giá vốn" (đã có ở phần "Lãi / lỗ"); tài sản ngoài danh mục giữ hai ô như Phase 1 (đã chốt, xem Open Questions).
 
 **Acceptance criteria:**
-- [ ] XYZ: "2.000 cp × 49.000 ₫ · định giá 10/12/2026 · nhập tay", "▲ +12.000.000 ₫ (+14,0%)", "Giá vốn còn lại 86.000.000 ₫", "Giá vốn bình quân 43.000 ₫ / cp", "▲ +3.500.000 ₫", "… 1 lệnh bán: 500 cp ngày 15/08/2026."
-- [ ] Sổ D có chuyển 05/12 → dải và "Sửa giá vốn"; huỷ chuyển → dải biến mất.
-- [ ] Vàng / Sổ D / Tiền chờ: "Chưa có giá vốn…" + "Thêm giá vốn"; Vietcombank / Căn hộ: không có phần. Ẩn số tiền: % vẫn hiện.
+- [x] XYZ: "2.000 cp × 49.000 ₫ · định giá 10/12/2026 · nhập tay", "▲ +12.000.000 ₫ (+14,0%)", "Giá vốn còn lại 86.000.000 ₫", "Giá vốn bình quân 43.000 ₫ / cp", "▲ +3.500.000 ₫", "… 1 lệnh bán: 500 cp ngày 15/08/2026."
+- [x] Sổ D có chuyển 05/12 → dải và "Sửa giá vốn"; huỷ chuyển → dải biến mất.
+- [x] Vàng / Sổ D / Tiền chờ: "Chưa có giá vốn…" + "Thêm giá vốn"; Vietcombank / Căn hộ: không có phần. Ẩn số tiền: % vẫn hiện.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.asset.detail.*"`; cổng đầy đủ.
 

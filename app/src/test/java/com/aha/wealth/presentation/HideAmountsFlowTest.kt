@@ -103,13 +103,13 @@ class HideAmountsFlowTest {
         waitFor(hasText("FPT"))
         composeRule.assertNoAmountShown()
         composeRule.onNodeWithText("FPT").performClick()
-        waitFor(hasText("Định giá ${MaskedAmount.TEXT} / cổ phiếu", substring = true))
+        waitFor(hasText("cổ phiếu × ${MaskedAmount.TEXT} · định giá", substring = true))
         composeRule.assertNoAmountShown()
 
         // The choice is saved, and a new activity still hides.
         assertTrue(runBlocking { settings.observeHideAmounts().first() })
         composeRule.activityRule.scenario.recreate()
-        waitFor(hasText("Định giá ${MaskedAmount.TEXT} / cổ phiếu", substring = true))
+        waitFor(hasText("cổ phiếu × ${MaskedAmount.TEXT} · định giá", substring = true))
         composeRule.assertNoAmountShown()
 
         // The switch in the settings is the same setting.

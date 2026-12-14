@@ -11,8 +11,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.presentation.history.TransactionDetailSheet
 
 /**
- * S7 with its view models: the valuation sheet (S8, S9), the allocation card with G-S6 (F-011), and the "Giao dịch"
- * card with its detail sheet (F-013).
+ * S7 with its view models: the valuation sheet (S8, S9), the allocation card with G-S6 (F-011), the "Giao dịch"
+ * card with its detail sheet (F-013), and the "Lãi / lỗ" part (S-208 of F-106).
  */
 @Composable
 fun AssetDetailRoute(
@@ -31,6 +31,7 @@ fun AssetDetailRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dialog by viewModel.dialog.collectAsStateWithLifecycle()
+    val profitLoss by viewModel.profitLoss.collectAsStateWithLifecycle()
     val sheet by sheetViewModel.sheet.collectAsStateWithLifecycle()
     val message by sheetViewModel.message.collectAsStateWithLifecycle()
     val allocations by allocationsViewModel.allocations.collectAsStateWithLifecycle()
@@ -102,6 +103,7 @@ fun AssetDetailRoute(
         },
         transactionCanceled = transactionCanceled,
         onTransactionCanceledShown = transactionsViewModel::onCanceledShown,
+        profitLoss = profitLoss,
     )
     transactions?.find { it.transaction.id == openTransactionId }?.let { row ->
         TransactionDetailSheet(

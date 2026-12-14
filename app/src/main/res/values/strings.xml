@@ -277,12 +277,30 @@
     <string name="asset_error_category_unavailable">Nhóm này đang được lưu trữ. Hãy khôi phục nhóm hoặc chọn nhóm khác.</string>
     <string name="asset_reopen_name_taken">Nền tảng này đã có tài sản đang theo dõi tên này</string>
     <string name="asset_detail_subtitle">%1$s · %2$s</string>
-    <string name="asset_detail_valuation_unit">Định giá %1$s / %2$s · %3$s · %4$s</string>
+    <string name="asset_detail_valuation_unit">%1$s %2$s × %3$s · định giá %4$s · %5$s</string>
     <string name="asset_detail_valuation_total">Định giá %1$s · %2$s</string>
     <string name="asset_detail_quantity">Số lượng</string>
     <string name="asset_detail_quantity_value">%1$s %2$s</string>
     <string name="asset_detail_average_cost">Giá vốn trung bình</string>
     <string name="asset_detail_cost_basis">Tổng giá vốn</string>
+    <!-- S-208 of F-106 -->
+    <string name="profit_loss_title">Lãi / lỗ</string>
+    <string name="profit_loss_unrealized">Chưa thực hiện (đang giữ)</string>
+    <string name="profit_loss_percent">(%1$s)</string>
+    <string name="profit_loss_cost_left">Giá vốn còn lại</string>
+    <string name="profit_loss_average_cost">Giá vốn bình quân</string>
+    <string name="profit_loss_average_cost_value">%1$s / %2$s</string>
+    <string name="profit_loss_realized">Đã thực hiện (từ lệnh bán)</string>
+    <string name="profit_loss_none">—</string>
+    <string name="profit_loss_realized_note_unit">Đã thực hiện = tiền bán thực nhận − giá vốn của số %1$s đã bán.</string>
+    <string name="profit_loss_realized_note_total">Đã thực hiện = tiền bán thực nhận − giá vốn của phần đã bán.</string>
+    <string name="profit_loss_latest_sale_unit">%1$d lệnh bán: %2$s %3$s ngày %4$s</string>
+    <string name="profit_loss_latest_sale_total">%1$d lệnh bán: ngày %2$s</string>
+    <string name="profit_loss_unknown_sales">%1$d lệnh bán chưa tính được vì lúc bán chưa có giá vốn.</string>
+    <string name="profit_loss_transfer">Có chuyển nội bộ ngày %1$s. Chuyển nội bộ không mang giá vốn theo, nên giá vốn có thể chưa chính xác.</string>
+    <string name="profit_loss_edit_cost">Sửa giá vốn</string>
+    <string name="profit_loss_no_cost">Chưa có giá vốn. Thêm giá vốn để thấy lãi / lỗ của tài sản này.</string>
+    <string name="profit_loss_add_cost">Thêm giá vốn</string>
     <string name="asset_detail_history">Lịch sử định giá</string>
     <string name="asset_detail_history_quantity_price">%1$s × %2$s</string>
     <string name="asset_detail_info">Thông tin</string>

@@ -76,7 +76,7 @@ class AssetDetailHideAmountsTest {
 
         composeRule.assertNoAmountShown()
         composeRule
-            .onNodeWithText("Định giá ${MaskedAmount.TEXT} / cổ phiếu · 06/12/2026 · nhập tay", substring = true)
+            .onNodeWithText("1.000 cổ phiếu × ${MaskedAmount.TEXT} · định giá 06/12/2026 · nhập tay", substring = true)
             .assertExists()
         // Both history rows keep their quantity.
         assertEquals(

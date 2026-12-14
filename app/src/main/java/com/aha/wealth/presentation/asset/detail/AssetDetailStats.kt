@@ -24,7 +24,10 @@ import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.labelRes
 
 @Composable
-internal fun AssetStats(detail: AssetDetail) {
+internal fun AssetStats(
+    detail: AssetDetail,
+    withCosts: Boolean = true,
+) {
     val asset = detail.asset
     val quantity = detail.current.quantity
     val unit = asset.unit
@@ -39,10 +42,10 @@ internal fun AssetStats(detail: AssetDetail) {
                     )
                 add(stringResource(R.string.asset_detail_quantity) to { StatValue(text) })
             }
-            detail.averageCost?.let {
+            detail.averageCost?.takeIf { withCosts }?.let {
                 add(stringResource(R.string.asset_detail_average_cost) to { MoneyText(it, style = statStyle()) })
             }
-            asset.costBasis?.let {
+            asset.costBasis?.takeIf { withCosts }?.let {
                 add(stringResource(R.string.asset_detail_cost_basis) to { MoneyText(it, style = statStyle()) })
             }
         }

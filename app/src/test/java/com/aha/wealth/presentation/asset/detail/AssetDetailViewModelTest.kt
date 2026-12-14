@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.aha.wealth.core.navigation.AssetRoutes
+import com.aha.wealth.domain.analytics.holding.HoldingProfitLoss
+import com.aha.wealth.domain.analytics.holding.ObserveHoldingProfitLossUseCase
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetCategoryStatus
 import com.aha.wealth.domain.asset.AssetStatus
@@ -23,10 +25,13 @@ import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
+import com.aha.wealth.domain.portfolio.ObservePortfolioLedgerUseCase
+import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.domain.transaction.testTransaction
 import com.aha.wealth.testing.MainDispatcherRule
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -48,6 +53,19 @@ class AssetDetailViewModelTest {
     ) = AssetDetailViewModel(
         SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "fpt")),
         ObserveAssetDetailUseCase(assets, platforms, categories, transactions, fixedAssetClock, testZone),
+        ObserveHoldingProfitLossUseCase(
+            ObservePortfolioLedgerUseCase(
+                categories,
+                assets,
+                transactions,
+                InMemoryQuickUpdateRepository(assets),
+                testZone,
+                Dispatchers.Unconfined,
+            ),
+            fixedAssetClock,
+            testZone,
+            Dispatchers.Unconfined,
+        ),
         StopTrackingAssetUseCase(assets, fixedAssetClock),
         ReopenAssetUseCase(assets, platforms, categories, fixedAssetClock),
         DeleteAssetUseCase(assets, transactions),
@@ -181,6 +199,43 @@ class AssetDetailViewModelTest {
                 assertEquals("Vietcombank", loaded.detail.platformName)
             }
         }
+
+    @Test
+    fun theProfitFollowsAnEditedCostBasis() =
+        runTest {
+            val assets =
+                InMemoryAssetRepository(
+                    listOf(storedAsset("fpt", "FPT").copy(costBasis = BigDecimal("4"))),
+                    listOf(valuation("v")),
+                )
+            val viewModel = viewModel(assets)
+
+            viewModel.profitLoss.test {
+                assertEquals(BigDecimal("1"), awaitUntilNotNull().unrealized)
+                assets.update(assets.assets.single().copy(costBasis = BigDecimal("2")))
+                assertEquals(BigDecimal("3"), awaitUntilNotNull().unrealized)
+            }
+        }
+
+    @Test
+    fun anAssetOutsideThePortfolioHasNoProfit() =
+        runTest {
+            val assets =
+                InMemoryAssetRepository(
+                    listOf(storedAsset("fpt", "FPT").copy(categoryId = "real_estate", costBasis = BigDecimal("4"))),
+                    listOf(valuation("v")),
+                )
+            val viewModel = viewModel(assets)
+
+            viewModel.uiState.test { awaitUntil { it is AssetDetailUiState.Loaded } }
+            assertNull(viewModel.profitLoss.value)
+        }
+
+    private suspend fun ReceiveTurbine<HoldingProfitLoss?>.awaitUntilNotNull(): HoldingProfitLoss {
+        while (true) {
+            awaitItem()?.let { return it }
+        }
+    }
 
     @Test
     fun anUnknownIdIsMissing() =

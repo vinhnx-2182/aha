@@ -123,7 +123,7 @@ class AddValuationFlowTest {
 
         waitFor(hasText("Đã lưu giá trị 90.000.000\u00A0₫ ngày ${AssetFormat.date(today)}"))
         composeRule.onNodeWithText("Lưu giá mới").assertDoesNotExist()
-        waitFor(hasText("Định giá 90.000\u00A0₫ / cổ phiếu · ${AssetFormat.date(today)} · nhập tay"))
+        waitFor(hasText("1.000 cổ phiếu × 90.000\u00A0₫ · định giá ${AssetFormat.date(today)} · nhập tay"))
         runBlocking { assertEquals(2, assets.observeValuations("fpt").first().size) }
 
         // A2: with history the asset can only be stopped, so "Xoá" leaves the menu.
@@ -154,14 +154,15 @@ class AddValuationFlowTest {
         runBlocking {
             assets.update(storedAsset("fpt", "FPT", platformId = "tcbs").copy(costBasis = BigDecimal("90000000")))
         }
-        waitFor(hasText("90.000\u00A0₫"))
+        // FPT is in the portfolio, so its average cost sits in "Lãi / lỗ" (S-208 of F-106).
+        waitFor(hasText("90.000\u00A0₫ / cổ phiếu"))
         openTheSheet()
         composeRule.onNode(hasSetTextAction() and hasText("Số lượng")).performTextReplacement("1500")
         composeRule.onNodeWithText("Lưu giá mới").performScrollTo().performClick()
 
         waitFor(hasText("Đã lưu giá trị 127.500.000\u00A0₫ ngày ${AssetFormat.date(today)}"))
         waitFor(hasText("1.500 cổ phiếu"))
-        waitFor(hasText("60.000\u00A0₫"))
+        waitFor(hasText("60.000\u00A0₫ / cổ phiếu"))
         runBlocking {
             assertEquals(
                 BigDecimal("1500"),

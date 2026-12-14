@@ -122,13 +122,17 @@ private fun valuationLine(detail: AssetDetail): String {
     val current = detail.current
     val date = AssetFormat.date(current.valuationDate)
     val source = stringResource(current.source.labelRes).lowercase(Locale.forLanguageTag("vi-VN"))
+    val quantity = current.quantity
     val unitPrice = current.unitPrice
     val unit = detail.asset.unit
-    return if (detail.asset.valuationMethod == ValuationMethod.QUANTITY_PRICE && unitPrice != null && unit != null) {
+    val quantityPrice = detail.asset.valuationMethod == ValuationMethod.QUANTITY_PRICE
+    return if (quantityPrice && quantity != null && unitPrice != null && unit != null) {
+        // S-208 of F-106: "{q} {đơn vị} × {giá} · định giá dd/MM/yyyy · {nguồn}".
         stringResource(
             R.string.asset_detail_valuation_unit,
-            rememberMoneyFormatter()(unitPrice),
+            AssetFormat.quantity(quantity),
             stringResource(unit.labelRes),
+            rememberMoneyFormatter()(unitPrice),
             date,
             source,
         )

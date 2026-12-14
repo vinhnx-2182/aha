@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.core.navigation.AssetRoutes
+import com.aha.wealth.domain.analytics.holding.ObserveHoldingProfitLossUseCase
 import com.aha.wealth.domain.asset.AddValuationUseCase
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetDetail
@@ -37,6 +38,8 @@ import com.aha.wealth.domain.goal.InMemoryGoalRepository
 import com.aha.wealth.domain.goal.ObserveAssetAllocationsUseCase
 import com.aha.wealth.domain.goal.allocation.SetAssetAllocationsUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.portfolio.ObservePortfolioLedgerUseCase
+import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
 import com.aha.wealth.domain.transaction.CancelTransactionUseCase
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
 import com.aha.wealth.domain.transaction.ObserveTransactionsUseCase
@@ -184,7 +187,7 @@ class AssetDetailScreenTest {
         val value = composeRule.onAllNodesWithText("85.000.000\u00A0₫", useUnmergedTree = true)
         assertEquals(2, value.fetchSemanticsNodes().size)
         value[0].assertIsDisplayed()
-        text("Định giá 85.000\u00A0₫ / cổ phiếu · 06/12/2026 · nhập tay").assertIsDisplayed()
+        text("1.000 cổ phiếu × 85.000\u00A0₫ · định giá 06/12/2026 · nhập tay").assertIsDisplayed()
         text("Số lượng").assertIsDisplayed()
         text("1.000 cổ phiếu").assertIsDisplayed()
         text("Giá vốn trung bình").assertIsDisplayed()
@@ -439,6 +442,19 @@ class AssetDetailScreenTest {
                     InMemoryTransactionRepository(assets),
                     fixedAssetClock,
                     testZone,
+                ),
+                ObserveHoldingProfitLossUseCase(
+                    ObservePortfolioLedgerUseCase(
+                        InMemoryAssetCategoryRepository(),
+                        assets,
+                        InMemoryTransactionRepository(assets),
+                        InMemoryQuickUpdateRepository(assets),
+                        testZone,
+                        Dispatchers.Unconfined,
+                    ),
+                    fixedAssetClock,
+                    testZone,
+                    Dispatchers.Unconfined,
                 ),
                 StopTrackingAssetUseCase(assets, fixedAssetClock),
                 ReopenAssetUseCase(
